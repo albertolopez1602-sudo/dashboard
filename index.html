@@ -1868,6 +1868,7 @@ html[data-theme="light"] .chart-wrap.delta { background: var(--bg-soft); }
 }
 body.cloud-readonly .cloud-ro-pill { display: inline-flex; }
 body.cloud-readonly #uploadSection,
+body.cloud-readonly #btnBackupExport,
 body.cloud-readonly #btnBackupImport,
 body.cloud-readonly #clearData {
     display: none !important;
@@ -1890,6 +1891,861 @@ body.cloud-readonly #clearData {
 }
 body.cloud-readonly .cloud-info-box.active-loc {
     display: block;
+}
+
+/* ===================== DETECCIÓN INTELIGENTE DE FALLAS (NOC TAB — v4 REDESIGN) ===================== */
+.loc-tab[data-loc="FAULTS"].active {
+    background: linear-gradient(135deg, rgba(167, 139, 250, .2), rgba(251, 113, 133, .16));
+    color: var(--accent-purple);
+    border-color: rgba(167, 139, 250, .48);
+    box-shadow: 0 4px 16px -6px rgba(167, 139, 250, .45);
+}
+html[data-theme="light"] .loc-tab[data-loc="FAULTS"].active {
+    background: linear-gradient(135deg, rgba(139, 92, 246, .14), rgba(244, 63, 94, .1));
+    color: #6d28d9;
+    border-color: rgba(109, 40, 217, .35);
+}
+
+.fault-detection-panel {
+    --noc-card-bg: var(--bg-card);
+    --noc-surface: rgba(15, 24, 48, 0.72);
+    --noc-surface-solid: var(--bg-soft);
+    --noc-surface-alt: rgba(148, 163, 184, 0.09);
+    --noc-border: var(--border-color);
+    --noc-border-strong: rgba(148, 163, 184, 0.24);
+    --noc-text: var(--text-main);
+    --noc-muted: var(--text-soft);
+    --noc-muted-light: var(--text-muted);
+    --noc-emerald: #34d399;
+    --noc-emerald-bg: rgba(52, 211, 153, 0.12);
+    --noc-emerald-text: #34d399;
+    --noc-cyan: #22d3ee;
+    --noc-cyan-bg: rgba(34, 211, 238, 0.12);
+    --noc-cyan-text: #22d3ee;
+    --noc-purple: #a78bfa;
+    --noc-purple-bg: rgba(167, 139, 250, 0.12);
+    --noc-purple-text: #c4b5fd;
+    --noc-amber: #fbbf24;
+    --noc-amber-bg: rgba(251, 191, 36, 0.13);
+    --noc-amber-text: #fbbf24;
+    --noc-coral: #fb7185;
+    --noc-coral-bg: rgba(251, 113, 133, 0.13);
+    --noc-coral-text: #fda4af;
+    gap: 14px !important;
+    font-variant-numeric: tabular-nums;
+}
+html[data-theme="light"] .fault-detection-panel {
+    --noc-card-bg: #ffffff;
+    --noc-surface: #f8fafc;
+    --noc-surface-solid: #f8fafc;
+    --noc-surface-alt: #f1f5f9;
+    --noc-border: #dce4f0;
+    --noc-border-strong: #cbd5e1;
+    --noc-text: #0f172a;
+    --noc-muted: #475569;
+    --noc-muted-light: #64748b;
+    --noc-emerald: #10b981;
+    --noc-emerald-bg: rgba(16, 185, 129, 0.12);
+    --noc-emerald-text: #047857;
+    --noc-cyan: #06b6d4;
+    --noc-cyan-bg: rgba(6, 182, 212, 0.12);
+    --noc-cyan-text: #0e7490;
+    --noc-purple: #8b5cf6;
+    --noc-purple-bg: rgba(139, 92, 246, 0.12);
+    --noc-purple-text: #6d28d9;
+    --noc-amber: #f59e0b;
+    --noc-amber-bg: rgba(245, 158, 11, 0.14);
+    --noc-amber-text: #b45309;
+    --noc-coral: #f43f5e;
+    --noc-coral-bg: rgba(244, 63, 94, 0.12);
+    --noc-coral-text: #be123c;
+}
+
+/* 1. Command Toolbar (Linear / Datadog Top Bar) */
+.fault-toolbar {
+    background: var(--noc-card-bg);
+    border: 1px solid var(--noc-border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.fault-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+.fault-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.fault-icon-wrap {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--noc-cyan-bg), var(--noc-purple-bg));
+    border: 1px solid rgba(167, 139, 250, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--noc-purple-text);
+    flex-shrink: 0;
+}
+.fault-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.fault-title {
+    font-size: 1.05rem;
+    font-weight: 750;
+    color: var(--noc-text);
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+.fault-mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--noc-emerald-bg);
+    color: var(--noc-emerald-text);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+}
+.fault-mode-badge.is-sim {
+    background: var(--noc-purple-bg);
+    color: var(--noc-purple-text);
+    border-color: rgba(167, 139, 250, 0.3);
+}
+.fault-subtitle {
+    font-size: 0.76rem;
+    color: var(--noc-muted-light);
+    margin: 3px 0 0;
+}
+.fault-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.fault-ctrl-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--noc-surface);
+    border: 1px solid var(--noc-border);
+    border-radius: 9px;
+    padding: 3px 4px 3px 9px;
+}
+.fault-scenario-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--noc-muted-light);
+    font-weight: 700;
+    white-space: nowrap;
+}
+.fault-scenario-select {
+    font-family: var(--font);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--noc-text);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px 4px 4px;
+    cursor: pointer;
+    outline: none;
+}
+.fault-scenario-select option {
+    background: var(--noc-card-bg);
+    color: var(--noc-text);
+}
+.fault-ctrl-group:focus-within {
+    border-color: var(--noc-cyan);
+    box-shadow: 0 0 0 2px var(--noc-cyan-bg);
+}
+
+/* Segmented Control (Inbound / Outbound) */
+.fault-segmented {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--noc-surface);
+    border: 1px solid var(--noc-border);
+    gap: 2px;
+}
+.fault-seg-btn {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--noc-muted);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.fault-seg-btn:hover:not(:disabled) { color: var(--noc-text); }
+.fault-seg-btn.active {
+    background: var(--noc-cyan-bg);
+    color: var(--noc-cyan-text);
+    box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
+}
+.fault-seg-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Timeline & Health Matrix Strip */
+.fault-date-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--noc-border);
+}
+.fault-date-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.fault-presets {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--noc-surface-alt);
+    border: 1px solid var(--noc-border);
+}
+.fault-preset-btn {
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: var(--noc-muted);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 9px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.fault-preset-btn:hover { color: var(--noc-text); }
+.fault-preset-btn.active {
+    background: var(--noc-cyan-bg);
+    color: var(--noc-cyan-text);
+    box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.32);
+}
+.fault-date-range {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    color: var(--noc-muted-light);
+}
+.fault-date-input {
+    font-family: var(--mono);
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--noc-text);
+    background: var(--noc-surface);
+    border: 1px solid var(--noc-border);
+    border-radius: 7px;
+    padding: 4px 8px;
+    outline: none;
+}
+.fault-date-input:focus {
+    border-color: var(--noc-cyan);
+    box-shadow: 0 0 0 2px var(--noc-cyan-bg);
+}
+.fault-days-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+.fault-day-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--noc-muted);
+    background: var(--noc-surface);
+    border: 1px solid var(--noc-border);
+    border-radius: 7px;
+    padding: 4px 9px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.fault-day-pill:hover {
+    border-color: var(--noc-cyan);
+    color: var(--noc-text);
+    transform: translateY(-1px);
+}
+.fault-day-pill.active {
+    background: var(--noc-purple-bg);
+    color: var(--noc-purple-text);
+    border-color: rgba(167, 139, 250, 0.45);
+}
+.day-health-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.day-health-dot.dot-critical { background: var(--noc-coral); box-shadow: 0 0 6px var(--noc-coral); }
+.day-health-dot.dot-warning { background: var(--noc-amber); }
+.day-health-dot.dot-normal { background: var(--noc-emerald); }
+
+/* 2. Global Status Banner + KPI Strip */
+.status-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--noc-border);
+    border-left-width: 4px;
+    background: var(--noc-card-bg);
+    box-shadow: var(--shadow-sm);
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+.status-banner.is-normal {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.09), var(--noc-card-bg) 55%);
+    border-color: rgba(16, 185, 129, 0.3);
+    border-left-color: var(--noc-emerald);
+}
+.status-banner.is-warning {
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.11), var(--noc-card-bg) 55%);
+    border-color: rgba(245, 158, 11, 0.35);
+    border-left-color: var(--noc-amber);
+}
+.status-banner.is-critical {
+    background: linear-gradient(90deg, rgba(244, 63, 94, 0.11), var(--noc-card-bg) 55%);
+    border-color: rgba(244, 63, 94, 0.38);
+    border-left-color: var(--noc-coral);
+}
+.status-banner-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 360px;
+}
+.status-indicator-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+.is-normal .status-indicator-pill {
+    background: var(--noc-emerald-bg);
+    color: var(--noc-emerald-text);
+    border: 1px solid rgba(16, 185, 129, 0.32);
+}
+.is-warning .status-indicator-pill {
+    background: var(--noc-amber-bg);
+    color: var(--noc-amber-text);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.is-critical .status-indicator-pill {
+    background: var(--noc-coral-bg);
+    color: var(--noc-coral-text);
+    border: 1px solid rgba(244, 63, 94, 0.38);
+}
+.status-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.is-normal .status-pulse { background: var(--noc-emerald); }
+.is-warning .status-pulse { background: var(--noc-amber); }
+.is-critical .status-pulse {
+    background: var(--noc-coral);
+    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65);
+    animation: nocFaultPulse 1.6s ease-out infinite;
+}
+@keyframes nocFaultPulse {
+    0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+    70% { box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+}
+.status-summary-text {
+    font-size: 0.89rem;
+    font-weight: 600;
+    color: var(--noc-text);
+    line-height: 1.4;
+}
+.status-meta-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+.meta-chip {
+    font-family: var(--mono);
+    font-size: 0.69rem;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--noc-surface);
+    border: 1px solid var(--noc-border);
+    color: var(--noc-muted);
+}
+.meta-chip strong { color: var(--noc-text); }
+
+/* 4-Card KPI Telemetry Strip */
+.fault-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+.fault-kpi-card {
+    background: var(--noc-card-bg);
+    border: 1px solid var(--noc-border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+.fault-kpi-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--kpi-accent, var(--noc-border));
+    opacity: 0.75;
+}
+.fault-kpi-card.is-crit { --kpi-accent: var(--noc-coral); }
+.fault-kpi-card.is-warn { --kpi-accent: var(--noc-amber); }
+.fault-kpi-card.is-ok { --kpi-accent: var(--noc-emerald); }
+.fault-kpi-card.is-info { --kpi-accent: var(--noc-cyan); }
+.fault-kpi-label {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--noc-muted-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.fault-kpi-value {
+    font-family: var(--mono);
+    font-size: 1.38rem;
+    font-weight: 750;
+    color: var(--noc-text);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+.fault-kpi-sub {
+    font-size: 0.71rem;
+    color: var(--noc-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 3. Workspace Split: Telemetry Chart + Incident Log */
+.fault-body-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 1.38fr;
+    gap: 14px;
+    align-items: stretch;
+}
+.fault-telemetry-card {
+    background: var(--noc-card-bg);
+    border: 1px solid var(--noc-border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+}
+.telemetry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.telemetry-title {
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--noc-muted-light);
+}
+.telemetry-iface {
+    font-size: 0.98rem;
+    font-weight: 750;
+    color: var(--noc-text);
+    margin-top: 2px;
+    letter-spacing: -0.01em;
+}
+.telemetry-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.68rem;
+    font-family: var(--mono);
+    color: var(--noc-muted);
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: var(--noc-surface);
+    border: 1px solid var(--noc-border);
+}
+.telemetry-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.t-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.fault-canvas-wrap {
+    position: relative;
+    height: 276px;
+    width: 100%;
+    background: var(--noc-surface);
+    border: 1px solid var(--noc-border);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: crosshair;
+}
+.fault-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.fault-chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    z-index: 10;
+    min-width: 190px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: rgba(10, 17, 32, 0.94);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: #eef4ff;
+    display: none;
+}
+html[data-theme="light"] .fault-chart-tooltip {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: #cbd5e1;
+    color: #0f172a;
+    box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.22);
+}
+.fct-head {
+    font-weight: 700;
+    font-size: 0.72rem;
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+.fct-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.55;
+}
+.fct-label { display: inline-flex; align-items: center; gap: 5px; opacity: 0.85; }
+.fct-val { font-weight: 700; }
+
+.telemetry-note {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--noc-surface);
+    border: 1px solid var(--noc-border);
+    font-size: 0.75rem;
+    color: var(--noc-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.telemetry-rule-badge {
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--noc-purple-bg);
+    color: var(--noc-purple-text);
+    font-weight: 600;
+}
+.fault-jump-btn {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--noc-cyan-text);
+    background: var(--noc-cyan-bg);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    border-radius: 6px;
+    padding: 4px 9px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.fault-jump-btn:hover { background: rgba(34, 211, 238, 0.22); }
+
+/* Tabla de Registro de Incidentes */
+.incident-table-card {
+    background: var(--noc-card-bg);
+    border: 1px solid var(--noc-border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-sm);
+}
+.incident-table-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--noc-surface);
+    border-bottom: 1px solid var(--noc-border);
+}
+.incident-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.incident-table-title {
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--noc-muted);
+}
+.incident-count-pill {
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--noc-surface-alt);
+    color: var(--noc-text);
+    border: 1px solid var(--noc-border);
+}
+.incident-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+.incident-filter-btn {
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    font-weight: 600;
+    color: var(--noc-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+.incident-filter-btn:hover { color: var(--noc-text); background: var(--noc-surface-alt); }
+.incident-filter-btn.active {
+    background: var(--noc-cyan-bg);
+    color: var(--noc-cyan-text);
+    border-color: rgba(34, 211, 238, 0.32);
+}
+.incident-table-scroll {
+    overflow-x: auto;
+    max-height: 360px;
+    overflow-y: auto;
+    flex: 1;
+}
+.incident-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.8rem;
+}
+.incident-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--noc-muted-light);
+    background: var(--noc-surface-solid);
+    padding: 9px 13px;
+    border-bottom: 1px solid var(--noc-border);
+    white-space: nowrap;
+}
+.incident-table tbody td {
+    padding: 10px 13px;
+    border-bottom: 1px solid var(--noc-border);
+    color: var(--noc-text);
+    vertical-align: middle;
+}
+.incident-table tbody tr {
+    cursor: pointer;
+    transition: background 0.14s ease;
+}
+.incident-table tbody tr:hover {
+    background: var(--noc-surface);
+}
+.incident-table tbody tr.is-active-row {
+    box-shadow: inset 3px 0 0 var(--noc-coral);
+}
+.incident-table tbody tr.is-selected {
+    background: rgba(34, 211, 238, 0.09);
+    box-shadow: inset 3px 0 0 var(--noc-cyan);
+}
+.incident-table tbody tr:last-child td {
+    border-bottom: none;
+}
+.incident-time {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.76rem;
+    color: var(--noc-text);
+    white-space: nowrap;
+}
+.incident-iface-name {
+    font-weight: 650;
+    color: var(--noc-text);
+    font-size: 0.79rem;
+}
+.incident-iface-sub {
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    color: var(--noc-muted-light);
+    margin-top: 2px;
+}
+.anomaly-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.anomaly-abrupt {
+    background: var(--noc-coral-bg);
+    color: var(--noc-coral-text);
+    border: 1px solid rgba(244, 63, 94, 0.28);
+}
+.anomaly-historical {
+    background: var(--noc-purple-bg);
+    color: var(--noc-purple-text);
+    border: 1px solid rgba(139, 92, 246, 0.28);
+}
+.anomaly-microcut {
+    background: var(--noc-cyan-bg);
+    color: var(--noc-cyan-text);
+    border: 1px solid rgba(6, 182, 212, 0.3);
+}
+.impact-val {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 0.77rem;
+    color: var(--noc-coral-text);
+    white-space: nowrap;
+}
+.impact-pct {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--noc-muted-light);
+}
+.state-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+.state-active {
+    background: var(--noc-coral-bg);
+    color: var(--noc-coral-text);
+    border: 1px solid rgba(244, 63, 94, 0.32);
+}
+.state-recovered {
+    background: var(--noc-emerald-bg);
+    color: var(--noc-emerald-text);
+    border: 1px solid rgba(16, 185, 129, 0.32);
+}
+.incident-empty {
+    padding: 36px 16px;
+    text-align: center;
+    color: var(--noc-muted);
+    font-size: 0.83rem;
+}
+@media (max-width: 1180px) {
+    .fault-body-grid { grid-template-columns: 1fr; }
+    .fault-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .fault-toolbar { padding: 14px; }
+    .fault-kpi-grid { grid-template-columns: 1fr; }
 }
 
 </style>
@@ -1923,6 +2779,10 @@ body.cloud-readonly .cloud-info-box.active-loc {
             <button type="button" class="loc-tab" role="tab" id="tab-PEAKS" data-loc="PEAKS" aria-selected="false">
                 <span class="tab-dot"></span>
                 Análisis de Máximo Total
+            </button>
+            <button type="button" class="loc-tab" role="tab" id="tab-FAULTS" data-loc="FAULTS" aria-selected="false">
+                <span class="tab-dot"></span>
+                Detección Inteligente de Fallas
             </button>
         </nav>
 
@@ -2302,6 +3162,170 @@ body.cloud-readonly .cloud-info-box.active-loc {
                 </div>
             </div>
 
+            <!-- Pestaña: Detección Inteligente de Fallas (v4 Redesign) -->
+            <div id="faultDetectionView" class="fault-detection-panel" style="display:none;flex-direction:column;gap:14px">
+                <!-- 1. Command Toolbar & Timeline Strip -->
+                <div class="fault-toolbar">
+                    <div class="fault-header">
+                        <div class="fault-title-group">
+                            <div class="fault-icon-wrap" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="fault-title-row">
+                                    <h2 class="fault-title">Detección Inteligente de Fallas</h2>
+                                    <span class="fault-mode-badge" id="faultModeBadge">● TELEMETRÍA LIVE</span>
+                                </div>
+                                <p class="fault-subtitle">Motor de tasa de cambio (ΔGbit/s) vs. línea base histórica por cubeta horaria · filtra caídas nocturnas graduales</p>
+                            </div>
+                        </div>
+                        <div class="fault-controls">
+                            <div class="fault-ctrl-group">
+                                <label class="fault-scenario-label" for="faultScenarioSelect">Fuente</label>
+                                <select id="faultScenarioSelect" class="fault-scenario-select" onchange="onFaultScenarioChange()">
+                                    <option value="auto" selected>Automático (Datos Reales BTO/CNT o Demo)</option>
+                                    <option value="critical">Simulación · Falla Activa CNT (-7.09 Gbit/s)</option>
+                                    <option value="warning">Simulación · Advertencia (Microcortes &amp; Desviación)</option>
+                                    <option value="normal">Simulación · Operación Normal (Descenso nocturno)</option>
+                                </select>
+                            </div>
+                            <div class="fault-segmented" role="group" aria-label="Dirección de flujo">
+                                <button type="button" class="fault-seg-btn active" id="faultDirBtnIn" data-fault-dir="in" onclick="setFaultDir('in')">Inbound</button>
+                                <button type="button" class="fault-seg-btn" id="faultDirBtnOut" data-fault-dir="out" onclick="setFaultDir('out')">Outbound</button>
+                            </div>
+                            <select id="faultDirSelect" style="display:none" aria-hidden="true" onchange="onFaultDirChange()">
+                                <option value="in" selected>Inbound</option>
+                                <option value="out">Outbound</option>
+                            </select>
+                            <div class="fault-ctrl-group">
+                                <label class="fault-scenario-label" for="faultIfaceSelect">Interfaz</label>
+                                <select id="faultIfaceSelect" class="fault-scenario-select" onchange="onFaultIfaceChange()" style="max-width:230px">
+                                    <option value="auto" selected>Auto (Incidente / Principal)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="fault-date-bar" id="faultDateBar">
+                        <div class="fault-date-controls">
+                            <div class="fault-presets" role="group" aria-label="Rango rápido de fechas">
+                                <button type="button" class="fault-preset-btn" data-fault-preset="last1" onclick="setFaultDatePreset('last1')">1D</button>
+                                <button type="button" class="fault-preset-btn" data-fault-preset="last3" onclick="setFaultDatePreset('last3')">3D</button>
+                                <button type="button" class="fault-preset-btn active" data-fault-preset="last7" onclick="setFaultDatePreset('last7')">7D</button>
+                                <button type="button" class="fault-preset-btn" data-fault-preset="all" onclick="setFaultDatePreset('all')">Todo</button>
+                            </div>
+                            <div class="fault-date-range">
+                                <label for="faultDateFrom">Desde</label>
+                                <select id="faultDateFrom" class="fault-date-input" onchange="onFaultDateInputChange()"></select>
+                                <span>→</span>
+                                <label for="faultDateTo">Hasta</label>
+                                <select id="faultDateTo" class="fault-date-input" onchange="onFaultDateInputChange()"></select>
+                            </div>
+                        </div>
+                        <div class="fault-days-strip" id="faultDaysStrip" aria-label="Días disponibles con estado de salud"></div>
+                    </div>
+                </div>
+
+                <!-- 2. Banner de Estado Global -->
+                <div class="status-banner is-critical" id="faultGlobalBanner" role="status" aria-live="polite">
+                    <div class="status-banner-main">
+                        <span class="status-indicator-pill" id="faultBannerPill">
+                            <span class="status-pulse"></span>
+                            <span id="faultBannerStateText">Falla Detectada</span>
+                        </span>
+                        <div class="status-summary-text" id="faultBannerSummary">
+                            Analizando telemetría de interfaces...
+                        </div>
+                    </div>
+                    <div class="status-meta-chips" id="faultBannerChips"></div>
+                </div>
+
+                <!-- 3. KPI Telemetry Strip -->
+                <div class="fault-kpi-grid" aria-label="Indicadores clave de detección de fallas">
+                    <div class="fault-kpi-card is-crit" id="kpiCardActive">
+                        <div class="fault-kpi-label"><span>Incidentes Activos</span><span>LIVE</span></div>
+                        <div class="fault-kpi-value" id="kpiFaultActive">0</div>
+                        <div class="fault-kpi-sub" id="kpiFaultActiveSub">Sin fallas en curso</div>
+                    </div>
+                    <div class="fault-kpi-card is-warn" id="kpiCardImpact">
+                        <div class="fault-kpi-label"><span>Impacto Máximo</span><span>Δ Gbit/s</span></div>
+                        <div class="fault-kpi-value" id="kpiFaultImpact">0.00 G</div>
+                        <div class="fault-kpi-sub" id="kpiFaultImpactSub">Sin caídas registradas</div>
+                    </div>
+                    <div class="fault-kpi-card is-ok" id="kpiCardRecovered">
+                        <div class="fault-kpi-label"><span>Recuperados</span><span>TRANSITORIOS</span></div>
+                        <div class="fault-kpi-value" id="kpiFaultRecovered">0</div>
+                        <div class="fault-kpi-sub" id="kpiFaultRecoveredSub">0 microcortes · 0 desviaciones</div>
+                    </div>
+                    <div class="fault-kpi-card is-info" id="kpiCardCoverage">
+                        <div class="fault-kpi-label"><span>Cobertura &amp; Baseline</span><span>7D / CUBETA</span></div>
+                        <div class="fault-kpi-value" id="kpiFaultCoverage">—</div>
+                        <div class="fault-kpi-sub" id="kpiFaultCoverageSub">Filtro nocturno 00:00–05:30 activo</div>
+                    </div>
+                </div>
+
+                <!-- 4. Workspace Split: Telemetría Interactiva + Registro de Incidentes -->
+                <div class="fault-body-grid">
+                    <div class="fault-telemetry-card">
+                        <div class="telemetry-head">
+                            <div>
+                                <div class="telemetry-title">Perfil Temporal vs. Línea Base Diurna</div>
+                                <div class="telemetry-iface" id="faultChartIface">Consolidado CNT</div>
+                            </div>
+                            <div class="telemetry-legend">
+                                <span><i class="t-dot" style="background:var(--noc-cyan);"></i>Tráfico real</span>
+                                <span><i class="t-dot" style="background:var(--noc-purple);"></i>Baseline</span>
+                                <span><i class="t-dot" style="background:var(--noc-coral);"></i>Anomalía</span>
+                                <span><i class="t-dot" style="background:var(--noc-emerald);"></i>Nocturno</span>
+                            </div>
+                        </div>
+                        <div class="fault-canvas-wrap" id="faultCanvasWrap">
+                            <canvas id="faultTelemetryCanvas" class="fault-canvas"></canvas>
+                            <div class="fault-chart-tooltip" id="faultChartTooltip" role="tooltip"></div>
+                        </div>
+                        <div class="telemetry-note">
+                            <span id="faultChartExplain">Pasa el cursor sobre la curva o haz clic en un incidente para inspeccionar.</span>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                                <button type="button" class="fault-jump-btn" id="faultJumpLocBtn" style="display:none" onclick="jumpToFaultLocality()">↗ Abrir en localidad</button>
+                                <span class="telemetry-rule-badge" id="faultRuleBadge">Filtro nocturno activo (00:00–05:30)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="incident-table-card">
+                        <div class="incident-table-head">
+                            <div class="incident-head-left">
+                                <span class="incident-table-title">Registro de Incidentes</span>
+                                <span class="incident-count-pill" id="faultIncidentCount">0 eventos</span>
+                            </div>
+                            <div class="incident-filter-bar" role="group" aria-label="Filtrar incidentes">
+                                <button type="button" class="incident-filter-btn active" data-inc-filter="all" onclick="setFaultIncidentFilter('all')">Todos</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="active" onclick="setFaultIncidentFilter('active')">Activos</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="abrupt" onclick="setFaultIncidentFilter('abrupt')">Caídas</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="microcut" onclick="setFaultIncidentFilter('microcut')">Microcortes</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="historical" onclick="setFaultIncidentFilter('historical')">Desviación</button>
+                            </div>
+                        </div>
+                        <div class="incident-table-scroll">
+                            <table class="incident-table">
+                                <thead>
+                                    <tr>
+                                        <th>Detección</th>
+                                        <th>Interfaz afectada</th>
+                                        <th>Anomalía</th>
+                                        <th>Impacto</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="faultIncidentBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Bloques Estadísticos Exclusivos de Consolidado (Ranking de Pérdida + Dispersión + Cuadro Estadístico) -->
             <div id="consolidatedAnalytics" style="display:none;flex-direction:column;gap:18px">
                 <!-- Banner de Salud Consolidado (conteos por estado) -->
@@ -2498,7 +3522,8 @@ body.cloud-readonly .cloud-info-box.active-loc {
             BTO: createEmptyLocState('BTO'),
             CNT: createEmptyLocState('CNT'),
             ALL: createEmptyLocState('ALL'),
-            PEAKS: createEmptyLocState('PEAKS')
+            PEAKS: createEmptyLocState('PEAKS'),
+            FAULTS: createEmptyLocState('FAULTS')
         }
     };
 
@@ -2646,6 +3671,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
     }
 
     function exportMasterBackup() {
+        if (appState.cloudReadOnly) return;
         const sBto = appState.locs.BTO;
         const sCnt = appState.locs.CNT;
         if (!sBto.rawRecords.length && !sCnt.rawRecords.length) {
@@ -2684,8 +3710,9 @@ body.cloud-readonly .cloud-info-box.active-loc {
     const isCloudHosted = () => {
         const proto = window.location.protocol;
         const params = new URLSearchParams(window.location.search);
-        if (params.get('admin') === '1') return false;
         if (params.get('readonly') === '1') return true;
+        const host = window.location.hostname;
+        if (host === 'localhost' || host === '127.0.0.1') return false;
         return proto === 'http:' || proto === 'https:';
     };
 
@@ -3089,6 +4116,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
             sAll.labelIndex = new Map();
             $('#tab-ALL').classList.remove('loaded');
             $('#tab-PEAKS').classList.remove('loaded');
+            $('#tab-FAULTS').classList.remove('loaded');
             appState.locs.PEAKS.samples = [];
             return;
         }
@@ -3208,6 +4236,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
         sPeaks.dirty.delta = true;
         sPeaks.dirty.view = true;
         $('#tab-PEAKS').classList.add('loaded');
+        $('#tab-FAULTS').classList.toggle('loaded', sBto.samples.length >= 6 || sCnt.samples.length >= 6);
         if (!sPeaks.inputs.dateCurr && !sPeaks.inputs.dateRef && sPeaks.inputs.timeCurr === '10:00:00' && sPeaks.inputs.timeRef === '10:00:00') {
             applyLoadDefaults(sPeaks);
         }
@@ -5723,14 +6752,27 @@ body.cloud-readonly .cloud-info-box.active-loc {
     function renderConsolidatedChartsAndMatrix() {
         const panel = $('#consolidatedAnalytics');
         const peaksView = $('#peaksAnalyticsView');
+        const faultsView = $('#faultDetectionView');
 
         const isPeaks = appState.currentLoc === 'PEAKS';
-        $('#leftControlCard').style.display = isPeaks ? 'none' : '';
-        $('#mainGridLayout').style.gridTemplateColumns = isPeaks ? '1fr' : '';
-        $('#statsBar').style.display = isPeaks ? 'none' : '';
-        $('#mainChartCard').style.display = isPeaks ? 'none' : '';
-        $('#deltaChartCard').style.display = isPeaks ? 'none' : '';
-        $('#tablePanel').style.display = isPeaks ? 'none' : '';
+        const isFaults = appState.currentLoc === 'FAULTS';
+        const hideStandard = isPeaks || isFaults;
+
+        $('#leftControlCard').style.display = hideStandard ? 'none' : '';
+        $('#mainGridLayout').style.gridTemplateColumns = hideStandard ? '1fr' : '';
+        $('#statsBar').style.display = hideStandard ? 'none' : '';
+        $('#mainChartCard').style.display = hideStandard ? 'none' : '';
+        $('#deltaChartCard').style.display = hideStandard ? 'none' : '';
+        $('#tablePanel').style.display = hideStandard ? 'none' : '';
+
+        if (isFaults) {
+            panel.style.display = 'none';
+            peaksView.style.display = 'none';
+            if (faultsView) faultsView.style.display = 'flex';
+            renderFaultDetectionTab();
+            return;
+        }
+        if (faultsView) faultsView.style.display = 'none';
 
         if (isPeaks) {
             panel.style.display = 'none';
@@ -6298,7 +7340,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
         const t0 = performance.now();
         const s = st();
 
-        if (s.locName === 'PEAKS') {
+        if (s.locName === 'PEAKS' || s.locName === 'FAULTS') {
             renderConsolidatedChartsAndMatrix();
             renderQuality(performance.now() - t0);
             return;
@@ -6356,10 +7398,11 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
     function switchLocation(loc) {
         if (!appState.locs[loc]) return;
+        const prevLoc = appState.currentLoc;
         appState.currentLoc = loc;
         document.body.setAttribute("data-view", loc);
 
-        if (loc === 'ALL' || loc === 'PEAKS') rebuildConsolidatedIndex();
+        if (loc === 'ALL' || loc === 'PEAKS' || loc === 'FAULTS') rebuildConsolidatedIndex();
         const s = st();
 
         $$('.loc-tab').forEach(btn => {
@@ -6369,7 +7412,26 @@ body.cloud-readonly .cloud-info-box.active-loc {
         });
 
         const badgeEl = $('#activeLocBadge');
-        if (loc === 'ALL' || loc === 'PEAKS') {
+        if (loc === 'FAULTS') {
+            $('#sourceSectionTitle').textContent = 'Detección Inteligente de Fallas';
+            badgeEl.textContent = 'NOC · FALLAS INTELIGENTES';
+            badgeEl.classList.add('all');
+            $('#uploadSection').style.display = 'none';
+            const cro0 = $('#cloudReadOnlyInfo'); if (cro0) cro0.classList.remove('active-loc');
+            $('#consolidatedInfoSection').style.display = 'none';
+            if (prevLoc !== 'FAULTS' && appState.locs[prevLoc]) {
+                const pm = appState.locs[prevLoc].metricKey;
+                const prevDir = (pm === 'out' || pm === 'outUtil') ? 'out' : 'in';
+                faultState.dir = prevDir;
+                const dirSel = $('#faultDirSelect');
+                if (dirSel) dirSel.value = prevDir;
+            }
+            const btoOk = appState.locs.BTO.samples.length >= 6;
+            const cntOk = appState.locs.CNT.samples.length >= 6;
+            if (btoOk && cntOk) setStatus('NOC IA: Telemetría BTO + CNT activa', 'ok');
+            else if (btoOk || cntOk) setStatus(`NOC IA: Telemetría parcial (Solo ${btoOk ? 'BTO' : 'CNT'})`, 'warn');
+            else setStatus('NOC IA: Modo demostración activo (<6 muestras)', 'warn');
+        } else if (loc === 'ALL' || loc === 'PEAKS') {
             $('#sourceSectionTitle').textContent = loc === 'PEAKS' ? 'Modo Máximo Total' : 'Modo Consolidado';
             badgeEl.textContent = loc === 'PEAKS' ? 'MÁXIMOS: BTO + CNT' : 'NACIONAL: BTO + CNT';
             badgeEl.classList.add('all');
@@ -6460,7 +7522,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
     async function loadFiles(fileList) {
         const files = Array.from(fileList || []);
-        if (!files.length || appState.currentLoc === 'ALL' || appState.currentLoc === 'PEAKS') return;
+        if (!files.length || appState.currentLoc === 'ALL' || appState.currentLoc === 'PEAKS' || appState.currentLoc === 'FAULTS') return;
         showAlert('');
         const targetLoc = appState.currentLoc;
         const s = appState.locs[targetLoc];
@@ -7333,6 +8395,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
         if (peakTopChart) peakTopChart.update('none');
         if (peakTimelineChart) peakTimelineChart.update('none');
         drawOverview();
+        if (appState.currentLoc === 'FAULTS') drawFaultTelemetryChart();
         try { localStorage.setItem('noc-theme', theme); } catch (e) {}
     }
 
@@ -7362,6 +8425,1302 @@ body.cloud-readonly .cloud-info-box.active-loc {
         }
         switchLocation('BTO');
     }
+
+    // ============================================================
+    // MOTOR DE DETECCIÓN INTELIGENTE DE FALLAS (NOC TAB)
+    // ============================================================
+    const faultState = {
+        mode: 'auto',
+        dir: 'in',
+        selectedIfaceId: 'auto',
+        preset: 'last7',
+        dateFrom: '',
+        dateTo: '',
+        availableDates: [],
+        dayHealthMap: {},
+        selectedIncidentId: null,
+        incidentFilter: 'all',
+        hoverIdx: null,
+        lastPlotMeta: null,
+        seriesMap: {},
+        incidents: [],
+        usingLive: false,
+        btoLive: false,
+        cntLive: false,
+        coverageNote: ''
+    };
+
+    function faultEscapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function faultFormatMin(totalMin) {
+        const hh = String(Math.floor(totalMin / 60)).padStart(2, '0');
+        const mm = String(totalMin % 60).padStart(2, '0');
+        return `${hh}:${mm}`;
+    }
+
+    function faultShortDate(dateStr) {
+        if (!dateStr || dateStr.length < 10) return dateStr || '';
+        return `${dateStr.slice(8, 10)}/${dateStr.slice(5, 7)}`;
+    }
+
+    function buildDiurnalBaseline(peakGbps, valleyGbps, dateStr = '') {
+        const points = [];
+        for (let i = 0; i < 144; i++) {
+            const hour = (i * 10) / 60;
+            let factor;
+            if (hour < 5.5) {
+                factor = 0.52 - 0.34 * Math.sin((hour / 5.5) * (Math.PI / 2));
+            } else if (hour < 10.5) {
+                factor = 0.18 + 0.72 * ((hour - 5.5) / 5.0);
+            } else if (hour < 21.5) {
+                factor = 0.90 + 0.10 * Math.sin(((hour - 10.5) / 11.0) * Math.PI);
+            } else {
+                factor = 0.90 - 0.38 * ((hour - 21.5) / 2.5);
+            }
+            const base = valleyGbps + (peakGbps - valleyGbps) * factor;
+            points.push({
+                idx: i,
+                date: dateStr,
+                time: faultFormatMin(i * 10),
+                hour,
+                baseline: Number(base.toFixed(2)),
+                actual: Number(base.toFixed(2))
+            });
+        }
+        return points;
+    }
+
+    function getFaultDemoDates() {
+        const liveDateSet = new Set();
+        (appState.locs.BTO.samples || []).forEach(s => { if (s.date) liveDateSet.add(s.date); });
+        (appState.locs.CNT.samples || []).forEach(s => { if (s.date) liveDateSet.add(s.date); });
+        const liveDates = [...liveDateSet].sort();
+        if (liveDates.length >= 5) return liveDates.slice(-5);
+
+        const anchor = liveDates.length ? new Date(`${liveDates[liveDates.length - 1]}T12:00:00`) : new Date();
+        const out = [];
+        for (let offset = -4; offset <= 0; offset++) {
+            const d = new Date(anchor.getTime() + offset * 86400000);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            out.push(`${y}-${m}-${day}`);
+        }
+        return out;
+    }
+
+    function getFaultDemoTelemetry(scenario) {
+        const demoDates = getFaultDemoDates();
+        const defs = [
+            { id: 'cnt', name: 'Consolidado CNT', sub: 'Localidad CNT · Agregado Total', minDropGbps: 2.2, peak: 15.1, valley: 3.8 },
+            { id: 'bto', name: 'Consolidado BTO', sub: 'Localidad BTO · Agregado Total', minDropGbps: 2.2, peak: 13.6, valley: 3.3 },
+            { id: 'cnt_mds', name: 'RO_B_HW_CCS06_01 · Eth-Trunk1002 Conexion MDS', sub: 'CNT · Eth-Trunk 20G', minDropGbps: 1.0, peak: 9.4, valley: 2.4 },
+            { id: 'bto_cantv', name: 'RO_B_HW_BTO02_01 · GigabitEthernet8/0/8 Conexion Cantv (BTO-CNT)', sub: 'BTO · Enlace Cantv 10G', minDropGbps: 1.0, peak: 7.2, valley: 1.9 }
+        ];
+
+        return defs.map(def => {
+            let fullSeries = [];
+            demoDates.forEach((d, dIdx) => {
+                const dayPts = buildDiurnalBaseline(def.peak, def.valley, d);
+                // Variación nocturna natural en todos los días (no dispara alertas)
+                for (let i = 6; i <= 30; i++) {
+                    dayPts[i].actual = Number((dayPts[i].baseline * 0.95).toFixed(2));
+                }
+                const isLastDay = dIdx === demoDates.length - 1;
+                const isMidDay = dIdx === 2;
+
+                if (scenario === 'critical') {
+                    if (isLastDay && def.id === 'cnt') {
+                        const preDrop = dayPts[103].baseline;
+                        dayPts[103].actual = preDrop;
+                        const dropTarget = Number((preDrop - 7.09).toFixed(2));
+                        for (let i = 104; i <= 112; i++) dayPts[i].actual = dropTarget;
+                    }
+                    if (isLastDay && def.id === 'cnt_mds') {
+                        dayPts[85].actual = Number((dayPts[85].baseline - 3.42).toFixed(2));
+                    }
+                    if (isLastDay && def.id === 'bto') {
+                        dayPts[95].actual = Number((dayPts[95].baseline * 0.85).toFixed(2));
+                        for (let i = 96; i <= 100; i++) dayPts[i].actual = Number((dayPts[i].baseline * 0.71).toFixed(2));
+                    }
+                    if (isMidDay && def.id === 'bto_cantv') {
+                        dayPts[72].actual = Number((dayPts[72].baseline - 2.65).toFixed(2));
+                    }
+                } else if (scenario === 'warning') {
+                    if (isLastDay && def.id === 'cnt') {
+                        dayPts[100].actual = Number((dayPts[100].baseline - 4.15).toFixed(2));
+                    }
+                    if (isLastDay && def.id === 'bto_cantv') {
+                        dayPts[100].actual = Number((dayPts[100].baseline * 0.85).toFixed(2));
+                        for (let i = 101; i <= 112; i++) dayPts[i].actual = Number((dayPts[i].baseline * 0.72).toFixed(2));
+                    }
+                    if ((isLastDay || isMidDay) && def.id === 'cnt_mds') {
+                        dayPts[69].actual = Number((dayPts[69].baseline - 2.85).toFixed(2));
+                    }
+                }
+                const trimmed = isLastDay ? dayPts.slice(0, 113) : dayPts;
+                fullSeries = fullSeries.concat(trimmed);
+            });
+            fullSeries.forEach((p, idx) => { p.idx = idx; });
+            return { id: def.id, name: def.name, sub: def.sub, minDropGbps: def.minDropGbps, series: fullSeries };
+        });
+    }
+
+    function buildLiveTelemetryIfAvailable() {
+        const btoLoc = appState.locs.BTO;
+        const cntLoc = appState.locs.CNT;
+        const btoSamples = btoLoc.samples || [];
+        const cntSamples = cntLoc.samples || [];
+        const btoOk = btoSamples.length >= 6;
+        const cntOk = cntSamples.length >= 6;
+        faultState.btoLive = btoOk;
+        faultState.cntLive = cntOk;
+        if (!btoOk && !cntOk) return null;
+
+        const dir = faultState.dir === 'out' ? 'out' : 'in';
+
+        const isWeekendDate = (dateStr) => {
+            if (!dateStr || dateStr.length < 10) return false;
+            const d = new Date(`${dateStr}T12:00:00Z`);
+            const dow = d.getUTCDay();
+            return dow === 0 || dow === 6;
+        };
+
+        const toSeries = (samples, valueGetter) => {
+            // Calcular línea base histórica por cubeta horaria (HH:M0) separando días hábiles vs fines de semana
+            const buckets = new Map();
+            const parsed = samples.map((s, idx) => {
+                const rawVal = valueGetter(s);
+                const val = (rawVal === null || rawVal === undefined || !Number.isFinite(rawVal)) ? null : Number(rawVal.toFixed(2));
+                const tStr = String(s.time || '').slice(0, 5) || faultFormatMin(idx * 10);
+                const [hh = 12, mm = 0] = tStr.split(':').map(Number);
+                const dayType = isWeekendDate(s.date) ? 'W' : 'D';
+                const bucketKey = `${dayType}_${String(hh).padStart(2, '0')}:${String(Math.floor(mm / 10) * 10).padStart(2, '0')}`;
+                if (val !== null) {
+                    if (!buckets.has(bucketKey)) buckets.set(bucketKey, []);
+                    buckets.get(bucketKey).push(val);
+                }
+                return { s, idx, val, tStr, hh, mm, bucketKey };
+            });
+
+            const bucketStats = new Map();
+            buckets.forEach((arr, key) => {
+                const sorted = [...arr].sort((a, b) => a - b);
+                bucketStats.set(key, {
+                    median: sorted[Math.floor(sorted.length / 2)],
+                    count: sorted.length
+                });
+            });
+
+            return parsed.map(item => {
+                const st = bucketStats.get(item.bucketKey);
+                return {
+                    idx: item.idx,
+                    sortKey: item.s.sortKey ?? null,
+                    date: item.s.date || '',
+                    time: item.tStr,
+                    hour: item.hh + (item.mm / 60),
+                    baseline: st ? Number(st.median.toFixed(2)) : null,
+                    baselineCount: st ? st.count : 0,
+                    actual: item.val
+                };
+            });
+        };
+
+        const out = [];
+        const addLocTelemetry = (locKey, locState, label) => {
+            const samples = locState.samples || [];
+            if (samples.length < 6) return;
+
+            const linkNames = new Set(Array.isArray(locState.resources) ? locState.resources : []);
+            if (!linkNames.size) {
+                samples.forEach(s => {
+                    if (s.res) Object.keys(s.res).forEach(k => linkNames.add(k));
+                });
+            }
+
+            // Total de la localidad: solo referencia visual cuando hay enlaces individuales (evita duplicar alertas)
+            out.push({
+                id: locKey.toLowerCase(),
+                loc: locKey,
+                name: label,
+                sub: linkNames.size
+                    ? `Referencia agregada · ${locKey} (${dir === 'out' ? 'Outbound' : 'Inbound'})`
+                    : `Telemetría real · ${locKey} (${dir === 'out' ? 'Outbound' : 'Inbound'})`,
+                minDropGbps: 2.2,
+                detectAnomalies: linkNames.size === 0,
+                series: toSeries(samples, s => s.total?.[dir])
+            });
+
+            [...linkNames].forEach((linkName, idx) => {
+                out.push({
+                    id: `${locKey.toLowerCase()}_link_${idx}`,
+                    loc: locKey,
+                    name: linkName,
+                    sub: `Enlace real · ${locKey} (${dir === 'out' ? 'Outbound' : 'Inbound'})`,
+                    minDropGbps: 1.0,
+                    detectAnomalies: true,
+                    series: toSeries(samples, s => s.res?.[linkName]?.[dir])
+                });
+            });
+        };
+
+        addLocTelemetry('BTO', btoLoc, 'Total Localidad BTO');
+        addLocTelemetry('CNT', cntLoc, 'Total Localidad CNT');
+        return out.length ? out : null;
+    }
+
+    function isFaultStepContinuous(prev, curr, maxGapSecs = 1800) {
+        if (!prev || !curr) return false;
+        if (curr.sortKey !== null && curr.sortKey !== undefined && prev.sortKey !== null && prev.sortKey !== undefined) {
+            const diff = curr.sortKey - prev.sortKey;
+            return diff > 0 && diff <= maxGapSecs;
+        }
+        if (curr.date && prev.date && curr.date !== prev.date) return false;
+        return true;
+    }
+
+    function detectarAnomalias(ifaceObj, isLive = faultState.usingLive) {
+        const s = ifaceObj.series;
+        const incidents = [];
+        const lastIdx = s.length - 1;
+        const minDropGbps = ifaceObj.minDropGbps ?? 2.0;
+        const minDevGbps = ifaceObj.minDevGbps ?? Math.max(0.35, minDropGbps * 0.35);
+        const recentValids = [];
+        let i = 0;
+        let lastValid = null;
+
+        while (i < s.length) {
+            const curr = s[i];
+            if (curr.actual === null || curr.actual === undefined) {
+                // Detectar corte en curso (sin muestra hasta el final de la serie)
+                if (lastValid && lastValid.actual >= Math.max(0.30, minDropGbps * 0.8) && isFaultStepContinuous(lastValid, curr)) {
+                    let gapEnd = i;
+                    while (gapEnd + 1 < s.length && (s[gapEnd + 1].actual === null || s[gapEnd + 1].actual === undefined) && isFaultStepContinuous(s[gapEnd], s[gapEnd + 1])) {
+                        gapEnd++;
+                    }
+                    if (gapEnd === lastIdx) {
+                        const gapCount = gapEnd - i + 1;
+                        const estimatedLossGbps = Number((-lastValid.actual).toFixed(2));
+                        incidents.push({
+                            id: `${ifaceObj.id}-${curr.date || 'd'}-${curr.idx}`,
+                            ifaceId: ifaceObj.id,
+                            loc: ifaceObj.loc || '',
+                            ifaceName: ifaceObj.name,
+                            ifaceSub: ifaceObj.sub,
+                            date: curr.date || '',
+                            time: curr.time,
+                            returnTime: null,
+                            idx: curr.idx,
+                            endIdx: gapEnd,
+                            tipo: 'Caída abrupta',
+                            impactGbps: estimatedLossGbps,
+                            impactPct: -100.0,
+                            estimatedLossGbps,
+                            estado: 'Activo',
+                            reason: `Sin muestra desde las ${curr.time} (${gapCount} intervalos; pérdida estimada ~${estimatedLossGbps.toFixed(2)} Gbit/s sobre previo de ${lastValid.actual.toFixed(2)} Gbit/s)`
+                        });
+                        i = gapEnd + 1;
+                        continue;
+                    }
+                }
+                i++;
+                continue;
+            }
+
+            const prev = lastValid;
+            const hasPrev = prev && prev.actual !== null && prev.actual !== undefined && isFaultStepContinuous(prev, curr, 86400);
+            const isDirectCont = prev && prev.actual !== null && prev.actual !== undefined && isFaultStepContinuous(prev, curr, 1800);
+            const stepDelta = hasPrev ? Number((curr.actual - prev.actual).toFixed(2)) : 0;
+            const stepPct = (hasPrev && prev.actual > 0) ? ((curr.actual - prev.actual) / prev.actual) * 100 : 0;
+            const hasBase = curr.baseline !== null && curr.baseline !== undefined && curr.baseline > 0 && (!isLive || (curr.baselineCount ?? 0) >= 2);
+            const basePct = hasBase ? ((curr.actual - curr.baseline) / curr.baseline) * 100 : 0;
+
+            const isSpikeReturn = isDirectCont && hasBase &&
+                prev.baseline !== null && prev.baseline > 0 &&
+                prev.actual > prev.baseline * 1.15 &&
+                curr.actual >= curr.baseline * 0.88;
+
+            const gapCount = (hasPrev && curr.idx > prev.idx + 1) ? (curr.idx - prev.idx - 1) : 0;
+            const gapPt = gapCount >= 1 ? s[prev.idx + 1] : null;
+            const gapCont = !!(gapPt && isFaultStepContinuous(prev, gapPt, 1800));
+            const hasGapOutage = !!(gapCont && prev.actual >= Math.max(0.30, minDropGbps * 0.8));
+
+            const isSmallLinkOutage = isDirectCont && prev.actual >= 0.30 && curr.actual <= Math.max(0.05, prev.actual * 0.15);
+
+            // Detección progresiva en 2–4 muestras (10–20 min) dentro de ventana de 30 min
+            let multiAnchor = null;
+            if (!isDirectCont || (!isSpikeReturn && !(stepDelta <= -minDropGbps && stepPct <= -24))) {
+                for (let k = recentValids.length - 2; k >= Math.max(0, recentValids.length - 4); k--) {
+                    const cand = recentValids[k];
+                    if (!cand || cand.actual <= 0 || !isFaultStepContinuous(cand, curr, 1800)) continue;
+                    const mDelta = curr.actual - cand.actual;
+                    const mPct = (mDelta / cand.actual) * 100;
+                    const mSpikeReturn = hasBase && cand.baseline > 0 && cand.actual > cand.baseline * 1.15 && curr.actual >= curr.baseline * 0.88;
+                    if (!mSpikeReturn && (
+                        (mDelta <= -minDropGbps && mPct <= -26) ||
+                        (mDelta <= -(minDropGbps * 2.2) && mPct <= -16) ||
+                        (cand.actual >= 0.30 && curr.actual <= Math.max(0.05, cand.actual * 0.15))
+                    )) {
+                        multiAnchor = cand;
+                        break;
+                    }
+                }
+            }
+
+            const isGradualNocturnal = !hasGapOutage && !isSmallLinkOutage && !multiAnchor &&
+                curr.hour < 5.7 && Math.abs(stepDelta) < 0.8 && (!hasBase || Math.abs(basePct) < 16);
+            if (isGradualNocturnal) {
+                lastValid = curr;
+                recentValids.push(curr);
+                if (recentValids.length > 5) recentValids.shift();
+                i++;
+                continue;
+            }
+
+            const isStepDrop = (isDirectCont && !isSpikeReturn && (
+                (stepDelta <= -minDropGbps && stepPct <= -24) ||
+                (stepDelta <= -(minDropGbps * 2.2) && stepPct <= -16) ||
+                isSmallLinkOutage
+            )) || hasGapOutage || !!multiAnchor;
+
+            if (isStepDrop) {
+                const anchor = hasGapOutage ? prev : (multiAnchor || prev);
+                const anchorDelta = Number((curr.actual - anchor.actual).toFixed(2));
+                const anchorPct = anchor.actual > 0 ? Number(((anchorDelta / anchor.actual) * 100).toFixed(1)) : 0;
+                const refTarget = hasBase ? Math.min(anchor.actual * 0.88, curr.baseline * 0.88) : anchor.actual * 0.88;
+                let endIdx = i;
+                let lastCheck = curr;
+                while (endIdx + 1 < s.length) {
+                    const nextPt = s[endIdx + 1];
+                    if (nextPt.actual === null || nextPt.actual === undefined) {
+                        if (!isFaultStepContinuous(lastCheck, nextPt, 1800)) break;
+                        endIdx++;
+                        continue;
+                    }
+                    if (!isFaultStepContinuous(lastCheck, nextPt, 1800) || nextPt.actual >= refTarget) break;
+                    lastCheck = nextPt;
+                    endIdx++;
+                }
+                const durationSteps = endIdx - i + 1 + gapCount;
+                const isOngoing = endIdx === lastIdx;
+                const isSevereDrop = hasGapOutage || isSmallLinkOutage || anchorDelta <= -5.0 || anchorPct <= -50;
+                const tipo = (!isSevereDrop && durationSteps <= 2 && !isOngoing && !multiAnchor) ? 'Microcorte' : 'Caída abrupta';
+                const impactGbps = anchorDelta;
+                const impactPct = anchorPct;
+                const estimatedLossGbps = hasGapOutage ? Number((-prev.actual).toFixed(2)) : null;
+                const eventTime = hasGapOutage ? gapPt.time : curr.time;
+                const reasonText = hasGapOutage
+                    ? `Sin muestra desde las ${gapPt.time} (${gapCount} int., pérdida estimada ~${estimatedLossGbps.toFixed(2)} Gbit/s sobre previo de ${prev.actual.toFixed(2)} Gbit/s) · Retorno a ${curr.actual.toFixed(2)} Gbit/s (${impactGbps.toFixed(2)} Gbit/s) a las ${curr.time}`
+                    : (multiAnchor
+                        ? `Caída progresiva (${impactGbps} Gbit/s, ${impactPct}% desde ${multiAnchor.time})`
+                        : (tipo === 'Microcorte'
+                            ? `Caída súbita de ${impactGbps} Gbit/s con recuperación automática en <15 min`
+                            : `Pendiente abrupta (${impactGbps} Gbit/s en 10 min) fuera de curva diurna`));
+
+                incidents.push({
+                    id: `${ifaceObj.id}-${curr.date || 'd'}-${curr.idx}`,
+                    ifaceId: ifaceObj.id,
+                    loc: ifaceObj.loc || '',
+                    ifaceName: ifaceObj.name,
+                    ifaceSub: ifaceObj.sub,
+                    date: curr.date || '',
+                    time: eventTime,
+                    returnTime: curr.time,
+                    idx: curr.idx,
+                    endIdx,
+                    tipo,
+                    impactGbps,
+                    impactPct,
+                    estimatedLossGbps,
+                    estado: isOngoing ? 'Activo' : 'Recuperado',
+                    reason: reasonText
+                });
+                lastValid = lastCheck;
+                recentValids.push(lastCheck);
+                if (recentValids.length > 5) recentValids.shift();
+                i = endIdx + 1;
+                continue;
+            }
+
+            if (hasBase && basePct <= -22 && Math.abs(curr.actual - curr.baseline) >= minDevGbps) {
+                let endIdx = i;
+                while (
+                    endIdx + 1 < s.length &&
+                    s[endIdx + 1].actual !== null &&
+                    s[endIdx + 1].actual !== undefined &&
+                    s[endIdx + 1].baseline > 0 &&
+                    isFaultStepContinuous(s[endIdx], s[endIdx + 1], 1800) &&
+                    ((s[endIdx + 1].actual - s[endIdx + 1].baseline) / s[endIdx + 1].baseline) * 100 <= -20
+                ) {
+                    endIdx++;
+                }
+                if (endIdx - i + 1 >= 3) {
+                    const isOngoing = endIdx === lastIdx;
+                    const impactGbps = Number((curr.actual - curr.baseline).toFixed(2));
+                    const impactPct = Number(basePct.toFixed(1));
+                    incidents.push({
+                        id: `${ifaceObj.id}-${curr.date || 'd'}-${curr.idx}`,
+                        ifaceId: ifaceObj.id,
+                        loc: ifaceObj.loc || '',
+                        ifaceName: ifaceObj.name,
+                        ifaceSub: ifaceObj.sub,
+                        date: curr.date || '',
+                        time: curr.time,
+                        idx: curr.idx,
+                        endIdx,
+                        tipo: 'Desviación histórica',
+                        impactGbps,
+                        impactPct,
+                        estado: isOngoing ? 'Activo' : 'Recuperado',
+                        reason: `Tráfico ${Math.abs(impactPct)}% debajo del baseline histórico`
+                    });
+                    lastValid = s[endIdx];
+                    recentValids.push(lastValid);
+                    if (recentValids.length > 5) recentValids.shift();
+                    i = endIdx + 1;
+                    continue;
+                }
+            }
+
+            lastValid = curr;
+            recentValids.push(curr);
+            if (recentValids.length > 4) recentValids.shift();
+            i++;
+        }
+
+        return incidents;
+    }
+
+    function renderFaultKpis(incidents, ifaces) {
+        const modeBadge = $('#faultModeBadge');
+        if (modeBadge) {
+            modeBadge.classList.toggle('is-sim', !faultState.usingLive);
+            modeBadge.textContent = faultState.usingLive ? '● TELEMETRÍA LIVE' : '◈ SIMULACIÓN NOC';
+        }
+
+        const activeList = incidents.filter(x => x.estado === 'Activo');
+        const recoveredList = incidents.filter(x => x.estado === 'Recuperado');
+        const activeAbrupt = activeList.filter(x => x.tipo === 'Caída abrupta').length;
+        const activeDev = activeList.length - activeAbrupt;
+
+        const kpiActive = $('#kpiFaultActive');
+        const kpiActiveSub = $('#kpiFaultActiveSub');
+        const kpiCardActive = $('#kpiCardActive');
+        if (kpiActive) {
+            kpiActive.textContent = String(activeList.length);
+            kpiActiveSub.textContent = activeList.length
+                ? `${activeAbrupt} caída(s) abrupta(s) · ${activeDev} desviación(es)`
+                : 'Sin fallas en curso';
+            if (kpiCardActive) {
+                kpiCardActive.classList.remove('is-crit', 'is-warn', 'is-ok');
+                kpiCardActive.classList.add(activeAbrupt > 0 ? 'is-crit' : (activeList.length > 0 ? 'is-warn' : 'is-ok'));
+            }
+        }
+
+        const kpiImpact = $('#kpiFaultImpact');
+        const kpiImpactSub = $('#kpiFaultImpactSub');
+        const kpiCardImpact = $('#kpiCardImpact');
+        if (kpiImpact) {
+            if (incidents.length) {
+                const worst = incidents.reduce((best, cur) => {
+                    const bVal = Math.abs(best.estimatedLossGbps ?? best.impactGbps ?? 0);
+                    const cVal = Math.abs(cur.estimatedLossGbps ?? cur.impactGbps ?? 0);
+                    return cVal > bVal ? cur : best;
+                }, incidents[0]);
+                const val = worst.estimatedLossGbps ?? worst.impactGbps ?? 0;
+                kpiImpact.textContent = `${val.toFixed(2)} G`;
+                kpiImpactSub.textContent = `${worst.ifaceName} (${worst.impactPct.toFixed(1)}%)`;
+                if (kpiCardImpact) {
+                    kpiCardImpact.classList.remove('is-crit', 'is-warn', 'is-ok');
+                    kpiCardImpact.classList.add(Math.abs(val) >= 4 ? 'is-crit' : 'is-warn');
+                }
+            } else {
+                kpiImpact.textContent = '0.00 G';
+                kpiImpactSub.textContent = 'Sin caídas ni desviaciones';
+                if (kpiCardImpact) {
+                    kpiCardImpact.classList.remove('is-crit', 'is-warn', 'is-ok');
+                    kpiCardImpact.classList.add('is-ok');
+                }
+            }
+        }
+
+        const kpiRec = $('#kpiFaultRecovered');
+        const kpiRecSub = $('#kpiFaultRecoveredSub');
+        if (kpiRec) {
+            const microCount = recoveredList.filter(x => x.tipo === 'Microcorte').length;
+            const devRecCount = recoveredList.filter(x => x.tipo === 'Desviación histórica').length;
+            kpiRec.textContent = String(recoveredList.length);
+            kpiRecSub.textContent = `${microCount} microcorte(s) · ${devRecCount} desviación(es)`;
+        }
+
+        const kpiCov = $('#kpiFaultCoverage');
+        const kpiCovSub = $('#kpiFaultCoverageSub');
+        if (kpiCov) {
+            const monitoredCount = ifaces.filter(x => x.detectAnomalies !== false).length;
+            let covTitle = 'Demo';
+            if (faultState.usingLive) {
+                covTitle = (faultState.btoLive && faultState.cntLive) ? 'BTO + CNT' : (faultState.btoLive ? 'Solo BTO' : 'Solo CNT');
+            }
+            kpiCov.textContent = covTitle;
+            kpiCovSub.textContent = faultState.coverageNote
+                ? `⚠ ${faultState.coverageNote}`
+                : `${monitoredCount} interfaz(es) · filtro nocturno activo`;
+        }
+    }
+
+    function renderFaultGlobalBanner(incidents) {
+        const banner = $('#faultGlobalBanner');
+        const stateText = $('#faultBannerStateText');
+        const summaryEl = $('#faultBannerSummary');
+        const chipsEl = $('#faultBannerChips');
+        if (!banner) return;
+
+        const activeAbrupt = incidents.find(x => x.estado === 'Activo' && x.tipo === 'Caída abrupta');
+        const activeAny = incidents.filter(x => x.estado === 'Activo');
+        const recoveredCount = incidents.filter(x => x.estado === 'Recuperado').length;
+
+        banner.classList.remove('is-normal', 'is-warning', 'is-critical');
+
+        if (activeAbrupt) {
+            banner.classList.add('is-critical');
+            stateText.textContent = 'Falla Detectada';
+            summaryEl.textContent = `Caída abrupta de ${activeAbrupt.impactGbps.toFixed(2)} Gbit/s detectada en ${activeAbrupt.ifaceName} a las ${activeAbrupt.time}`;
+        } else if (incidents.length > 0) {
+            banner.classList.add('is-warning');
+            stateText.textContent = 'Advertencia';
+            const top = activeAny[0] || incidents[0];
+            summaryEl.textContent = activeAny.length > 0
+                ? `${top.tipo} activa de ${top.impactGbps.toFixed(2)} Gbit/s (${top.impactPct}%) en ${top.ifaceName} desde las ${top.time}`
+                : `${incidents.length} anomalía(s) transitoria(s) detectada(s) (ej. ${top.tipo} en ${top.ifaceName} a las ${top.time}), todas recuperadas`;
+        } else {
+            banner.classList.add('is-normal');
+            stateText.textContent = 'Operación Normal';
+            summaryEl.textContent = 'Sin fallas ni microcortes detectados. El descenso nocturno (00:00–05:30) coincide con el comportamiento histórico esperado.';
+        }
+
+        const dirLabel = faultState.dir === 'out' ? 'Outbound' : 'Inbound';
+        let sourceLabel = 'Simulación NOC';
+        if (faultState.usingLive) {
+            if (faultState.btoLive && faultState.cntLive) sourceLabel = `Telemetría BTO + CNT (${dirLabel})`;
+            else sourceLabel = `Telemetría Solo ${faultState.btoLive ? 'BTO' : 'CNT'} (${dirLabel})`;
+        }
+
+        chipsEl.innerHTML = `
+            <span class="meta-chip">Fuente: <strong>${sourceLabel}</strong></span>
+            <span class="meta-chip">Activos: <strong>${activeAny.length}</strong></span>
+            <span class="meta-chip">Recuperados: <strong>${recoveredCount}</strong></span>
+            <span class="meta-chip">Filtro nocturno: <strong>Activo</strong></span>
+            ${faultState.coverageNote ? `<span class="meta-chip" style="border-color:var(--noc-amber);color:var(--noc-amber-text)">⚠ <strong>${faultEscapeHtml(faultState.coverageNote)}</strong></span>` : ''}
+        `;
+    }
+
+    function getFaultAnomalyBadgeHtml(tipo) {
+        if (tipo === 'Caída abrupta') return `<span class="anomaly-badge anomaly-abrupt">● Caída abrupta</span>`;
+        if (tipo === 'Microcorte') return `<span class="anomaly-badge anomaly-microcut">◆ Microcorte</span>`;
+        return `<span class="anomaly-badge anomaly-historical">▲ Desviación histórica</span>`;
+    }
+
+    function getFilteredFaultIncidents(incidents) {
+        const f = faultState.incidentFilter || 'all';
+        if (f === 'active') return incidents.filter(x => x.estado === 'Activo');
+        if (f === 'abrupt') return incidents.filter(x => x.tipo === 'Caída abrupta');
+        if (f === 'microcut') return incidents.filter(x => x.tipo === 'Microcorte');
+        if (f === 'historical') return incidents.filter(x => x.tipo === 'Desviación histórica');
+        return incidents;
+    }
+
+    function renderFaultIncidentTable(incidents) {
+        const tbody = $('#faultIncidentBody');
+        const countPill = $('#faultIncidentCount');
+        if (!tbody) return;
+
+        $$('.incident-filter-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.incFilter === (faultState.incidentFilter || 'all'));
+        });
+
+        const filtered = getFilteredFaultIncidents(incidents);
+        countPill.textContent = filtered.length === incidents.length
+            ? `${incidents.length} ${incidents.length === 1 ? 'evento' : 'eventos'}`
+            : `${filtered.length} / ${incidents.length}`;
+
+        if (!filtered.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="incident-empty">
+                        ${incidents.length
+                            ? 'Sin eventos que coincidan con el filtro seleccionado.'
+                            : '✓ No se registran caídas abruptas, microcortes ni desviaciones históricas fuera de la curva diurna normal.'}
+                    </td>
+                </tr>`;
+            return;
+        }
+
+        const isMultiDay = faultState.dateFrom && faultState.dateTo && faultState.dateFrom !== faultState.dateTo;
+        tbody.innerHTML = filtered.map(inc => {
+            const selectedClass = inc.id === faultState.selectedIncidentId ? 'is-selected' : '';
+            const activeRowClass = inc.estado === 'Activo' ? 'is-active-row' : '';
+            const stateClass = inc.estado === 'Activo' ? 'state-active' : 'state-recovered';
+            const timeLabel = (isMultiDay && inc.date) ? `${faultShortDate(inc.date)} ${inc.time}` : inc.time;
+            const impactHtml = (inc.estimatedLossGbps !== null && inc.estimatedLossGbps !== undefined)
+                ? `<div class="impact-val">~${inc.estimatedLossGbps.toFixed(2)} Gbit/s <span style="font-size:.66rem;font-weight:600;opacity:.82">(est. corte)</span></div>
+                   <div class="impact-pct">${inc.returnTime ? `Retorno ${faultEscapeHtml(inc.returnTime)}: ${inc.impactGbps.toFixed(2)} Gbit/s (${inc.impactPct.toFixed(1)}%)` : 'Corte en curso (sin muestra)'}</div>`
+                : `<div class="impact-val">${inc.impactGbps.toFixed(2)} Gbit/s</div>
+                   <div class="impact-pct">${inc.impactPct.toFixed(1)}% ${inc.tipo === 'Desviación histórica' ? 'vs baseline' : 'vs paso previo'}</div>`;
+            return `
+                <tr class="${selectedClass} ${activeRowClass}" onclick="selectFaultIncident('${faultEscapeHtml(inc.id)}')" title="${faultEscapeHtml(inc.reason)}">
+                    <td class="incident-time">${faultEscapeHtml(timeLabel)}</td>
+                    <td>
+                        <div class="incident-iface-name">${faultEscapeHtml(inc.ifaceName)}</div>
+                        <div class="incident-iface-sub">${faultEscapeHtml(inc.ifaceSub)}</div>
+                    </td>
+                    <td>${getFaultAnomalyBadgeHtml(inc.tipo)}</td>
+                    <td>${impactHtml}</td>
+                    <td><span class="state-badge ${stateClass}">${faultEscapeHtml(inc.estado)}</span></td>
+                </tr>`;
+        }).join('');
+    }
+
+    function drawFaultTelemetryChart() {
+        const canvas = $('#faultTelemetryCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = rect.width;
+        const h = rect.height;
+        const pad = { top: 20, right: 16, bottom: 28, left: 46 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const activeInc = faultState.incidents.find(x => x.id === faultState.selectedIncidentId) || faultState.incidents[0];
+        const manualKey = (faultState.selectedIfaceId && faultState.selectedIfaceId !== 'auto') ? faultState.selectedIfaceId : null;
+        const btoObj = faultState.seriesMap.bto;
+        const cntObj = faultState.seriesMap.cnt;
+        const showBoth = (manualKey === 'both' || (!manualKey && !activeInc)) && btoObj && cntObj && btoObj.series.length >= 2 && cntObj.series.length >= 2;
+        const ifaceKey = (manualKey && manualKey !== 'both') ? manualKey : (activeInc ? activeInc.ifaceId : (btoObj ? 'bto' : 'cnt'));
+        const ifaceObj = showBoth ? btoObj : (faultState.seriesMap[ifaceKey] || Object.values(faultState.seriesMap)[0]);
+        const jumpBtn = $('#faultJumpLocBtn');
+        if (!ifaceObj || ifaceObj.series.length < 2) {
+            faultState.lastPlotMeta = null;
+            if (jumpBtn) jumpBtn.style.display = 'none';
+            return;
+        }
+
+        if (jumpBtn) {
+            const targetLoc = showBoth ? '' : (ifaceObj.loc || (ifaceObj.id.startsWith('bto') ? 'BTO' : (ifaceObj.id.startsWith('cnt') ? 'CNT' : '')));
+            if (faultState.usingLive && (targetLoc === 'BTO' || targetLoc === 'CNT')) {
+                jumpBtn.style.display = '';
+                jumpBtn.textContent = `↗ Abrir en ${targetLoc}`;
+                jumpBtn.dataset.loc = targetLoc;
+                jumpBtn.dataset.date = (activeInc && activeInc.ifaceId === ifaceObj.id && activeInc.date) ? activeInc.date : (faultState.dateTo || '');
+                jumpBtn.dataset.time = (activeInc && activeInc.ifaceId === ifaceObj.id && activeInc.time) ? activeInc.time : '';
+            } else {
+                jumpBtn.style.display = 'none';
+            }
+        }
+
+        $('#faultChartIface').textContent = showBoth ? 'Total Localidad BTO & Total Localidad CNT' : ifaceObj.name;
+        const ifaceInc = (!showBoth && activeInc && activeInc.ifaceId === ifaceObj.id)
+            ? activeInc
+            : (!showBoth ? faultState.incidents.find(x => x.ifaceId === ifaceObj.id) : null);
+        $('#faultChartExplain').textContent = showBoth
+            ? 'Comparativa simultánea de tráfico total: BTO (cian) vs. CNT (violeta).'
+            : (ifaceInc
+                ? `${ifaceInc.tipo} (${ifaceInc.time}): ${ifaceInc.reason}`
+                : 'Descenso gradual entre 00:00 y 05:30 clasificado como variación nocturna natural.');
+
+        const series = ifaceObj.series;
+        const maxVal = showBoth
+            ? Math.max(1, ...btoObj.series.map(p => Math.max(p.baseline ?? 0, p.actual ?? 0)), ...cntObj.series.map(p => Math.max(p.baseline ?? 0, p.actual ?? 0))) * 1.14
+            : Math.max(1, ...series.map(p => Math.max(p.baseline ?? 0, p.actual ?? 0))) * 1.14;
+        const xAt = idx => pad.left + (idx / (series.length - 1)) * plotW;
+        const yAt = val => pad.top + plotH - (val / maxVal) * plotH;
+
+        faultState.lastPlotMeta = { pad, plotW, plotH, w, h, maxVal, series, showBoth, btoObj, cntObj, ifaceObj };
+
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const gridColor = isLight ? 'rgba(148, 163, 184, 0.25)' : 'rgba(148, 163, 184, 0.12)';
+        const axisTextColor = isLight ? '#64748b' : '#8da2c5';
+        const nightFill = isLight ? 'rgba(16, 185, 129, 0.08)' : 'rgba(52, 211, 153, 0.07)';
+        const nightLabelColor = isLight ? '#047857' : '#34d399';
+        const baseLineColor = isLight ? '#8b5cf6' : '#a78bfa';
+        const actualLineColor = isLight ? '#06b6d4' : '#22d3ee';
+        const anomalyColor = isLight ? '#f43f5e' : '#fb7185';
+        const anomalyGlow = isLight ? 'rgba(244, 63, 94, 0.18)' : 'rgba(251, 113, 133, 0.26)';
+        const anomalyBandFill = isLight ? 'rgba(244, 63, 94, 0.08)' : 'rgba(251, 113, 133, 0.11)';
+
+        // Bandas nocturnas (00:00–05:30)
+        let nightRunStart = null;
+        let nightLabelDrawn = false;
+        for (let idx = 0; idx <= series.length; idx++) {
+            const isNight = idx < series.length && series[idx].hour < 5.5;
+            if (isNight && nightRunStart === null) nightRunStart = idx;
+            else if (!isNight && nightRunStart !== null) {
+                if (idx - 1 > nightRunStart) {
+                    const xStart = xAt(nightRunStart);
+                    const xEnd = xAt(idx - 1);
+                    ctx.fillStyle = nightFill;
+                    ctx.fillRect(xStart, pad.top, xEnd - xStart, plotH);
+                    if (!nightLabelDrawn && xEnd - xStart > 48) {
+                        ctx.fillStyle = nightLabelColor;
+                        ctx.font = '600 9.5px ui-monospace, monospace';
+                        ctx.textAlign = 'left';
+                        ctx.fillText('Nocturno', xStart + 5, pad.top + 12);
+                        nightLabelDrawn = true;
+                    }
+                }
+                nightRunStart = null;
+            }
+        }
+
+        // Banda de anomalía del incidente seleccionado
+        if (!showBoth && ifaceInc && ifaceInc.idx !== undefined) {
+            const startI = Math.max(0, ifaceInc.idx);
+            const endI = Math.min(series.length - 1, ifaceInc.endIdx ?? ifaceInc.idx);
+            const bx1 = xAt(startI);
+            const bx2 = Math.max(bx1 + 6, xAt(endI));
+            ctx.fillStyle = anomalyBandFill;
+            ctx.fillRect(bx1, pad.top, bx2 - bx1, plotH);
+            ctx.save();
+            ctx.strokeStyle = anomalyColor;
+            ctx.globalAlpha = 0.45;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(bx1, pad.top);
+            ctx.lineTo(bx1, pad.top + plotH);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Grid horizontal sutil
+        ctx.save();
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        for (let g = 0; g <= 4; g++) {
+            const val = (maxVal / 4) * g;
+            const y = yAt(val);
+            ctx.beginPath();
+            ctx.moveTo(pad.left, y);
+            ctx.lineTo(w - pad.right, y);
+            ctx.stroke();
+            ctx.fillStyle = axisTextColor;
+            ctx.font = '500 10px ui-monospace, monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${val >= 10 ? val.toFixed(0) : val.toFixed(1)}G`, pad.left - 7, y + 3.5);
+        }
+        ctx.restore();
+
+        // Ticks eje X
+        const isMultiDay = faultState.dateFrom && faultState.dateTo && faultState.dateFrom !== faultState.dateTo;
+        ctx.textAlign = 'center';
+        ctx.font = '500 10px ui-monospace, monospace';
+        const tickStep = Math.max(1, Math.floor((series.length - 1) / 5));
+        for (let idx = 0; idx < series.length; idx += tickStep) {
+            ctx.fillStyle = axisTextColor;
+            const lbl = (isMultiDay && series[idx].date) ? `${faultShortDate(series[idx].date)} ${series[idx].time}` : series[idx].time;
+            ctx.fillText(lbl, xAt(idx), h - 9);
+        }
+
+        if (showBoth) {
+            const drawSimpleLine = (pts, color) => {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                let penDown = false;
+                pts.forEach((p, idx) => {
+                    if (p.actual === null || p.actual === undefined) { penDown = false; return; }
+                    const x = pad.left + (idx / (pts.length - 1)) * plotW;
+                    const y = yAt(p.actual);
+                    if (!penDown) { ctx.moveTo(x, y); penDown = true; }
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+            };
+            drawSimpleLine(btoObj.series, actualLineColor);
+            drawSimpleLine(cntObj.series, baseLineColor);
+        } else {
+            // Área degradada bajo tráfico real
+            const areaGrad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+            areaGrad.addColorStop(0, isLight ? 'rgba(6, 182, 212, 0.18)' : 'rgba(34, 211, 238, 0.20)');
+            areaGrad.addColorStop(1, 'rgba(34, 211, 238, 0.0)');
+            ctx.fillStyle = areaGrad;
+            let segStart = null;
+            for (let idx = 0; idx <= series.length; idx++) {
+                const pt = idx < series.length ? series[idx] : null;
+                const valid = pt && pt.actual !== null && pt.actual !== undefined;
+                if (valid && segStart === null) {
+                    segStart = idx;
+                } else if (!valid && segStart !== null) {
+                    const lastValidIdx = idx - 1;
+                    if (lastValidIdx > segStart) {
+                        ctx.beginPath();
+                        ctx.moveTo(xAt(segStart), pad.top + plotH);
+                        for (let k = segStart; k <= lastValidIdx; k++) {
+                            ctx.lineTo(xAt(k), yAt(series[k].actual));
+                        }
+                        ctx.lineTo(xAt(lastValidIdx), pad.top + plotH);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    segStart = null;
+                }
+            }
+
+            // Línea Baseline 7d
+            ctx.save();
+            ctx.strokeStyle = baseLineColor;
+            ctx.lineWidth = 1.7;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            let basePenDown = false;
+            series.forEach((p, idx) => {
+                if (p.baseline === null || p.baseline === undefined) { basePenDown = false; return; }
+                const x = xAt(idx);
+                const y = yAt(p.baseline);
+                if (!basePenDown) { ctx.moveTo(x, y); basePenDown = true; }
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            ctx.restore();
+
+            // Línea Tráfico Real
+            ctx.strokeStyle = actualLineColor;
+            ctx.lineWidth = 2.3;
+            ctx.beginPath();
+            let actualPenDown = false;
+            series.forEach((p, idx) => {
+                if (p.actual === null || p.actual === undefined) { actualPenDown = false; return; }
+                const x = xAt(idx);
+                const y = yAt(p.actual);
+                if (!actualPenDown) { ctx.moveTo(x, y); actualPenDown = true; }
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Marcadores de anomalías
+            faultState.incidents.filter(x => x.ifaceId === ifaceObj.id).forEach(inc => {
+                const p = series[inc.idx];
+                if (!p || p.actual === null || p.actual === undefined) return;
+                const x = xAt(inc.idx);
+                const y = yAt(p.actual);
+                const isSel = ifaceInc && inc.id === ifaceInc.id;
+                ctx.fillStyle = anomalyGlow;
+                ctx.beginPath();
+                ctx.arc(x, y, isSel ? 11 : 7, 0, Math.PI * 2);
+                ctx.fill();
+                if (isSel) {
+                    ctx.strokeStyle = anomalyColor;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = anomalyColor;
+                ctx.beginPath();
+                ctx.arc(x, y, isSel ? 4.5 : 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        // Crosshair interactivo en hover
+        if (faultState.hoverIdx !== null && faultState.hoverIdx >= 0 && faultState.hoverIdx < series.length) {
+            const hi = faultState.hoverIdx;
+            const hx = xAt(hi);
+            ctx.save();
+            ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.28)' : 'rgba(226, 232, 240, 0.32)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(hx, pad.top);
+            ctx.lineTo(hx, pad.top + plotH);
+            ctx.stroke();
+            ctx.restore();
+
+            if (showBoth) {
+                const pb = btoObj.series[hi];
+                const pc = cntObj.series[hi];
+                if (pb && pb.actual !== null && pb.actual !== undefined) {
+                    ctx.fillStyle = actualLineColor;
+                    ctx.beginPath(); ctx.arc(hx, yAt(pb.actual), 4.5, 0, Math.PI * 2); ctx.fill();
+                }
+                if (pc && pc.actual !== null && pc.actual !== undefined) {
+                    ctx.fillStyle = baseLineColor;
+                    ctx.beginPath(); ctx.arc(hx, yAt(pc.actual), 4.5, 0, Math.PI * 2); ctx.fill();
+                }
+            } else {
+                const pt = series[hi];
+                if (pt.baseline !== null && pt.baseline !== undefined) {
+                    ctx.fillStyle = baseLineColor;
+                    ctx.beginPath(); ctx.arc(hx, yAt(pt.baseline), 4, 0, Math.PI * 2); ctx.fill();
+                }
+                if (pt.actual !== null && pt.actual !== undefined) {
+                    ctx.fillStyle = actualLineColor;
+                    ctx.beginPath(); ctx.arc(hx, yAt(pt.actual), 5, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = isLight ? '#ffffff' : '#0b1220';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
+    function updateFaultTooltip(clientX, clientY) {
+        const canvas = $('#faultTelemetryCanvas');
+        const tooltip = $('#faultChartTooltip');
+        const wrap = $('#faultCanvasWrap');
+        const meta = faultState.lastPlotMeta;
+        if (!canvas || !tooltip || !wrap || !meta) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const relX = clientX - rect.left;
+        if (relX < meta.pad.left || relX > meta.w - meta.pad.right) {
+            hideFaultTooltip();
+            return;
+        }
+        const ratio = Math.max(0, Math.min(1, (relX - meta.pad.left) / meta.plotW));
+        const idx = Math.round(ratio * (meta.series.length - 1));
+        if (faultState.hoverIdx !== idx) {
+            faultState.hoverIdx = idx;
+            drawFaultTelemetryChart();
+        }
+
+        const pt = meta.series[idx];
+        if (!pt) return;
+        const dateStr = pt.date ? `${faultShortDate(pt.date)} · ` : '';
+
+        let bodyHtml = '';
+        if (meta.showBoth) {
+            const pb = meta.btoObj.series[idx];
+            const pc = meta.cntObj.series[idx];
+            const bVal = (pb && pb.actual !== null && pb.actual !== undefined) ? `${pb.actual.toFixed(2)} G` : '—';
+            const cVal = (pc && pc.actual !== null && pc.actual !== undefined) ? `${pc.actual.toFixed(2)} G` : '—';
+            bodyHtml = `
+                <div class="fct-row"><span class="fct-label"><i class="t-dot" style="background:var(--noc-cyan)"></i>BTO Total</span><span class="fct-val">${bVal}</span></div>
+                <div class="fct-row"><span class="fct-label"><i class="t-dot" style="background:var(--noc-purple)"></i>CNT Total</span><span class="fct-val">${cVal}</span></div>
+            `;
+        } else {
+            const act = (pt.actual !== null && pt.actual !== undefined) ? pt.actual : null;
+            const bas = (pt.baseline !== null && pt.baseline !== undefined) ? pt.baseline : null;
+            const delta = (act !== null && bas !== null) ? (act - bas) : null;
+            const pct = (delta !== null && bas > 0) ? ((delta / bas) * 100) : null;
+            const deltaColor = delta !== null && delta < -0.5 ? 'var(--noc-coral-text)' : (delta !== null && delta > 0.5 ? 'var(--noc-emerald-text)' : 'inherit');
+            bodyHtml = `
+                <div class="fct-row"><span class="fct-label"><i class="t-dot" style="background:var(--noc-cyan)"></i>Real</span><span class="fct-val">${act !== null ? `${act.toFixed(2)} Gbit/s` : 'Sin muestra'}</span></div>
+                <div class="fct-row"><span class="fct-label"><i class="t-dot" style="background:var(--noc-purple)"></i>Baseline</span><span class="fct-val">${bas !== null ? `${bas.toFixed(2)} Gbit/s` : '—'}</span></div>
+                ${delta !== null ? `<div class="fct-row"><span class="fct-label">Desviación</span><span class="fct-val" style="color:${deltaColor}">${delta >= 0 ? '+' : ''}${delta.toFixed(2)} G (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)</span></div>` : ''}
+            `;
+        }
+
+        const tag = pt.hour < 5.5 ? '<span style="color:var(--noc-emerald-text)">Nocturno</span>' : '';
+        tooltip.innerHTML = `<div class="fct-head"><span>${faultEscapeHtml(dateStr + pt.time)}</span>${tag}</div>${bodyHtml}`;
+        tooltip.style.display = 'block';
+
+        const wrapRect = wrap.getBoundingClientRect();
+        const tipW = tooltip.offsetWidth || 195;
+        const tipH = tooltip.offsetHeight || 86;
+        let left = (clientX - wrapRect.left) + 14;
+        if (left + tipW > wrapRect.width - 8) left = (clientX - wrapRect.left) - tipW - 14;
+        let top = (clientY - wrapRect.top) - tipH / 2;
+        top = Math.max(8, Math.min(wrapRect.height - tipH - 8, top));
+        tooltip.style.left = `${Math.max(8, left)}px`;
+        tooltip.style.top = `${top}px`;
+    }
+
+    function hideFaultTooltip() {
+        const tooltip = $('#faultChartTooltip');
+        if (tooltip) tooltip.style.display = 'none';
+        if (faultState.hoverIdx !== null) {
+            faultState.hoverIdx = null;
+            drawFaultTelemetryChart();
+        }
+    }
+
+    (function bindFaultCanvasHover() {
+        const canvas = $('#faultTelemetryCanvas');
+        if (!canvas || canvas.dataset.hoverBound) return;
+        canvas.dataset.hoverBound = '1';
+        canvas.addEventListener('mousemove', e => updateFaultTooltip(e.clientX, e.clientY));
+        canvas.addEventListener('mouseleave', () => hideFaultTooltip());
+    })();
+
+    function resolveFaultDateRange(dates, preset) {
+        if (!dates.length) return { from: '', to: '' };
+        const last = dates[dates.length - 1];
+        if (preset === 'last1') return { from: last, to: last };
+        if (preset === 'last3') return { from: dates[Math.max(0, dates.length - 3)], to: last };
+        if (preset === 'last7') return { from: dates[Math.max(0, dates.length - 7)], to: last };
+        return { from: dates[0], to: last };
+    }
+
+    function renderFaultDaysStrip(dates, healthMap) {
+        const strip = $('#faultDaysStrip');
+        if (!strip) return;
+        if (!dates.length) {
+            strip.innerHTML = '';
+            return;
+        }
+        const visibleDates = dates.slice(-10);
+        strip.innerHTML = visibleDates.map(d => {
+            const level = healthMap[d] || 'normal';
+            const dotClass = level === 'critical' ? 'dot-critical' : level === 'warning' ? 'dot-warning' : 'dot-normal';
+            const isActive = faultState.dateFrom && faultState.dateTo && d >= faultState.dateFrom && d <= faultState.dateTo;
+            const title = level === 'critical' ? 'Caída abrupta detectada' : level === 'warning' ? 'Microcorte o desviación' : 'Operación normal';
+            return `<button type="button" class="fault-day-pill ${isActive ? 'active' : ''}" onclick="selectFaultDay('${faultEscapeHtml(d)}')" title="${faultEscapeHtml(d)} · ${title}">
+                <span class="day-health-dot ${dotClass}"></span>${faultEscapeHtml(faultShortDate(d))}
+            </button>`;
+        }).join('');
+    }
+
+    function renderFaultIfaceSelect(ifaces) {
+        const sel = $('#faultIfaceSelect');
+        if (!sel) return;
+        const current = faultState.selectedIfaceId || 'auto';
+        const hasBoth = ifaces.some(x => x.id === 'bto') && ifaces.some(x => x.id === 'cnt');
+        const opts = [`<option value="auto">Auto (Incidente / Principal)</option>`];
+        if (hasBoth) opts.push(`<option value="both">Comparativa BTO + CNT (Totales)</option>`);
+        ifaces.forEach(iface => {
+            opts.push(`<option value="${faultEscapeHtml(iface.id)}">${faultEscapeHtml(iface.name)}</option>`);
+        });
+        sel.innerHTML = opts.join('');
+        const exists = current === 'auto' || (current === 'both' && hasBoth) || ifaces.some(x => x.id === current);
+        faultState.selectedIfaceId = exists ? current : 'auto';
+        sel.value = faultState.selectedIfaceId;
+    }
+
+    function renderFaultDetectionTab() {
+        const select = $('#faultScenarioSelect');
+        const mode = select ? select.value : faultState.mode;
+        faultState.mode = mode;
+        const dirSelect = $('#faultDirSelect');
+        if (dirSelect) {
+            dirSelect.value = faultState.dir;
+            dirSelect.disabled = (mode !== 'auto');
+            dirSelect.title = mode !== 'auto' ? 'El flujo Inbound/Outbound aplica solo a datos reales (Automático)' : '';
+        }
+        $$('.fault-seg-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.faultDir === faultState.dir);
+            btn.disabled = (mode !== 'auto');
+            btn.title = mode !== 'auto' ? 'El flujo Inbound/Outbound aplica solo a datos reales (Automático)' : '';
+        });
+
+        let rawIfaces = null;
+        if (mode === 'auto') {
+            rawIfaces = buildLiveTelemetryIfAvailable();
+            faultState.usingLive = !!rawIfaces;
+            if (!rawIfaces) {
+                faultState.btoLive = false;
+                faultState.cntLive = false;
+                rawIfaces = getFaultDemoTelemetry('critical');
+            }
+        } else {
+            faultState.usingLive = false;
+            faultState.btoLive = false;
+            faultState.cntLive = false;
+            rawIfaces = getFaultDemoTelemetry(mode);
+        }
+
+        // Extraer fechas únicas disponibles y evaluar salud por día
+        const dateSet = new Set();
+        rawIfaces.forEach(iface => iface.series.forEach(p => { if (p.date) dateSet.add(p.date); }));
+        const availableDates = [...dateSet].sort();
+        faultState.availableDates = availableDates;
+
+        const healthMap = {};
+        availableDates.forEach(d => { healthMap[d] = 'normal'; });
+        rawIfaces.forEach(iface => {
+            if (iface.detectAnomalies === false) return;
+            detectarAnomalias(iface, faultState.usingLive).forEach(inc => {
+                const d = inc.date;
+                if (!d) return;
+                if (inc.tipo === 'Caída abrupta') healthMap[d] = 'critical';
+                else if (healthMap[d] !== 'critical') healthMap[d] = 'warning';
+            });
+        });
+        faultState.dayHealthMap = healthMap;
+
+        // Sincronizar rango de fechas según preset o selección manual
+        if (availableDates.length) {
+            if (faultState.preset !== 'custom') {
+                const r = resolveFaultDateRange(availableDates, faultState.preset);
+                faultState.dateFrom = r.from;
+                faultState.dateTo = r.to;
+            } else {
+                if (!faultState.dateFrom || faultState.dateFrom < availableDates[0]) faultState.dateFrom = availableDates[0];
+                if (!faultState.dateTo || faultState.dateTo > availableDates[availableDates.length - 1]) faultState.dateTo = availableDates[availableDates.length - 1];
+                if (faultState.dateFrom > faultState.dateTo) faultState.dateTo = faultState.dateFrom;
+            }
+            const fromEl = $('#faultDateFrom');
+            const toEl = $('#faultDateTo');
+            const dateOptsHtml = availableDates.map(d => {
+                const label = `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+                return `<option value="${faultEscapeHtml(d)}">${faultEscapeHtml(label)}</option>`;
+            }).join('');
+            if (fromEl) {
+                fromEl.innerHTML = dateOptsHtml;
+                fromEl.value = faultState.dateFrom;
+            }
+            if (toEl) {
+                toEl.innerHTML = dateOptsHtml;
+                toEl.value = faultState.dateTo;
+            }
+        } else {
+            faultState.dateFrom = '';
+            faultState.dateTo = '';
+            const fromEl = $('#faultDateFrom');
+            const toEl = $('#faultDateTo');
+            if (fromEl) fromEl.innerHTML = '<option value="">Sin fechas</option>';
+            if (toEl) toEl.innerHTML = '<option value="">Sin fechas</option>';
+        }
+
+        $$('.fault-preset-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.faultPreset === faultState.preset);
+        });
+        renderFaultDaysStrip(availableDates, healthMap);
+
+        // Filtrar series al rango de fechas seleccionado
+        const ifaces = rawIfaces.map(iface => {
+            const filtered = (faultState.dateFrom && faultState.dateTo)
+                ? iface.series.filter(p => !p.date || (p.date >= faultState.dateFrom && p.date <= faultState.dateTo))
+                : iface.series;
+            const reindexed = filtered.map((p, idx) => ({ ...p, idx }));
+            return { ...iface, series: reindexed };
+        });
+
+        // Verificar desfase de cobertura entre BTO y CNT en el rango activo
+        faultState.coverageNote = '';
+        if (faultState.usingLive && faultState.btoLive && faultState.cntLive) {
+            const btoHasInRange = ifaces.some(x => x.id === 'bto' && x.series.length > 0);
+            const cntHasInRange = ifaces.some(x => x.id === 'cnt' && x.series.length > 0);
+            if (!btoHasInRange && cntHasInRange) faultState.coverageNote = 'BTO sin datos en el rango seleccionado';
+            else if (!cntHasInRange && btoHasInRange) faultState.coverageNote = 'CNT sin datos en el rango seleccionado';
+        }
+
+        faultState.seriesMap = {};
+        const allIncidents = [];
+        ifaces.forEach(iface => {
+            faultState.seriesMap[iface.id] = iface;
+            if (iface.detectAnomalies !== false) {
+                allIncidents.push(...detectarAnomalias(iface, faultState.usingLive));
+            }
+        });
+
+        renderFaultIfaceSelect(ifaces);
+
+        allIncidents.sort((a, b) => {
+            if (a.estado !== b.estado) return a.estado === 'Activo' ? -1 : 1;
+            return b.idx - a.idx;
+        });
+
+        faultState.incidents = allIncidents;
+        if (!allIncidents.some(x => x.id === faultState.selectedIncidentId)) {
+            faultState.selectedIncidentId = allIncidents[0] ? allIncidents[0].id : null;
+        }
+
+        faultState.hoverIdx = null;
+        renderFaultGlobalBanner(allIncidents);
+        renderFaultKpis(allIncidents, ifaces);
+        renderFaultIncidentTable(allIncidents);
+        requestAnimationFrame(() => drawFaultTelemetryChart());
+    }
+
+    window.setFaultDatePreset = function (preset) {
+        faultState.preset = preset;
+        faultState.selectedIncidentId = null;
+        renderFaultDetectionTab();
+    };
+
+    window.onFaultDateInputChange = function () {
+        const fromEl = $('#faultDateFrom');
+        const toEl = $('#faultDateTo');
+        faultState.preset = 'custom';
+        faultState.dateFrom = fromEl ? fromEl.value : faultState.dateFrom;
+        faultState.dateTo = toEl ? toEl.value : faultState.dateTo;
+        faultState.selectedIncidentId = null;
+        renderFaultDetectionTab();
+    };
+
+    window.selectFaultDay = function (dateStr) {
+        faultState.preset = 'custom';
+        faultState.dateFrom = dateStr;
+        faultState.dateTo = dateStr;
+        faultState.selectedIncidentId = null;
+        renderFaultDetectionTab();
+    };
+
+    window.onFaultScenarioChange = function () {
+        faultState.preset = 'last7';
+        faultState.selectedIncidentId = null;
+        faultState.selectedIfaceId = 'auto';
+        renderFaultDetectionTab();
+    };
+
+    window.setFaultDir = function (dir) {
+        const dirEl = $('#faultDirSelect');
+        const nextDir = dir === 'out' ? 'out' : 'in';
+        if (dirEl) dirEl.value = nextDir;
+        faultState.dir = nextDir;
+        faultState.selectedIncidentId = null;
+        renderFaultDetectionTab();
+    };
+
+    window.setFaultIncidentFilter = function (filter) {
+        faultState.incidentFilter = filter || 'all';
+        renderFaultIncidentTable(faultState.incidents);
+    };
+
+    window.onFaultDirChange = function () {
+        const dirEl = $('#faultDirSelect');
+        faultState.dir = (dirEl && dirEl.value === 'out') ? 'out' : 'in';
+        faultState.selectedIncidentId = null;
+        renderFaultDetectionTab();
+    };
+
+    window.onFaultIfaceChange = function () {
+        const sel = $('#faultIfaceSelect');
+        faultState.selectedIfaceId = sel ? sel.value : 'auto';
+        drawFaultTelemetryChart();
+    };
+
+    window.selectFaultIncident = function (incidentId) {
+        faultState.selectedIncidentId = incidentId;
+        faultState.selectedIfaceId = 'auto';
+        const sel = $('#faultIfaceSelect');
+        if (sel) sel.value = 'auto';
+        renderFaultIncidentTable(faultState.incidents);
+        drawFaultTelemetryChart();
+    };
+
+    window.jumpToFaultLocality = function () {
+        const btn = $('#faultJumpLocBtn');
+        const loc = btn?.dataset?.loc;
+        if (loc !== 'BTO' && loc !== 'CNT') return;
+        const d = btn.dataset.date || '';
+        const t = btn.dataset.time ? `${btn.dataset.time.slice(0, 5)}:00` : '';
+        if (d) appState.sharedInputs.dateCurr = d;
+        if (t) appState.sharedInputs.timeCurr = t;
+        appState.locs[loc].metricKey = faultState.dir === 'out' ? 'out' : 'in';
+        switchLocation(loc);
+    };
+
+    window.addEventListener('resize', () => {
+        if (appState.currentLoc === 'FAULTS') drawFaultTelemetryChart();
+    });
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
