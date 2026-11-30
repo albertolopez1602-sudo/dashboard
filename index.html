@@ -345,17 +345,6 @@ input[type="file"] { display: none; }
     line-height: 1.45;
 }
 .cons-info-box strong { color: var(--accent-green); display: block; margin-bottom: 4px; font-size: .82rem; }
-.cons-opt-row {
-    margin-top: 10px;
-    padding-top: 9px;
-    border-top: 1px dashed rgba(52, 211, 153, .25);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: .73rem;
-}
-.cons-opt-row label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-weight: 600; color: var(--text-main); }
 
 /* ===================== Threshold Controls ===================== */
 .threshold-box {
@@ -885,6 +874,9 @@ html[data-theme="light"] input[type="date"], html[data-theme="light"] input[type
     border-radius: 3px;
 }
 .metric-card.total { background: linear-gradient(160deg, rgba(52, 211, 153, .08), var(--bg-soft) 55%); }
+.metric-card.crit-drop { border-color: rgba(251, 113, 133, .55); background: linear-gradient(150deg, rgba(251, 113, 133, .10), var(--bg-soft) 60%); box-shadow: 0 0 22px -12px rgba(251, 113, 133, .55); }
+.metric-card.crit-drop::before { background: var(--accent-pink); }
+.metric-card .crit-tag { background: rgba(251, 113, 133, .18); color: var(--accent-pink); border: 1px solid rgba(251, 113, 133, .45); padding: 2px 7px; border-radius: 999px; font-size: .6rem; font-weight: 800; letter-spacing: .04em; }
 
 .metric-header {
     font-size: .83rem;
@@ -1049,6 +1041,7 @@ html[data-theme="light"] .metric-header { color: #1e3a8a; }
 .status-badge.warn { background: rgba(251, 191, 36, .16); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, .4); }
 .status-badge.norm { background: rgba(52, 211, 153, .14); color: var(--accent-green); border: 1px solid rgba(52, 211, 153, .35); }
 .status-badge.over { background: rgba(96, 165, 250, .16); color: var(--accent-blue); border: 1px solid rgba(96, 165, 250, .4); }
+.status-badge.na { background: rgba(148, 163, 184, .14); color: var(--text-soft); border: 1px solid rgba(148, 163, 184, .35); }
 
 .loc-tag {
     display: inline-block;
@@ -1547,13 +1540,6 @@ body[data-view="ALL"] .cons-info-box strong::after {
 }
 @keyframes noc-pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(52, 211, 153, .35); } 50% { opacity: .65; box-shadow: 0 0 0 5px rgba(52, 211, 153, 0); } }
 @media (prefers-reduced-motion: reduce) { body[data-view="ALL"] .cons-info-box strong::after { animation: none; } }
-body[data-view="ALL"] .cons-opt-row {
-    margin-top: 12px; padding: 9px 11px;
-    border: 1px solid rgba(52, 211, 153, .22);
-    border-radius: 10px;
-    background: rgba(4, 7, 15, .35);
-}
-html[data-theme="light"] body[data-view="ALL"] .cons-opt-row { background: rgba(255, 255, 255, .7); }
 
 /* Umbrales */
 body[data-view="ALL"] .threshold-box {
@@ -1756,6 +1742,7 @@ body[data-view="ALL"] #linkMatrixTable tbody tr.mx-crit td:first-child { box-sha
 body[data-view="ALL"] #linkMatrixTable tbody tr.mx-warn td:first-child { box-shadow: inset 3px 0 0 var(--accent-amber); }
 body[data-view="ALL"] #linkMatrixTable tbody tr.mx-over td:first-child { box-shadow: inset 3px 0 0 var(--accent-blue); }
 body[data-view="ALL"] #linkMatrixTable tbody tr.mx-norm td:first-child { box-shadow: inset 3px 0 0 rgba(52, 211, 153, .55); }
+body[data-view="ALL"] #linkMatrixTable tbody tr.mx-na td:first-child { box-shadow: inset 3px 0 0 rgba(148, 163, 184, .45); }
 body[data-view="ALL"] #linkMatrixTable tbody tr.mx-crit td { background: rgba(251, 113, 133, .045); }
 body[data-view="ALL"] #linkMatrixTable tbody tr:hover td { background: rgba(34, 211, 238, .07); }
 body[data-view="ALL"] #linkMatrixTable .status-badge { padding: 4px 11px; font-size: .66rem; }
@@ -1993,12 +1980,6 @@ body.cloud-readonly .cloud-info-box.active-loc {
                 <div class="cons-info-box">
                     <strong>⚡ Motor Agregado en Tiempo Real (BTO + CNT)</strong>
                     Cruza automáticamente las series temporales cargadas en las pestañas <b>BTO</b> y <b>CNT</b> con emparejamiento de intervalo (±5 min) y protección contra falsa caída cuando falta un nodo.
-                    <div class="cons-opt-row">
-                        <label for="excludeInternodeChk" title="Excluye el enlace BTO-CNT (Gi8/0/8) para evitar doble conteo troncal">
-                            <input type="checkbox" id="excludeInternodeChk">
-                            Excluir troncal interna (BTO-CNT)
-                        </label>
-                    </div>
                 </div>
             </div>
 
@@ -2446,7 +2427,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
     const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
     const SECS_DAY = 86400;
     const SECS_30_DAYS = 30 * SECS_DAY;
-    const UNIT_TO_G = { K: 1e-6, M: 1e-3, G: 1, T: 1e3 };
+    const UNIT_TO_G = { '': 1e-9, B: 1e-9, K: 1e-6, M: 1e-3, G: 1, T: 1e3 };
     const MONTHS = { ene:1, jan:1, feb:2, mar:3, abr:4, apr:4, may:5, jun:6, jul:7, ago:8, aug:8, sep:9, oct:10, nov:11, dic:12, dec:12 };
     const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const MAX_POINTS = 1200;
@@ -2511,7 +2492,6 @@ body.cloud-readonly .cloud-info-box.active-loc {
         currentLoc: 'BTO',
         theme: 'dark',
         offlineMode: false,
-        excludeInternode: false,
         matrixFilter: 'all',
         sharedInputs: { dateRef: '', timeRef: '10:00:00', dateCurr: '', timeCurr: '10:00:00', syncTime: true },
         locs: {
@@ -2546,21 +2526,66 @@ body.cloud-readonly .cloud-info-box.active-loc {
     const DB_NAME = 'noc_telemetry_v25';
     const STORE_NAME = 'loc_states';
 
+    let _dbPromise = null;
+
     function openDB() {
-        return new Promise((resolve, reject) => {
-            if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+        if (_dbPromise) return _dbPromise;
+        _dbPromise = new Promise((resolve, reject) => {
+            if (!window.indexedDB) {
+                _dbPromise = null;
+                return reject(new Error('No IndexedDB'));
+            }
             const req = indexedDB.open(DB_NAME, 1);
             req.onupgradeneeded = e => {
                 const db = e.target.result;
                 if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
             };
-            req.onsuccess = e => resolve(e.target.result);
-            req.onerror = e => reject(e.target.error);
+            req.onsuccess = e => {
+                const db = e.target.result;
+                db.onclose = () => { _dbPromise = null; };
+                db.onversionchange = () => { db.close(); _dbPromise = null; };
+                resolve(db);
+            };
+            req.onerror = e => {
+                _dbPromise = null;
+                reject(e.target.error);
+            };
         });
+        return _dbPromise;
+    }
+
+    const CONS_PREFS_KEY = 'noc-consolidated-prefs-v1';
+
+    function saveConsolidatedPrefs() {
+        try {
+            const sAll = appState.locs.ALL;
+            localStorage.setItem(CONS_PREFS_KEY, JSON.stringify({
+                thresholds: sAll.thresholds,
+                metricKey: sAll.metricKey,
+                windowKey: sAll.windowKey
+            }));
+        } catch (e) {}
+    }
+
+    function loadConsolidatedPrefs() {
+        try {
+            const raw = localStorage.getItem(CONS_PREFS_KEY);
+            if (!raw) return;
+            const prefs = JSON.parse(raw);
+            if (prefs.thresholds) {
+                appState.locs.ALL.thresholds = Object.assign(appState.locs.ALL.thresholds, prefs.thresholds);
+            }
+            if (prefs.metricKey) appState.locs.ALL.metricKey = prefs.metricKey;
+            if (prefs.windowKey) appState.locs.ALL.windowKey = prefs.windowKey;
+        } catch (e) {}
     }
 
     async function saveLocToDB(locState) {
-        if (locState.locName === 'ALL' || locState.locName === 'PEAKS') return;
+        if (locState.locName === 'ALL') {
+            saveConsolidatedPrefs();
+            return;
+        }
+        if (locState.locName === 'PEAKS') return;
         try {
             const db = await openDB();
             const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -2630,7 +2655,6 @@ body.cloud-readonly .cloud-info-box.active-loc {
         const backupPayload = {
             schema: 'noc-telemetry-backup-v1',
             exportedAt: new Date().toISOString(),
-            excludeInternode: appState.excludeInternode,
             locs: {
                 BTO: {
                     fileNames: sBto.fileNames,
@@ -2696,10 +2720,6 @@ body.cloud-readonly .cloud-info-box.active-loc {
                 totalImported += merged.length;
             }
         }
-        if (typeof data.excludeInternode === 'boolean') {
-            appState.excludeInternode = data.excludeInternode;
-            $('#excludeInternodeChk').checked = data.excludeInternode;
-        }
         rebuildConsolidatedIndex();
         return { totalImported, exportedAt: data.exportedAt || null };
     }
@@ -2727,44 +2747,9 @@ body.cloud-readonly .cloud-info-box.active-loc {
         try {
             const text = await file.text();
             const data = JSON.parse(text);
-            if (!data || data.schema !== 'noc-telemetry-backup-v1' || !data.locs) {
-                showAlert('El archivo seleccionado no es un respaldo válido de NOC Telemetry (noc-telemetry-backup-v1).');
-                return;
-            }
-            let totalImported = 0;
-            for (const loc of ['BTO', 'CNT']) {
-                const incoming = data.locs[loc];
-                if (!incoming || !Array.isArray(incoming.rawRecords)) continue;
-                const s = appState.locs[loc];
-                const merged = deduplicateRecords(s.rawRecords.concat(incoming.rawRecords));
-                s.rawRecords = merged;
-                (incoming.fileNames || []).forEach(fn => {
-                    if (!s.fileNames.includes(fn)) s.fileNames.push(fn);
-                });
-                if (!s.samples.length && incoming.inputs) {
-                    s.inputs = Object.assign(s.inputs, incoming.inputs);
-                }
-                if (incoming.thresholds) {
-                    s.thresholds = Object.assign(s.thresholds, incoming.thresholds);
-                }
-                if (merged.length) {
-                    buildIndex(s, merged, 0);
-                    s.dirty.data = true;
-                    s.dirty.view = true;
-                    s.lastRefLabel = null;
-                    $('#tab-' + loc).classList.add('loaded');
-                    if (!s.inputs.dateCurr && !s.inputs.dateRef) applyLoadDefaults(s);
-                    await saveLocToDB(s);
-                    totalImported += merged.length;
-                }
-            }
-            if (typeof data.excludeInternode === 'boolean') {
-                appState.excludeInternode = data.excludeInternode;
-                $('#excludeInternodeChk').checked = data.excludeInternode;
-            }
-            rebuildConsolidatedIndex();
+            const info = await applyBackupPayload(data, file.name);
             switchLocation(appState.currentLoc);
-            showSysNotice('ok', `Histórico restaurado y fusionado correctamente (${totalImported.toLocaleString('es')} registros totales deduplicados).`);
+            showSysNotice('ok', `Histórico restaurado y fusionado correctamente (${info.totalImported.toLocaleString('es')} registros totales deduplicados).`);
         } catch (err) {
             console.error(err);
             showAlert(`Error al leer el respaldo JSON: ${err.message}`);
@@ -2820,8 +2805,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
         if ((m = text.match(/\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b/)) && (r = isoDate(m[1], m[2], m[3]))) return r;
         if ((m = text.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})\b/))) {
             let a = +m[1], b = +m[2];
-            if (a > 12 && b <= 12) { const t = a; a = b; b = t; }
-            else if (a > b && b <= 12) { const t = a; a = b; b = t; }
+            if (b > 12 && a <= 12) { const t = a; a = b; b = t; }
             if ((r = isoDate(m[3], b, a))) return r;
         }
         if ((m = text.match(/\b(\d{1,2})[ \-]([A-Za-z]{3})[A-Za-z]*[ ,\-]*(\d{4})\b/)) && MONTHS[m[2].toLowerCase()] && (r = isoDate(m[3], MONTHS[m[2].toLowerCase()], m[1]))) return r;
@@ -2837,8 +2821,11 @@ body.cloud-readonly .cloud-info-box.active-loc {
     }
 
     function parseRate(rawValue) {
-        const m = String(rawValue || '').match(/([\d.,]+)\s*([KMGT])(?:b|bps)?/i);
-        return m ? toGbit({ value: parseNumber(m[1]), unit: m[2].toUpperCase() }) : null;
+        const s = String(rawValue || '').trim();
+        let m = s.match(/([\d.,]+)\s*([KMGT])(?:b|bps)?/i);
+        if (m) return toGbit({ value: parseNumber(m[1]), unit: m[2].toUpperCase() });
+        m = s.match(/^([\d.,]+)\s*(?:b|bps)?$/i);
+        return m ? toGbit({ value: parseNumber(m[1]), unit: '' }) : null;
     }
 
     function parsePct(rawValue) {
@@ -2864,10 +2851,6 @@ body.cloud-readonly .cloud-info-box.active-loc {
             .replace(/^RO_B_HW_CCS06_01\s*·\s*/i, 'CNT · ')
             .replace(/GigabitEthernet/i, 'Gi')
             .replace(/Conexion\s+/i, '');
-    }
-
-    function isInternodeResource(resName) {
-        return /BTO-CNT|GigabitEthernet8\/0\/8/i.test(resName);
     }
 
     function normalizeResourceName(rawRes) {
@@ -2969,6 +2952,27 @@ body.cloud-readonly .cloud-info-box.active-loc {
         return Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
     }
 
+    const KNOWN_CAPS_GBPS = {
+        'RO_B_HW_BTO02_01 · GigabitEthernet1/0/3 Conexion Cantv (BTO-BTO)': 10,
+        'RO_B_HW_BTO02_01 · GigabitEthernet8/0/8 Conexion Cantv (BTO-CNT)': 10,
+        'RO_B_HW_BTO02_01 · GigabitEthernet8/0/0 Conexion MDS': 10,
+        'RO_B_HW_CCS06_01 · Eth-Trunk1002 Conexion MDS': 20,
+        'RO_B_HW_CCS06_01 · Eth-Trunk1004 Conexion TGC': 20,
+        'RO_B_HW_CCS06_01 · GigabitEthernet1/0/3 Conexion Cantv (CNT-CNT)': 10,
+        'RO_B_HW_CCS06_01 · GigabitEthernet8/0/3 Conexion Cantv (CNT-CHC)': 10
+    };
+
+    function estimateInterfaceCap(name, rate, util, oppRate, oppUtil) {
+        if (util !== null && util > 0 && rate > 0) return rate / (util / 100);
+        if (oppUtil !== null && oppUtil > 0 && oppRate > 0) return oppRate / (oppUtil / 100);
+        if (KNOWN_CAPS_GBPS[name]) return KNOWN_CAPS_GBPS[name];
+        if (/Eth-Trunk/i.test(name)) return 20;
+        if (/100GE/i.test(name)) return 100;
+        if (/40GE/i.test(name)) return 40;
+        if (/GigabitEthernet/i.test(name)) return 10;
+        return null;
+    }
+
     function computeSampleTotal(resMap) {
         let tin = 0, tout = 0;
         let nIn = 0, nOut = 0;
@@ -2977,22 +2981,27 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
         for (const name in resMap) {
             const v = resMap[name];
+            const baseName = name.replace(/^\[(?:BTO|CNT)\]\s*/, '');
             if (v.in !== null && v.in !== undefined) {
                 tin += v.in;
                 nIn++;
-                if (v.inUtil !== null && v.inUtil > 0) {
-                    const estCap = v.in / (v.inUtil / 100);
-                    usedInCap += v.in;
-                    totInCap += estCap;
+                if (v.inUtil !== null && v.inUtil !== undefined) {
+                    const estCap = estimateInterfaceCap(baseName, v.in, v.inUtil, v.out, v.outUtil);
+                    if (estCap && estCap > 0) {
+                        usedInCap += v.in;
+                        totInCap += estCap;
+                    }
                 }
             }
             if (v.out !== null && v.out !== undefined) {
                 tout += v.out;
                 nOut++;
-                if (v.outUtil !== null && v.outUtil > 0) {
-                    const estCap = v.out / (v.outUtil / 100);
-                    usedOutCap += v.out;
-                    totOutCap += estCap;
+                if (v.outUtil !== null && v.outUtil !== undefined) {
+                    const estCap = estimateInterfaceCap(baseName, v.out, v.outUtil, v.in, v.inUtil);
+                    if (estCap && estCap > 0) {
+                        usedOutCap += v.out;
+                        totOutCap += estCap;
+                    }
                 }
             }
         }
@@ -3095,11 +3104,9 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
         const linkCatalog = [];
         sBto.resources.forEach(r => {
-            if (appState.excludeInternode && isInternodeResource(r)) return;
             linkCatalog.push({ key: `[BTO] ${r}`, loc: 'BTO', rawRes: r });
         });
         sCnt.resources.forEach(r => {
-            if (appState.excludeInternode && isInternodeResource(r)) return;
             linkCatalog.push({ key: `[CNT] ${r}`, loc: 'CNT', rawRes: r });
         });
 
@@ -3108,6 +3115,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
         const bothLoaded = sBto.samples.length > 0 && sCnt.samples.length > 0;
         const byKey = new Map();
         const samples = [];
+        const seenPairs = new Set();
 
         for (let i = 0; i < sortedKeys.length; i++) {
             const sk = sortedKeys[i];
@@ -3119,20 +3127,23 @@ body.cloud-readonly .cloud-info-box.active-loc {
             const refMetaSample = validBto || validCnt;
             if (!refMetaSample) continue;
 
+            // Evita duplicar el mismo par BTO+CNT cuando ambos nodos tienen desfase de minutos dentro de la tolerancia
+            const pairKey = `${validBto ? validBto.sortKey : 'x'}|${validCnt ? validCnt.sortKey : 'x'}`;
+            if (seenPairs.has(pairKey)) continue;
+            seenPairs.add(pairKey);
+
             const resMap = {};
             const filteredBtoRes = {};
             const filteredCntRes = {};
 
             if (validBto) {
                 for (const r in validBto.res) {
-                    if (appState.excludeInternode && isInternodeResource(r)) continue;
                     resMap[`[BTO] ${r}`] = validBto.res[r];
                     filteredBtoRes[r] = validBto.res[r];
                 }
             }
             if (validCnt) {
                 for (const r in validCnt.res) {
-                    if (appState.excludeInternode && isInternodeResource(r)) continue;
                     resMap[`[CNT] ${r}`] = validCnt.res[r];
                     filteredCntRes[r] = validCnt.res[r];
                 }
@@ -3347,7 +3358,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
             let isLoss = false;
 
             if (!hasBoth) {
-                stateCode = 'warn';
+                stateCode = 'na';
                 stateLabel = '⚪ DATO INCOMPLETO';
             } else if (delta < 0 && Math.abs(delta) >= minGbps && Math.abs(pct) >= minPct) {
                 stateCode = 'crit';
@@ -3437,26 +3448,64 @@ body.cloud-readonly .cloud-info-box.active-loc {
         const isPartialLoss = diff < 0 && (Math.abs(diff) >= minGbpsDrop || Math.abs(pct) >= minPctDrop);
         const isSignificantGain = diff > 0 && diff >= minGbpsOver && pct >= minPctOver;
 
+        // Detectar si alguna interfaz individual sufrió pérdida crítica oculta por balanceo de carga
+        const hiddenDrops = [];
+        if (s.active.ref.res && s.active.curr.res) {
+            for (const rName of s.resources) {
+                const rRef = s.active.ref.res[rName];
+                const rCurr = s.active.curr.res[rName];
+                if (rRef && rCurr && rRef[dir] !== null && rCurr[dir] !== null) {
+                    const rDiff = rCurr[dir] - rRef[dir];
+                    const rPct = rRef[dir] !== 0 ? (rDiff / rRef[dir] * 100) : 0;
+                    if (rDiff < 0 && Math.abs(rDiff) >= minGbpsDrop && Math.abs(rPct) >= minPctDrop) {
+                        hiddenDrops.push({ name: shortLinkName(rName), diff: rDiff, pct: rPct });
+                    }
+                }
+            }
+        }
+
+        // Verificar desfase temporal de las muestras seleccionadas respecto a la hora solicitada
+        const skewNotes = [];
+        ['ref', 'curr'].forEach(w => {
+            const W = w === 'ref' ? 'Ref' : 'Curr';
+            const tStr = normTime(s.inputs['time' + W]);
+            const dStr = s.inputs['date' + W];
+            if (tStr && s.active[w]) {
+                const wanted = s.hasDates && dStr ? dayIndexOf(dStr) * SECS_DAY + secsOfDay(tStr) : secsOfDay(tStr);
+                let dSec = Math.abs(s.active[w].sortKey - wanted);
+                if (!s.hasDates) dSec = Math.min(dSec, SECS_DAY - dSec);
+                if (dSec > 300) skewNotes.push(`⚠ ${w === 'ref' ? 'Ref' : 'Actual'} desfasada ${fmtDiff(dSec)}`);
+            }
+        });
+        const skewNote = skewNotes.length ? ' · ' + skewNotes.join(' · ') : '';
+
         if (isSignificantLoss) {
             banner.classList.add('loss');
             statusEl.textContent = '⚠ PÉRDIDA DE TRÁFICO DETECTADA';
             deltaEl.textContent = `${diff.toFixed(3)} Gbit/s`;
-            pctEl.textContent = `Caída del ${Math.abs(pct).toFixed(2)}% (umbral ≥ ${minPctDrop}% y ${minGbpsDrop} G)`;
+            pctEl.textContent = `Caída del ${Math.abs(pct).toFixed(2)}% (umbral ≥ ${minPctDrop}% y ${minGbpsDrop} G)${skewNote}`;
         } else if (isPartialLoss) {
             banner.classList.add('warn');
             statusEl.textContent = '⚡ CAÍDA PARCIAL (1 UMBRAL SUPERADO)';
             deltaEl.textContent = `${diff.toFixed(3)} Gbit/s`;
-            pctEl.textContent = `Variación del ${pct.toFixed(2)}%`;
+            pctEl.textContent = `Variación del ${pct.toFixed(2)}%${skewNote}`;
+        } else if (hiddenDrops.length > 0) {
+            hiddenDrops.sort((a, b) => a.diff - b.diff);
+            const topDrop = hiddenDrops[0];
+            banner.classList.add('warn');
+            statusEl.textContent = `⚡ CAÍDA EN ENLACE COMPENSADA (${hiddenDrops.length} enlace${hiddenDrops.length > 1 ? 's' : ''})`;
+            deltaEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(3)} Gbit/s neto`;
+            pctEl.textContent = `${topDrop.name}: ${topDrop.diff.toFixed(3)} G (${topDrop.pct.toFixed(1)}%)${skewNote}`;
         } else if (isSignificantGain) {
             banner.classList.add('gain');
             statusEl.textContent = '✓ INCREMENTO DE TRÁFICO';
             deltaEl.textContent = `+${diff.toFixed(3)} Gbit/s`;
-            pctEl.textContent = `+${pct.toFixed(2)}% sobre referencia`;
+            pctEl.textContent = `+${pct.toFixed(2)}% sobre referencia${skewNote}`;
         } else {
             banner.classList.add('flat');
             statusEl.textContent = '■ TRÁFICO DENTRO DE UMBRAL NORMAL';
             deltaEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(3)} Gbit/s`;
-            pctEl.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}% variación (bajo umbral)`;
+            pctEl.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}% variación (bajo umbral)${skewNote}`;
         }
     }
 
@@ -3524,11 +3573,16 @@ body.cloud-readonly .cloud-info-box.active-loc {
             let html = '';
 
             if (ref && curr) {
-                const btoCurrIn = curr.btoTotal.in || 0;
-                const cntCurrIn = curr.cntTotal.in || 0;
-                const sumCurrIn = btoCurrIn + cntCurrIn;
-                const pctBto = sumCurrIn > 0 ? (btoCurrIn / sumCurrIn * 100) : 50;
-                const pctCnt = sumCurrIn > 0 ? (cntCurrIn / sumCurrIn * 100) : 50;
+                const dir = getActiveFlowDirection();
+                const dirTag = dir === 'out' ? 'Out' : 'In';
+                const btoCurrVal = curr.btoTotal[dir] || 0;
+                const cntCurrVal = curr.cntTotal[dir] || 0;
+                const sumCurrVal = btoCurrVal + cntCurrVal;
+                const pctBto = sumCurrVal > 0 ? (btoCurrVal / sumCurrVal * 100) : 50;
+                const pctCnt = sumCurrVal > 0 ? (cntCurrVal / sumCurrVal * 100) : 50;
+
+                const btoLinkCount = s.linkCatalog ? s.linkCatalog.filter(x => x.loc === 'BTO').length : appState.locs.BTO.resources.length;
+                const cntLinkCount = s.linkCatalog ? s.linkCatalog.filter(x => x.loc === 'CNT').length : appState.locs.CNT.resources.length;
 
                 let body = rowPair('Total Inbound (BTO + CNT)', ref.total.in, curr.total.in, ref.total.inUtil, curr.total.inUtil);
                 if (ref.total.out !== null || curr.total.out !== null) {
@@ -3537,8 +3591,8 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
                 body += `<div class="split-bar-wrap">
                     <div class="split-labels">
-                        <span style="color:var(--accent-cyan)">BTO: ${pctBto.toFixed(1)}% (${btoCurrIn.toFixed(2)} G)</span>
-                        <span style="color:var(--accent-purple)">CNT: ${pctCnt.toFixed(1)}% (${cntCurrIn.toFixed(2)} G)</span>
+                        <span style="color:var(--accent-cyan)">BTO (${dirTag}): ${pctBto.toFixed(1)}% (${btoCurrVal.toFixed(2)} G)</span>
+                        <span style="color:var(--accent-purple)">CNT (${dirTag}): ${pctCnt.toFixed(1)}% (${cntCurrVal.toFixed(2)} G)</span>
                     </div>
                     <div class="split-track">
                         <div class="split-bto" style="width:${pctBto.toFixed(1)}%"></div>
@@ -3558,7 +3612,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
                 html += `<div class="metric-card" style="--card-accent:var(--accent-cyan)">
                     <div class="metric-header">
                         <span>Subtotal Localidad BTO</span>
-                        <span class="tag">${appState.locs.BTO.resources.length} enlaces</span>
+                        <span class="tag">${btoLinkCount} enlaces</span>
                     </div>
                     ${rowPair('Inbound BTO', ref.btoTotal.in, curr.btoTotal.in, ref.btoTotal.inUtil, curr.btoTotal.inUtil)}
                     ${rowPair('Outbound BTO', ref.btoTotal.out, curr.btoTotal.out, ref.btoTotal.outUtil, curr.btoTotal.outUtil)}
@@ -3568,7 +3622,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
                 html += `<div class="metric-card" style="--card-accent:var(--accent-purple)">
                     <div class="metric-header">
                         <span>Subtotal Localidad CNT</span>
-                        <span class="tag">${appState.locs.CNT.resources.length} enlaces</span>
+                        <span class="tag">${cntLinkCount} enlaces</span>
                     </div>
                     ${rowPair('Inbound CNT', ref.cntTotal.in, curr.cntTotal.in, ref.cntTotal.inUtil, curr.cntTotal.inUtil)}
                     ${rowPair('Outbound CNT', ref.cntTotal.out, curr.cntTotal.out, ref.cntTotal.outUtil, curr.cntTotal.outUtil)}
@@ -3591,6 +3645,10 @@ body.cloud-readonly .cloud-info-box.active-loc {
         const colors = ['var(--accent-cyan)', 'var(--accent-purple)', 'var(--accent-amber)', 'var(--accent-blue)'];
         let html = '';
 
+        const dir = getActiveFlowDirection();
+        const minPctDrop = Math.max(0, s.thresholds.pct);
+        const minGbpsDrop = Math.max(0, s.thresholds.gbps);
+
         s.resources.forEach((resName, idx) => {
             const rRef = ref && ref.res ? ref.res[resName] : null;
             const rCurr = curr && curr.res ? curr.res[resName] : null;
@@ -3606,15 +3664,26 @@ body.cloud-readonly .cloud-info-box.active-loc {
             const outUtilRef = rRef ? rRef.outUtil : null;
             const outUtilCurr = rCurr ? rCurr.outUtil : null;
 
+            const activeRefVal = dir === 'out' ? outRef : inRef;
+            const activeCurrVal = dir === 'out' ? outCurr : inCurr;
+            let isCritDrop = false;
+            if (activeRefVal !== null && activeCurrVal !== null && isFinite(activeRefVal) && isFinite(activeCurrVal)) {
+                const d = activeCurrVal - activeRefVal;
+                const pct = activeRefVal !== 0 ? (d / activeRefVal * 100) : 0;
+                if (d < 0 && Math.abs(d) >= minGbpsDrop && Math.abs(pct) >= minPctDrop) {
+                    isCritDrop = true;
+                }
+            }
+
             let body = rowPair('Inbound (Descarga)', inRef, inCurr, inUtilRef, inUtilCurr);
             if (outRef !== null || outCurr !== null) {
                 body += rowPair('Outbound (Subida)', outRef, outCurr, outUtilRef, outUtilCurr);
             }
 
-            html += `<div class="metric-card" style="--card-accent:${accent}">
+            html += `<div class="metric-card${isCritDrop ? ' crit-drop' : ''}" style="--card-accent:${isCritDrop ? 'var(--accent-pink)' : accent}">
                 <div class="metric-header">
                     <span>${esc(resName)}</span>
-                    <span class="tag">${esc(s.locName)}</span>
+                    <span class="${isCritDrop ? 'crit-tag' : 'tag'}">${isCritDrop ? '⚠ PÉRDIDA' : esc(s.locName)}</span>
                 </div>
                 ${body}
             </div>`;
@@ -3726,12 +3795,16 @@ body.cloud-readonly .cloud-info-box.active-loc {
         }
         const avg = sum / vals.length;
 
+        const firstWin = slice[0];
+        const lastWin = slice[slice.length - 1];
+        const multiDay = s.hasDates && firstWin && lastWin && firstWin.date !== lastWin.date;
+
         bar.innerHTML =
             stat('Pico (' + s.locName + ')', 'var(--accent-green)', `${max.v.toFixed(meta.dec)}<small>${meta.unit}</small>`, labelShort(s, max.s)) +
             stat('Promedio', 'var(--accent-cyan)', `${avg.toFixed(meta.dec)}<small>${meta.unit}</small>`, meta.title) +
             stat('Mínimo', 'var(--accent-pink)', `${min.v.toFixed(meta.dec)}<small>${meta.unit}</small>`, labelShort(s, min.s)) +
             stat('Muestras (' + s.locName + ')', 'var(--accent-blue)', `${vals.length}<small>/${s.samples.length}</small>`,
-                `${labelShort(s, s.samples[0], false)} → ${labelShort(s, s.samples[s.samples.length - 1], false)}`);
+                `${labelShort(s, firstWin, multiDay)} → ${labelShort(s, lastWin, multiDay)}`);
     }
 
     /* =====================================================================
@@ -5068,6 +5141,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
         // Para ratio, duración y timeline
         const allValues = [];
+        const completeValues = [];
         const timelinePeaks = [];
         let peakSampleForContrib = null;
 
@@ -5091,9 +5165,10 @@ body.cloud-readonly .cloud-info-box.active-loc {
             if (smp.total && smp.total.out !== null && smp.total.out > coincOut.val) {
                 coincOut.val = smp.total.out; coincOut.sample = smp;
             }
-            // Recolectar valores para estadísticas
+            // Recolectar valores para estadísticas (separando muestras completas para evitar sesgo en promedio)
             if (smp.total && smp.total[dir] !== null) {
                 allValues.push(smp.total[dir]);
+                if (smp._isComplete !== false) completeValues.push(smp.total[dir]);
             }
         }
 
@@ -5127,13 +5202,14 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
         // === NUEVAS MÉTRICAS ===
 
-        // Promedio
-        const avgVal = allValues.length > 0 ? allValues.reduce((a, b) => a + b, 0) / allValues.length : null;
+        // Promedio (prioriza muestras completas BTO+CNT para no inflar Ratio Pico/Promedio)
+        const avgPool = completeValues.length > 0 ? completeValues : allValues;
+        const avgVal = avgPool.length > 0 ? avgPool.reduce((a, b) => a + b, 0) / avgPool.length : null;
 
         // Ratio Pico/Promedio
         const ratio = (maxVal > 0 && avgVal > 0) ? (maxVal / avgVal) : null;
 
-        // Duración del pico (≥90% del máximo)
+        // Duración del pico (≥90% del máximo) usando mediana de intervalos consecutivos
         let durationSamples = 0;
         if (maxVal > 0) {
             const durThreshold = maxVal * 0.9;
@@ -5141,7 +5217,16 @@ body.cloud-readonly .cloud-info-box.active-loc {
                 if (allValues[i] >= durThreshold) durationSamples++;
             }
         }
-        const sampleIntervalSec = slice.length > 1 ? Math.abs(slice[1].sortKey - slice[0].sortKey) : 300;
+        const intervalDiffs = [];
+        for (let i = 1; i < slice.length; i++) {
+            const d = slice[i].sortKey - slice[i - 1].sortKey;
+            if (d > 0) intervalDiffs.push(d);
+        }
+        let sampleIntervalSec = 300;
+        if (intervalDiffs.length > 0) {
+            intervalDiffs.sort((a, b) => a - b);
+            sampleIntervalSec = intervalDiffs[Math.floor(intervalDiffs.length / 2)];
+        }
         const durationSec = durationSamples * sampleIntervalSec;
 
         // Top 5 picos
@@ -5185,37 +5270,52 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
         // === COMPARACIÓN CON PERÍODO ANTERIOR ===
         let prevPeriod = null;
+        let compareWarning = null;
         if (comparePrevPeriod && slice.length > 0) {
-            const windowSize = to - from;
-            const prevFrom = Math.max(0, from - windowSize - 1);
-            const prevTo = from - 1;
+            if (sAll.windowKey === 'all') {
+                compareWarning = '⏱ Para comparar contra el período anterior, selecciona una ventana acotada (1 h, 3 h, 12 h, 24 h o 30 d) en lugar de "Todo".';
+            } else {
+                const spanSecs = +sAll.windowKey;
+                const curStartKey = slice[0].sortKey;
+                const prevStartKey = curStartKey - spanSecs;
+                const prevTo = from - 1;
+                let prevFrom = -1;
+                if (prevTo >= 0) {
+                    for (let i = prevTo; i >= 0; i--) {
+                        if (sAll.samples[i].sortKey < prevStartKey) break;
+                        prevFrom = i;
+                    }
+                }
 
-            if (prevTo >= prevFrom && prevFrom >= 0 && sAll.samples.length > prevTo) {
-                const prevSlice = sAll.samples.slice(prevFrom, prevTo + 1);
-                if (prevSlice.length > 0) {
-                    const prevValues = [];
-                    let prevCoinc = { val: -Infinity, sample: null };
-                    let prevBto = { val: -Infinity };
-                    let prevCnt = { val: -Infinity };
+                if (prevFrom >= 0 && prevTo >= prevFrom) {
+                    const prevSlice = sAll.samples.slice(prevFrom, prevTo + 1);
+                    if (prevSlice.length > 0) {
+                        const prevValues = [];
+                        const prevCompleteValues = [];
+                        let prevCoinc = { val: -Infinity, sample: null };
+                        let prevBto = { val: -Infinity };
+                        let prevCnt = { val: -Infinity };
 
-                    for (let i = 0; i < prevSlice.length; i++) {
-                        const smp = prevSlice[i];
-                        if (smp.total && smp.total[dir] !== null) {
-                            prevValues.push(smp.total[dir]);
-                            if (smp.total[dir] > prevCoinc.val) {
-                                prevCoinc.val = smp.total[dir];
-                                prevCoinc.sample = smp;
+                        for (let i = 0; i < prevSlice.length; i++) {
+                            const smp = prevSlice[i];
+                            if (smp.total && smp.total[dir] !== null) {
+                                prevValues.push(smp.total[dir]);
+                                if (smp._isComplete !== false) prevCompleteValues.push(smp.total[dir]);
+                                if (smp.total[dir] > prevCoinc.val) {
+                                    prevCoinc.val = smp.total[dir];
+                                    prevCoinc.sample = smp;
+                                }
+                            }
+                            if (smp.btoTotal && smp.btoTotal[dir] !== null && smp.btoTotal[dir] > prevBto.val) {
+                                prevBto.val = smp.btoTotal[dir];
+                            }
+                            if (smp.cntTotal && smp.cntTotal[dir] !== null && smp.cntTotal[dir] > prevCnt.val) {
+                                prevCnt.val = smp.cntTotal[dir];
                             }
                         }
-                        if (smp.btoTotal && smp.btoTotal[dir] !== null && smp.btoTotal[dir] > prevBto.val) {
-                            prevBto.val = smp.btoTotal[dir];
-                        }
-                        if (smp.cntTotal && smp.cntTotal[dir] !== null && smp.cntTotal[dir] > prevCnt.val) {
-                            prevCnt.val = smp.cntTotal[dir];
-                        }
-                    }
 
-                    const prevAvg = prevValues.length > 0 ? prevValues.reduce((a, b) => a + b, 0) / prevValues.length : null;
+                        const prevAvgPool = prevCompleteValues.length > 0 ? prevCompleteValues : prevValues;
+                        const prevAvg = prevAvgPool.length > 0 ? prevAvgPool.reduce((a, b) => a + b, 0) / prevAvgPool.length : null;
                     const prevMax = prevCoinc.val > -Infinity ? prevCoinc.val : null;
                     const prevRatio = (prevMax > 0 && prevAvg > 0) ? (prevMax / prevAvg) : null;
                     const prevSum = (prevBto.val > -Infinity || prevCnt.val > -Infinity)
@@ -5234,7 +5334,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
                     const prevTimeline = [];
                     if (prevMax !== null && prevMax > 0) {
                         const prevThreshold = prevMax * 0.8;
-                        const shiftX = (slice.length > 0 && prevSlice.length > 0) ? (slice[0].sortKey - prevSlice[0].sortKey) : 0;
+                        const shiftX = spanSecs;
                         for (let i = 0; i < prevSlice.length; i++) {
                             const smp = prevSlice[i];
                             if (smp.total && smp.total[dir] !== null && smp.total[dir] >= prevThreshold) {
@@ -5263,6 +5363,9 @@ body.cloud-readonly .cloud-info-box.active-loc {
                         deltaPeakPct,
                         deltaAvg
                     };
+                    }
+                } else {
+                    compareWarning = '⏱ No hay muestras anteriores disponibles antes del rango actual para realizar la comparación.';
                 }
             }
         }
@@ -5287,9 +5390,10 @@ body.cloud-readonly .cloud-info-box.active-loc {
             divPct,
             contributors,
             activePeakVal: maxVal,
-            activePeakLabel: activePeak.label || '—',
+            activePeakLabel: coincActive.label || '—',
             // Comparación
-            prevPeriod
+            prevPeriod,
+            compareWarning
         };
     }
 
@@ -5379,7 +5483,12 @@ body.cloud-readonly .cloud-info-box.active-loc {
                 addKpiDelta(kpiRatio, ratioDelta, null, 'x');
             }
         } else if (compareNote) {
-            compareNote.style.display = 'none';
+            if (peaks.compareWarning) {
+                compareNote.style.display = 'inline-flex';
+                if (compareNoteText) compareNoteText.textContent = peaks.compareWarning;
+            } else {
+                compareNote.style.display = 'none';
+            }
             // Limpiar deltas previos
             [kpiPeakIn, kpiPeakOut, kpiRatio].forEach(el => {
                 if (el) { const d = el.parentElement.querySelector('.kpi-delta'); if (d) d.remove(); }
@@ -5399,6 +5508,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
             const coincVal = (dirIn === 'out' ? peaks.coincOut : peaks.coincIn).val || 0;
             const brecha = Math.max(0, sumVal - coincVal);
 
+            peakWaterfallChart.data.datasets[0].label = `${dirTitleLbl} (Gbit/s)`;
             peakWaterfallChart.data.datasets[0].data = [
                 Number(btoVal.toFixed(3)),
                 Number(cntVal.toFixed(3)),
@@ -5471,6 +5581,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
             });
             const values = top5.map(p => Number(p.val.toFixed(3)));
             peakTopChart.data.labels = labels;
+            peakTopChart.data.datasets[0].label = `${dirTitleLbl} (Gbit/s)`;
             peakTopChart.data.datasets[0].data = values;
 
             // Ghost dataset: top5 del período anterior (alineado por posición)
@@ -5534,15 +5645,19 @@ body.cloud-readonly .cloud-info-box.active-loc {
         const rowsHtml = peaks.allPeaksWithSamples.map((p, i) => {
             const rank = i + 1;
             const rankCls = rank === 1 ? 'gold' : (rank === 2 ? 'silver' : (rank === 3 ? 'bronze' : 'norm'));
-            const locTag = p.sample && p.sample.btoTotal && p.sample.cntTotal
-                ? '<span class="loc-tag BTO">BTO</span> <span class="loc-tag CNT">CNT</span>'
-                : '<span class="loc-tag BTO">BTO</span>';
+            const hasBto = p.sample && p.sample.btoTotal && p.sample.btoTotal[peaks.dir] !== null && p.sample.btoTotal[peaks.dir] !== undefined;
+            const hasCnt = p.sample && p.sample.cntTotal && p.sample.cntTotal[peaks.dir] !== null && p.sample.cntTotal[peaks.dir] !== undefined;
+            const locTags = [];
+            if (hasBto) locTags.push('<span class="loc-tag BTO">BTO</span>');
+            if (hasCnt) locTags.push('<span class="loc-tag CNT">CNT</span>');
+            const locTag = locTags.length ? locTags.join(' ') : '<span class="empty">—</span>';
 
-            // Determinar estado basado en ratio
+            // Ratio pico/promedio individual y estado correspondiente a esta muestra
+            const sampleRatio = (peaks.avgVal > 0 && p.val > 0) ? (p.val / peaks.avgVal) : null;
             let statusHtml = '<span class="peak-status na">—</span>';
-            if (peaks.ratio !== null) {
-                if (peaks.ratio >= 2.0) statusHtml = '<span class="peak-status crit">🔴 Alto</span>';
-                else if (peaks.ratio >= 1.5) statusHtml = '<span class="peak-status warn">🟡 Medio</span>';
+            if (sampleRatio !== null) {
+                if (sampleRatio >= 2.0) statusHtml = '<span class="peak-status crit">🔴 Alto</span>';
+                else if (sampleRatio >= 1.5) statusHtml = '<span class="peak-status warn">🟡 Medio</span>';
                 else statusHtml = '<span class="peak-status ok">🟢 Normal</span>';
             }
 
@@ -5555,9 +5670,6 @@ body.cloud-readonly .cloud-info-box.active-loc {
                     .sort((a, b) => b.val - a.val);
                 if (contribs.length > 0) topContrib = esc(contribs[0].name);
             }
-
-            // Ratio pico/promedio individual
-            const sampleRatio = (peaks.avgVal > 0 && p.val > 0) ? (p.val / peaks.avgVal) : null;
 
             return `<tr${i === 0 ? ' style="background:rgba(251,191,36,.06)"' : ''}>
                 <td style="text-align:left"><span class="peak-rank-num ${rankCls}">${rank}</span></td>
@@ -5675,8 +5787,8 @@ body.cloud-readonly .cloud-info-box.active-loc {
         const counts = { crit: 0, warn: 0, over: 0, norm: 0, na: 0 };
         linkRows.forEach(r => {
             if (r.stateCode === 'crit') counts.crit++;
-            else if (r.stateCode === 'warn' && r.isLoss) counts.warn++;
-            else if (r.stateCode === 'warn' && !r.isLoss) counts.na++;
+            else if (r.stateCode === 'warn') counts.warn++;
+            else if (r.stateCode === 'na') counts.na++;
             else if (r.stateCode === 'over') counts.over++;
             else counts.norm++;
         });
@@ -5741,7 +5853,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
             const maxAbsPct = Math.max(1, ...filtered.map(r => r.pct === null ? 0 : Math.abs(r.pct)));
             tbody.innerHTML = filtered.map(r => {
                 const deltaCls = r.delta === null ? '' : (r.delta < -0.001 ? 'neg' : (r.delta > 0.001 ? 'pos' : ''));
-                const badgeCls = r.stateCode === 'crit' ? 'crit' : (r.stateCode === 'warn' ? 'warn' : (r.stateCode === 'over' ? 'over' : 'norm'));
+                const badgeCls = r.stateCode === 'crit' ? 'crit' : (r.stateCode === 'warn' ? 'warn' : (r.stateCode === 'over' ? 'over' : (r.stateCode === 'na' ? 'na' : 'norm')));
                 return `<tr class="mx-${badgeCls}">
                     <td><span class="loc-tag ${r.loc}">${r.loc}</span></td>
                     <td style="text-align:left;font-family:var(--mono);font-size:.74rem;color:var(--text-main)">${esc(r.rawRes)}</td>
@@ -5763,6 +5875,8 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
     appState.matrixSort = { col: null, dir: 'asc' };
 
+    const STATE_SEVERITY = { crit: 0, warn: 1, over: 2, norm: 3, na: 4 };
+
     function applyMatrixSort(rows) {
         const sort = appState.matrixSort;
         if (!sort.col) return rows;
@@ -5775,6 +5889,11 @@ body.cloud-readonly .cloud-info-box.active-loc {
             if (av === null && bv === null) return 0;
             if (av === null) return 1;
             if (bv === null) return -1;
+            if (sort.col === 'state') {
+                const sa = STATE_SEVERITY[av] !== undefined ? STATE_SEVERITY[av] : 99;
+                const sb = STATE_SEVERITY[bv] !== undefined ? STATE_SEVERITY[bv] : 99;
+                return sort.dir === 'asc' ? sa - sb : sb - sa;
+            }
             if (numCols[sort.col]) {
                 return sort.dir === 'asc' ? av - bv : bv - av;
             }
@@ -5847,7 +5966,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
             for (let i = 0; i < n; i++) all[i] = i;
             return all;
         }
-        const sampled = [];
+        const sampled = [0];
         const every = (n - 2) / (threshold - 2);
         let a = 0;
         for (let i = 0; i < threshold - 2; i++) {
@@ -5944,7 +6063,10 @@ body.cloud-readonly .cloud-info-box.active-loc {
         deltaChart.options.plugins.refLines.lines = isAbs ? [
             ...(thr.gbps > 0 ? [{ value: -thr.gbps, color: '#fb7185', label: `−${thr.gbps} G` }] : []),
             ...(thr.overGbps > 0 ? [{ value: thr.overGbps, color: '#60a5fa', label: `+${thr.overGbps} G` }] : [])
-        ] : [];
+        ] : [
+            ...(thr.pct > 0 ? [{ value: -thr.pct, color: '#fb7185', label: `−${thr.pct}%` }] : []),
+            ...(thr.overPct > 0 ? [{ value: thr.overPct, color: '#60a5fa', label: `+${thr.overPct}%` }] : [])
+        ];
         deltaChart.update('none');
     }
 
@@ -6004,25 +6126,38 @@ body.cloud-readonly .cloud-info-box.active-loc {
     function renderTable() {
         const s = st();
         const head = $('#tableHead'), body = $('#tableBody'), note = $('#tableNote');
+        const mKey = s.metricKey;
+        const isUtil = mKey === 'inUtil' || mKey === 'outUtil';
         const dir = getActiveFlowDirection();
 
         const cols = [{ k: 'label', t: 'Fecha / Hora' }];
         if (s.locName === 'ALL' || s.locName === 'PEAKS') {
-            cols.push({ k: 'bto::' + dir, t: `BTO (${dir === 'out' ? 'Out' : 'In'} G)` });
-            cols.push({ k: 'cnt::' + dir, t: `CNT (${dir === 'out' ? 'Out' : 'In'} G)` });
-            cols.push({ k: 'total::' + dir, t: `Total Consolidado (G)` });
+            const unitTag = isUtil ? '%' : 'G';
+            const dirTag = dir === 'out' ? 'Out' : 'In';
+            cols.push({ k: 'bto::' + mKey, t: `BTO (${dirTag} ${unitTag})` });
+            cols.push({ k: 'cnt::' + mKey, t: `CNT (${dirTag} ${unitTag})` });
+            cols.push({ k: 'total::' + mKey, t: `Total Consolidado (${unitTag})` });
         } else {
             s.resources.forEach(r => {
-                cols.push({ k: r + '::in', t: shortLinkName(r) + ' In (G)' });
-                cols.push({ k: r + '::out', t: shortLinkName(r) + ' Out (G)' });
+                if (isUtil) {
+                    cols.push({ k: r + '::inUtil', t: shortLinkName(r) + ' In (%)' });
+                    cols.push({ k: r + '::outUtil', t: shortLinkName(r) + ' Out (%)' });
+                } else {
+                    cols.push({ k: r + '::in', t: shortLinkName(r) + ' In (G)' });
+                    cols.push({ k: r + '::out', t: shortLinkName(r) + ' Out (G)' });
+                }
             });
             if (s.resources.length > 1) {
-                cols.push({ k: 'total::in', t: 'Total In (G)' });
-                cols.push({ k: 'total::out', t: 'Total Out (G)' });
+                cols.push({ k: isUtil ? 'total::inUtil' : 'total::in', t: isUtil ? 'Uso BW In (%)' : 'Total In (G)' });
+                cols.push({ k: isUtil ? 'total::outUtil' : 'total::out', t: isUtil ? 'Uso BW Out (%)' : 'Total Out (G)' });
             }
         }
-        cols.push({ k: 'delta', t: 'Balance vs Pasado (G)' });
+        cols.push({ k: 'delta', t: isUtil ? 'Balance Uso BW (pp)' : 'Balance vs Pasado (G)' });
         cols.push({ k: 'pct', t: 'Variación %' });
+
+        if (!cols.some(c => c.k === s.sort.col)) {
+            s.sort = { col: 'label', dir: 'asc' };
+        }
 
         head.innerHTML = cols.map(c => {
             const sortAttr = s.sort.col === c.k ? ` aria-sort="${s.sort.dir === 'asc' ? 'ascending' : 'descending'}"` : '';
@@ -6041,7 +6176,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
         const filter = ($('#tableFilter').value || '').trim().toLowerCase();
         const { from, to } = viewRange();
         const ref = s.active.ref;
-        const baseline = ref && ref.total[dir] !== null ? ref.total[dir] : null;
+        const baseline = ref && ref.total[mKey] !== null && ref.total[mKey] !== undefined ? ref.total[mKey] : null;
 
         let rows = s.samples.slice(from, to + 1);
         if (filter) rows = rows.filter(sample => sample.label.toLowerCase().indexOf(filter) >= 0);
@@ -6050,17 +6185,17 @@ body.cloud-readonly .cloud-info-box.active-loc {
         const getVal = sample => {
             const k = s.sort.col;
             if (k === 'label') return sample.sortKey;
-            if (k === 'delta') return (baseline === null || sample.total[dir] === null) ? null : sample.total[dir] - baseline;
+            if (k === 'delta') return (baseline === null || sample.total[mKey] === null || sample.total[mKey] === undefined) ? null : sample.total[mKey] - baseline;
             if (k === 'pct') {
-                if (baseline === null || baseline === 0 || sample.total[dir] === null) return null;
-                return ((sample.total[dir] - baseline) / baseline) * 100;
+                if (baseline === null || baseline === 0 || sample.total[mKey] === null || sample.total[mKey] === undefined) return null;
+                return ((sample.total[mKey] - baseline) / baseline) * 100;
             }
             const parts = k.split('::');
             if (parts[0] === 'bto') return sample.btoTotal ? sample.btoTotal[parts[1]] : null;
             if (parts[0] === 'cnt') return sample.cntTotal ? sample.cntTotal[parts[1]] : null;
             const src = parts[0] === 'total' ? sample.total : (sample.res[parts[0]] || null);
             if (!src) return null;
-            return parts[1] === 'in' ? src.in : src.out;
+            return src[parts[1]] !== undefined ? src[parts[1]] : null;
         };
         rows = rows.slice().sort((a, b) => {
             const va = getVal(a), vb = getVal(b);
@@ -6072,6 +6207,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
         const MAX_ROWS = 600;
         const shown = rows.slice(0, MAX_ROWS);
+        const dec = isUtil ? 2 : 3;
 
         let html = '';
         for (let i = 0; i < shown.length; i++) {
@@ -6079,33 +6215,37 @@ body.cloud-readonly .cloud-info-box.active-loc {
             html += '<tr>';
             html += `<td>${esc(labelFull(s, sample))}</td>`;
             if (s.locName === 'ALL' || s.locName === 'PEAKS') {
-                html += `<td>${sample.btoTotal && sample.btoTotal[dir] !== null ? fmtNum(sample.btoTotal[dir]) : '—'}</td>`;
-                html += `<td>${sample.cntTotal && sample.cntTotal[dir] !== null ? fmtNum(sample.cntTotal[dir]) : '—'}</td>`;
-                html += `<td><b>${sample.total[dir] !== null ? fmtNum(sample.total[dir]) : '—'}</b></td>`;
+                html += `<td>${sample.btoTotal && sample.btoTotal[mKey] !== null ? fmtNum(sample.btoTotal[mKey], dec) : '—'}</td>`;
+                html += `<td>${sample.cntTotal && sample.cntTotal[mKey] !== null ? fmtNum(sample.cntTotal[mKey], dec) : '—'}</td>`;
+                html += `<td><b>${sample.total[mKey] !== null ? fmtNum(sample.total[mKey], dec) : '—'}</b></td>`;
             } else {
                 s.resources.forEach(r => {
                     const v = sample.res[r];
-                    html += `<td>${v && v.in !== null ? fmtNum(v.in) : '—'}</td>`;
-                    html += `<td>${v && v.out !== null ? fmtNum(v.out) : '—'}</td>`;
+                    const kIn = isUtil ? 'inUtil' : 'in';
+                    const kOut = isUtil ? 'outUtil' : 'out';
+                    html += `<td>${v && v[kIn] !== null && v[kIn] !== undefined ? fmtNum(v[kIn], dec) : '—'}</td>`;
+                    html += `<td>${v && v[kOut] !== null && v[kOut] !== undefined ? fmtNum(v[kOut], dec) : '—'}</td>`;
                 });
                 if (s.resources.length > 1) {
-                    html += `<td>${sample.total.in !== null ? fmtNum(sample.total.in) : '—'}</td>`;
-                    html += `<td>${sample.total.out !== null ? fmtNum(sample.total.out) : '—'}</td>`;
+                    const kIn = isUtil ? 'inUtil' : 'in';
+                    const kOut = isUtil ? 'outUtil' : 'out';
+                    html += `<td>${sample.total[kIn] !== null ? fmtNum(sample.total[kIn], dec) : '—'}</td>`;
+                    html += `<td>${sample.total[kOut] !== null ? fmtNum(sample.total[kOut], dec) : '—'}</td>`;
                 }
             }
-            if (baseline === null || sample.total[dir] === null) {
+            if (baseline === null || sample.total[mKey] === null || sample.total[mKey] === undefined) {
                 html += '<td>—</td><td>—</td>';
             } else {
-                const d = sample.total[dir] - baseline;
+                const d = sample.total[mKey] - baseline;
                 const pct = baseline !== 0 ? (d / baseline * 100) : 0;
                 const cls = d < -0.001 ? 'neg' : (d > 0.001 ? 'pos' : '');
-                html += `<td class="${cls}">${d >= 0 ? '+' : ''}${d.toFixed(3)}</td>`;
+                html += `<td class="${cls}">${d >= 0 ? '+' : ''}${d.toFixed(dec)}${isUtil ? ' pp' : ''}</td>`;
                 html += `<td class="${cls}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</td>`;
             }
             html += '</tr>';
         }
         body.innerHTML = html || '<tr><td colspan="99" style="text-align:center;color:var(--text-muted)">Sin muestras para mostrar</td></tr>';
-        note.textContent = `Vista ${(s.locName === 'ALL' || s.locName === 'PEAKS') ? 'Consolidado BTO+CNT' : s.locName}: Mostrando ${shown.length} de ${rows.length} muestras.`;
+        note.textContent = `Vista ${(s.locName === 'ALL' || s.locName === 'PEAKS') ? 'Consolidado BTO+CNT' : s.locName} (${(METRIC_META[mKey] || METRIC_META.in).title}): Mostrando ${shown.length} de ${rows.length} muestras.`;
     }
 
     function renderQuality(renderMs) {
@@ -6157,6 +6297,12 @@ body.cloud-readonly .cloud-info-box.active-loc {
     function render() {
         const t0 = performance.now();
         const s = st();
+
+        if (s.locName === 'PEAKS') {
+            renderConsolidatedChartsAndMatrix();
+            renderQuality(performance.now() - t0);
+            return;
+        }
 
         resolveWhich('ref');
         resolveWhich('curr');
@@ -6213,7 +6359,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
         appState.currentLoc = loc;
         document.body.setAttribute("data-view", loc);
 
-        if (loc === 'ALL') rebuildConsolidatedIndex();
+        if (loc === 'ALL' || loc === 'PEAKS') rebuildConsolidatedIndex();
         const s = st();
 
         $$('.loc-tab').forEach(btn => {
@@ -6256,12 +6402,16 @@ body.cloud-readonly .cloud-info-box.active-loc {
             }
         }
 
-        // Sincronizar cursores de fecha/hora globales si existen en otra pestaña
+        // Sincronizar cursores de fecha/hora globales validando que caigan dentro del rango de la localidad destino
         const shared = appState.sharedInputs;
         if (shared && (shared.dateRef || shared.dateCurr)) {
-            if (shared.dateRef) s.inputs.dateRef = shared.dateRef;
+            const minDate = (s.hasDates && s.samples.length) ? s.samples[0].date : null;
+            const maxDate = (s.hasDates && s.samples.length) ? s.samples[s.samples.length - 1].date : null;
+            const inRange = d => !minDate || !maxDate || (d >= minDate && d <= maxDate);
+
+            if (shared.dateRef && inRange(shared.dateRef)) s.inputs.dateRef = shared.dateRef;
             if (shared.timeRef) s.inputs.timeRef = shared.timeRef;
-            if (shared.dateCurr) s.inputs.dateCurr = shared.dateCurr;
+            if (shared.dateCurr && inRange(shared.dateCurr)) s.inputs.dateCurr = shared.dateCurr;
             if (shared.timeCurr) s.inputs.timeCurr = shared.timeCurr;
             s.inputs.syncTime = shared.syncTime;
         }
@@ -6317,6 +6467,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
         let totalNewRecords = 0;
         let totalParseMs = 0;
+        const mismatchedFiles = [];
 
         for (const file of files) {
             if (file.size > 60 * 1024 * 1024) {
@@ -6327,6 +6478,12 @@ body.cloud-readonly .cloud-info-box.active-loc {
                 const text = await file.text();
                 const parsed = parseLog(text);
                 if (parsed.records.length) {
+                    // Validar que los recursos correspondan a la localidad destino (BTO vs CNT/CCS06)
+                    const hasBtoNode = parsed.records.some(r => /BTO02/i.test(r.res));
+                    const hasCntNode = parsed.records.some(r => /CCS06/i.test(r.res));
+                    if (targetLoc === 'BTO' && hasCntNode) mismatchedFiles.push(`${file.name} (contiene CCS06/CNT)`);
+                    if (targetLoc === 'CNT' && hasBtoNode) mismatchedFiles.push(`${file.name} (contiene BTO02/BTO)`);
+
                     s.rawRecords = deduplicateRecords(s.rawRecords.concat(parsed.records));
                     if (!s.fileNames.includes(file.name)) s.fileNames.push(file.name);
                     totalNewRecords += parsed.records.length;
@@ -6336,6 +6493,10 @@ body.cloud-readonly .cloud-info-box.active-loc {
                 console.error(err);
                 showAlert(`Error leyendo ${file.name}: ${err.message}`);
             }
+        }
+
+        if (mismatchedFiles.length) {
+            showSysNotice('warn', `⚠ Posible cruce de localidad en ${targetLoc}: ${mismatchedFiles.join(', ')}. Verifica que el archivo pertenezca a esta pestaña para evitar distorsiones en Consolidado.`);
         }
 
         if (!totalNewRecords && !s.rawRecords.length) {
@@ -6544,11 +6705,14 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
     function applyDateSelection(W, isoDateStr) {
         if (!isoDateStr) return;
+        const s = st();
         const el = $('#date' + W);
         el.value = isoDateStr;
+        s.inputs['date' + W] = isoDateStr;
+        appState.sharedInputs['date' + W] = isoDateStr;
         syncDateButtonLabels();
         renderAvailableDaysBar();
-        saveLocToDB(st());
+        saveLocToDB(s);
         scheduleRender();
     }
 
@@ -6607,9 +6771,12 @@ body.cloud-readonly .cloud-info-box.active-loc {
         else idx = Math.min(s.samples.length - 1, idx + 1);
         setInputsFromSample(which, s.samples[idx]);
 
+        appState.sharedInputs['date' + (which === 'ref' ? 'Ref' : 'Curr')] = s.samples[idx].date || '';
+        appState.sharedInputs['time' + (which === 'ref' ? 'Ref' : 'Curr')] = s.samples[idx].time;
         if ($('#syncTimeChk').checked && which === 'curr') {
             $('#timeRef').value = s.samples[idx].time;
             s.inputs.timeRef = s.samples[idx].time;
+            appState.sharedInputs.timeRef = s.samples[idx].time;
         }
         saveLocToDB(s);
         scheduleRender();
@@ -6631,11 +6798,17 @@ body.cloud-readonly .cloud-info-box.active-loc {
         const s = st();
         if (s.samples.length < 2) { showAlert('Se necesitan al menos 2 muestras para detectar caídas.'); return; }
         const dir = getActiveFlowDirection();
+        const MAX_GAP_SECS = 1800; // Máximo 30 min entre muestras consecutivas para evitar falsas caídas por huecos
         let worstDrop = 0;
         let worstIdx = -1;
         for (let i = 1; i < s.samples.length; i++) {
-            const prev = s.samples[i - 1].total[dir];
-            const curr = s.samples[i].total[dir];
+            const sPrev = s.samples[i - 1];
+            const sCurr = s.samples[i];
+            if (sPrev._isComplete === false || sCurr._isComplete === false) continue;
+            const gap = sCurr.sortKey - sPrev.sortKey;
+            if (gap <= 0 || gap > MAX_GAP_SECS) continue;
+            const prev = sPrev.total[dir];
+            const curr = sCurr.total[dir];
             if (prev === null || curr === null) continue;
             const diff = curr - prev;
             if (diff < worstDrop) {
@@ -6644,47 +6817,65 @@ body.cloud-readonly .cloud-info-box.active-loc {
             }
         }
         if (worstIdx <= 0) {
-            showAlert('No se detectaron caídas entre muestras consecutivas en esta serie.');
+            showAlert('No se detectaron caídas bruscas entre muestras consecutivas (≤ 30 min) en esta serie.');
             return;
         }
         showAlert('');
-        setInputsFromSample('ref', s.samples[worstIdx - 1]);
-        setInputsFromSample('curr', s.samples[worstIdx]);
+        const refSample = s.samples[worstIdx - 1];
+        const currSample = s.samples[worstIdx];
+        setInputsFromSample('ref', refSample);
+        setInputsFromSample('curr', currSample);
+        appState.sharedInputs.dateRef = refSample.date || '';
+        appState.sharedInputs.timeRef = refSample.time;
+        appState.sharedInputs.dateCurr = currSample.date || '';
+        appState.sharedInputs.timeCurr = currSample.time;
         saveLocToDB(s);
         scheduleRender();
-        focusZoomOnSample(s.samples[worstIdx], 20);
+        focusZoomOnSample(currSample, 20);
     }
 
     function exportCsv() {
         const s = st();
         if (!s.samples.length) { showAlert('No hay datos cargados para exportar.'); return; }
         const { from, to } = viewRange();
-        const dir = getActiveFlowDirection();
+        const mKey = s.metricKey;
+        const isUtil = mKey === 'inUtil' || mKey === 'outUtil';
         const cols = ['vista', 'timestamp', 'fecha', 'hora'];
-        s.resources.forEach(r => { cols.push(r + '_in_Gbit', r + '_out_Gbit'); });
-        cols.push('total_in_Gbit', 'total_out_Gbit', 'balance_vs_pasado_Gbit', 'variacion_pct');
+        s.resources.forEach(r => {
+            cols.push(r + '_in_Gbit', r + '_out_Gbit', r + '_in_util_pct', r + '_out_util_pct');
+        });
+        cols.push(
+            'total_in_Gbit', 'total_out_Gbit',
+            'total_in_util_pct', 'total_out_util_pct',
+            isUtil ? 'balance_vs_pasado_util_pp' : 'balance_vs_pasado_Gbit',
+            'variacion_pct'
+        );
         const ref = s.active.ref;
-        const base = ref && ref.total[dir] !== null ? ref.total[dir] : null;
+        const base = ref && ref.total[mKey] !== null && ref.total[mKey] !== undefined ? ref.total[mKey] : null;
 
-        const rows = [cols.join(',')];
+        const rows = [cols.map(csvCell).join(',')];
         for (let i = from; i <= to; i++) {
             const sample = s.samples[i];
             const cells = [s.locName, sample.label, sample.date || '', sample.time];
             s.resources.forEach(r => {
                 const v = sample.res[r];
-                cells.push(v && v.in !== null ? v.in.toFixed(3) : '');
-                cells.push(v && v.out !== null ? v.out.toFixed(3) : '');
+                cells.push(v && v.in !== null && v.in !== undefined ? v.in.toFixed(3) : '');
+                cells.push(v && v.out !== null && v.out !== undefined ? v.out.toFixed(3) : '');
+                cells.push(v && v.inUtil !== null && v.inUtil !== undefined ? v.inUtil.toFixed(2) : '');
+                cells.push(v && v.outUtil !== null && v.outUtil !== undefined ? v.outUtil.toFixed(2) : '');
             });
             cells.push(sample.total.in !== null ? sample.total.in.toFixed(3) : '');
             cells.push(sample.total.out !== null ? sample.total.out.toFixed(3) : '');
-            if (base === null || sample.total[dir] === null) {
+            cells.push(sample.total.inUtil !== null ? sample.total.inUtil.toFixed(2) : '');
+            cells.push(sample.total.outUtil !== null ? sample.total.outUtil.toFixed(2) : '');
+            if (base === null || sample.total[mKey] === null || sample.total[mKey] === undefined) {
                 cells.push('', '');
             } else {
-                const d = sample.total[dir] - base;
+                const d = sample.total[mKey] - base;
                 const pct = base !== 0 ? (d / base * 100).toFixed(2) : '0.00';
-                cells.push(d.toFixed(3), pct);
+                cells.push(d.toFixed(isUtil ? 2 : 3), pct);
             }
-            rows.push(cells.join(','));
+            rows.push(cells.map(csvCell).join(','));
         }
         download(`noc-${s.locName.toLowerCase()}-${Date.now()}.csv`, rows.join('\n'), 'text/csv;charset=utf-8');
     }
@@ -6765,8 +6956,9 @@ body.cloud-readonly .cloud-info-box.active-loc {
     }
 
     function csvCell(v) {
-        const s = v === null || v === undefined ? '' : String(v);
-        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        let s = v === null || v === undefined ? '' : String(v);
+        if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
+        return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     }
     function exportConsCsv() {
         if (appState.currentLoc !== 'ALL') { showAlert('El diagnóstico solo está disponible en la vista Consolidado.'); return; }
@@ -6791,7 +6983,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
                 r.uCurr !== null ? r.uCurr.toFixed(2) : '',
                 r.stateCode, r.stateLabel.replace(/^[^\w]+\s*/, ''),
                 r.isLoss ? '1' : '0',
-                csvCell(refLbl), csvCell(curLbl)
+                refLbl, curLbl
             ].map(csvCell).join(','));
         });
         download(`noc-diagnostico-${dir}-${Date.now()}.csv`, lines.join('\n'), 'text/csv;charset=utf-8');
@@ -6811,8 +7003,8 @@ body.cloud-readonly .cloud-info-box.active-loc {
                 const c = { crit: 0, warn: 0, over: 0, norm: 0, na: 0 };
                 rows.forEach(r => {
                     if (r.stateCode === 'crit') c.crit++;
-                    else if (r.stateCode === 'warn' && r.isLoss) c.warn++;
-                    else if (r.stateCode === 'warn' && !r.isLoss) c.na++;
+                    else if (r.stateCode === 'warn') c.warn++;
+                    else if (r.stateCode === 'na') c.na++;
                     else if (r.stateCode === 'over') c.over++;
                     else c.norm++;
                 });
@@ -6858,12 +7050,6 @@ body.cloud-readonly .cloud-info-box.active-loc {
         backupInput.addEventListener('change', e => {
             if (e.target.files && e.target.files[0]) importMasterBackup(e.target.files[0]);
             e.target.value = '';
-        });
-
-        $('#excludeInternodeChk').addEventListener('change', e => {
-            appState.excludeInternode = e.target.checked;
-            rebuildConsolidatedIndex();
-            scheduleRender();
         });
 
         $$('[data-mfilter]').forEach(btn => btn.addEventListener('click', () => {
@@ -6980,48 +7166,65 @@ body.cloud-readonly .cloud-info-box.active-loc {
 
         ['timeRef', 'timeCurr'].forEach(id => {
             const el = $('#' + id);
-            el.addEventListener('input', () => {
+            const syncTimeValues = () => {
+                const s = st();
+                s.inputs[id] = el.value;
+                appState.sharedInputs[id] = el.value;
                 if (id === 'timeCurr' && $('#syncTimeChk').checked) {
                     $('#timeRef').value = el.value;
+                    s.inputs.timeRef = el.value;
+                    appState.sharedInputs.timeRef = el.value;
                 }
+            };
+            el.addEventListener('input', () => {
+                syncTimeValues();
                 scheduleRender();
             });
             el.addEventListener('change', () => {
+                syncTimeValues();
                 saveLocToDB(st());
                 scheduleRender();
             });
         });
 
         $('#syncTimeChk').addEventListener('change', e => {
-            st().inputs.syncTime = e.target.checked;
-            if (e.target.checked) {
-                $('#timeRef').value = $('#timeCurr').value;
+            const s = st();
+            const checked = e.target.checked;
+            s.inputs.syncTime = checked;
+            appState.sharedInputs.syncTime = checked;
+            if (checked) {
+                const currTime = $('#timeCurr').value;
+                $('#timeRef').value = currTime;
+                s.inputs.timeRef = currTime;
+                appState.sharedInputs.timeRef = currTime;
                 scheduleRender();
             }
-            saveLocToDB(st());
+            saveLocToDB(s);
         });
 
-        $('#btnPrevDay').addEventListener('click', () => {
+        const jumpRefOffset = (offsetSecs, labelTarget) => {
             const s = st();
             if (!s.active.curr) return;
-            const hit = nearestSample(s, s.active.curr.sortKey - SECS_DAY);
-            if (hit) {
-                setInputsFromSample('ref', hit.sample);
-                saveLocToDB(s);
-                scheduleRender();
+            const hit = nearestSample(s, s.active.curr.sortKey - offsetSecs);
+            if (!hit) return;
+            if (hit.sample.sortKey === s.active.curr.sortKey) {
+                showAlert(`No hay histórico anterior disponible para comparar (${labelTarget}).`);
+                return;
             }
-        });
+            if (hit.diff > 3600) {
+                showAlert(`Aviso: No existe registro exacto de hace ${labelTarget}. Se posicionó en la muestra más cercana disponible (${labelFull(s, hit.sample)}, desfase de ${fmtDiff(hit.diff)}).`);
+            } else {
+                showAlert('');
+            }
+            setInputsFromSample('ref', hit.sample);
+            appState.sharedInputs.dateRef = hit.sample.date || '';
+            appState.sharedInputs.timeRef = hit.sample.time;
+            saveLocToDB(s);
+            scheduleRender();
+        };
 
-        $('#btnPrevMonth').addEventListener('click', () => {
-            const s = st();
-            if (!s.active.curr) return;
-            const hit = nearestSample(s, s.active.curr.sortKey - SECS_30_DAYS);
-            if (hit) {
-                setInputsFromSample('ref', hit.sample);
-                saveLocToDB(s);
-                scheduleRender();
-            }
-        });
+        $('#btnPrevDay').addEventListener('click', () => jumpRefOffset(SECS_DAY, '24 horas'));
+        $('#btnPrevMonth').addEventListener('click', () => jumpRefOffset(SECS_30_DAYS, '30 días'));
 
         $$('.steppers').forEach(bx => bx.addEventListener('click', e => {
             const b = e.target.closest('button');
@@ -7138,6 +7341,7 @@ body.cloud-readonly .cloud-info-box.active-loc {
             const saved = localStorage.getItem('noc-theme');
             if (saved) setTheme(saved);
         } catch (e) {}
+        loadConsolidatedPrefs();
 
         bindEvents();
         ensureCharts();
