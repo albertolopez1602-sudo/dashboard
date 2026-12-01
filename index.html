@@ -249,10 +249,18 @@ html[data-theme="light"] .loc-tab.active {
 }
 @media (max-width: 760px) {
     .metrics-container { grid-template-columns: 1fr; }
-    body { padding: 12px; }
-    header { padding: 14px; position: static; }
+    body { padding: 12px; background-attachment: scroll; }
+    header { padding: 14px; position: static; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .fault-chart-tooltip { -webkit-backdrop-filter: none; backdrop-filter: none; }
     .card { padding: 14px; }
     .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .chart-wrap.main, body[data-view="ALL"] .chart-wrap.main { height: 300px; }
+    .chart-wrap.delta { height: 185px; }
+    .chart-wrap.rank { height: 240px; }
+    .fault-canvas-wrap { height: 240px; }
+}
+@media (pointer: coarse) {
+    .fault-canvas { touch-action: pan-y; }
 }
 
 /* ===================== Cards ===================== */
@@ -2334,59 +2342,79 @@ html[data-theme="light"] .fault-detection-panel {
     background: var(--noc-card-bg);
     border: 1px solid var(--noc-border);
     border-radius: 12px;
-    padding: 13px 16px;
+    padding: 14px 16px 13px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     box-shadow: var(--shadow-sm);
     position: relative;
     overflow: hidden;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.fault-kpi-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 80% at 100% 0%, var(--kpi-glow, transparent), transparent 65%);
+    pointer-events: none;
 }
 .fault-kpi-card::after {
     content: '';
     position: absolute;
     top: 0; left: 0; right: 0;
-    height: 2px;
+    height: 3px;
     background: var(--kpi-accent, var(--noc-border));
-    opacity: 0.75;
+    opacity: 0.9;
 }
-.fault-kpi-card.is-crit { --kpi-accent: var(--noc-coral); }
-.fault-kpi-card.is-warn { --kpi-accent: var(--noc-amber); }
-.fault-kpi-card.is-ok { --kpi-accent: var(--noc-emerald); }
-.fault-kpi-card.is-info { --kpi-accent: var(--noc-cyan); }
+.fault-kpi-card.is-crit { --kpi-accent: var(--noc-coral); --kpi-glow: rgba(251, 113, 133, 0.11); }
+.fault-kpi-card.is-warn { --kpi-accent: var(--noc-amber); --kpi-glow: rgba(251, 191, 36, 0.10); }
+.fault-kpi-card.is-ok { --kpi-accent: var(--noc-emerald); --kpi-glow: rgba(52, 211, 153, 0.10); }
+.fault-kpi-card.is-info { --kpi-accent: var(--noc-cyan); --kpi-glow: rgba(34, 211, 238, 0.10); }
 .fault-kpi-label {
     font-family: var(--mono);
-    font-size: 0.66rem;
+    font-size: 0.65rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.07em;
     color: var(--noc-muted-light);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
+}
+.fault-kpi-label span:last-child {
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--noc-surface-alt);
+    color: var(--noc-muted);
+    border: 1px solid var(--noc-border);
 }
 .fault-kpi-value {
     font-family: var(--mono);
-    font-size: 1.38rem;
-    font-weight: 750;
+    font-size: 1.54rem;
+    font-weight: 800;
     color: var(--noc-text);
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
 }
 .fault-kpi-sub {
-    font-size: 0.71rem;
+    font-size: 0.72rem;
     color: var(--noc-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-/* 3. Workspace Split: Telemetry Chart + Incident Log */
+/* 3. Workspace Split: Telemetry Chart + Incident Log (stacked full-width for clean table fit) */
 .fault-body-grid {
     display: grid;
-    grid-template-columns: 1.12fr 1.38fr;
-    gap: 14px;
+    grid-template-columns: 1fr;
+    gap: 16px;
     align-items: stretch;
+}
+.fault-body-grid > * {
+    min-width: 0;
 }
 .fault-telemetry-card {
     background: var(--noc-card-bg);
@@ -2446,7 +2474,7 @@ html[data-theme="light"] .fault-detection-panel {
 }
 .fault-canvas-wrap {
     position: relative;
-    height: 276px;
+    height: 300px;
     width: 100%;
     background: var(--noc-surface);
     border: 1px solid var(--noc-border);
@@ -2500,6 +2528,19 @@ html[data-theme="light"] .fault-chart-tooltip {
 }
 .fct-label { display: inline-flex; align-items: center; gap: 5px; opacity: 0.85; }
 .fct-val { font-weight: 700; }
+.fct-inc-box {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.fct-inc-title {
+    font-weight: 700;
+    font-size: 0.68rem;
+    color: var(--noc-coral-text);
+}
 
 .telemetry-note {
     margin-top: 12px;
@@ -2607,7 +2648,7 @@ html[data-theme="light"] .fault-chart-tooltip {
 }
 .incident-table-scroll {
     overflow-x: auto;
-    max-height: 360px;
+    max-height: 420px;
     overflow-y: auto;
     flex: 1;
 }
@@ -2622,21 +2663,28 @@ html[data-theme="light"] .fault-chart-tooltip {
     top: 0;
     z-index: 2;
     font-family: var(--mono);
-    font-size: 0.65rem;
+    font-size: 0.63rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--noc-muted-light);
     background: var(--noc-surface-solid);
-    padding: 9px 13px;
-    border-bottom: 1px solid var(--noc-border);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--noc-border-strong);
     white-space: nowrap;
+    text-align: left;
+    cursor: default;
 }
 .incident-table tbody td {
-    padding: 10px 13px;
+    padding: 12px 14px;
     border-bottom: 1px solid var(--noc-border);
     color: var(--noc-text);
     vertical-align: middle;
+    text-align: left;
+}
+.incident-table thead th:last-child,
+.incident-table tbody td:last-child {
+    text-align: right;
 }
 .incident-table tbody tr {
     cursor: pointer;
@@ -2646,10 +2694,11 @@ html[data-theme="light"] .fault-chart-tooltip {
     background: var(--noc-surface);
 }
 .incident-table tbody tr.is-active-row {
+    background: rgba(251, 113, 133, 0.04);
     box-shadow: inset 3px 0 0 var(--noc-coral);
 }
 .incident-table tbody tr.is-selected {
-    background: rgba(34, 211, 238, 0.09);
+    background: rgba(34, 211, 238, 0.10);
     box-shadow: inset 3px 0 0 var(--noc-cyan);
 }
 .incident-table tbody tr:last-child td {
@@ -2657,19 +2706,29 @@ html[data-theme="light"] .fault-chart-tooltip {
 }
 .incident-time {
     font-family: var(--mono);
-    font-weight: 600;
-    font-size: 0.76rem;
+    font-weight: 700;
+    font-size: 0.78rem;
     color: var(--noc-text);
     white-space: nowrap;
+}
+.incident-time-date {
+    display: block;
+    font-size: 0.64rem;
+    font-weight: 500;
+    color: var(--noc-muted-light);
+    margin-top: 2px;
 }
 .incident-iface-name {
     font-weight: 650;
     color: var(--noc-text);
-    font-size: 0.79rem;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    min-width: 200px;
+    max-width: 380px;
 }
 .incident-iface-sub {
     font-family: var(--mono);
-    font-size: 0.67rem;
+    font-size: 0.65rem;
     color: var(--noc-muted-light);
     margin-top: 2px;
 }
@@ -2726,12 +2785,79 @@ html[data-theme="light"] .fault-chart-tooltip {
 .state-active {
     background: var(--noc-coral-bg);
     color: var(--noc-coral-text);
-    border: 1px solid rgba(244, 63, 94, 0.32);
+    border: 1px solid rgba(244, 63, 94, 0.36);
+}
+.state-active::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--noc-coral);
+    box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.25);
 }
 .state-recovered {
     background: var(--noc-emerald-bg);
     color: var(--noc-emerald-text);
     border: 1px solid rgba(16, 185, 129, 0.32);
+}
+.incident-duration-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    background: var(--noc-amber-bg);
+    color: var(--noc-amber-text);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    box-shadow: 0 1px 6px -2px rgba(245, 158, 11, 0.28);
+}
+.incident-duration-badge.is-ongoing {
+    background: var(--noc-coral-bg);
+    color: var(--noc-coral-text);
+    border-color: rgba(244, 63, 94, 0.48);
+    box-shadow: 0 1px 6px -2px rgba(244, 63, 94, 0.32);
+}
+.incident-duration-sub {
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    color: var(--noc-muted-light);
+    margin-top: 3px;
+    white-space: nowrap;
+}
+.incident-assumed-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--noc-emerald-bg);
+    border: 1px solid rgba(16, 185, 129, 0.32);
+    font-weight: 700;
+    font-size: 0.72rem;
+    color: var(--noc-emerald-text);
+    max-width: 260px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.incident-assumed-sub {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--noc-muted-light);
+    margin-top: 3px;
+    white-space: nowrap;
+}
+.incident-assumed-none {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--noc-muted-light);
+    opacity: 0.8;
+    white-space: nowrap;
 }
 .incident-empty {
     padding: 36px 16px;
@@ -2739,7 +2865,7 @@ html[data-theme="light"] .fault-chart-tooltip {
     color: var(--noc-muted);
     font-size: 0.83rem;
 }
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
     .fault-body-grid { grid-template-columns: 1fr; }
     .fault-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -3277,8 +3403,8 @@ html[data-theme="light"] .fault-chart-tooltip {
                             <div class="telemetry-legend">
                                 <span><i class="t-dot" style="background:var(--noc-cyan);"></i>Tráfico real</span>
                                 <span><i class="t-dot" style="background:var(--noc-purple);"></i>Baseline</span>
-                                <span><i class="t-dot" style="background:var(--noc-coral);"></i>Anomalía</span>
-                                <span><i class="t-dot" style="background:var(--noc-emerald);"></i>Nocturno</span>
+                                <span><i class="t-dot" style="background:var(--noc-coral);"></i>Caída</span>
+                                <span><i class="t-dot" style="background:var(--noc-emerald);"></i>Recuperación / Nocturno</span>
                             </div>
                         </div>
                         <div class="fault-canvas-wrap" id="faultCanvasWrap">
@@ -3313,9 +3439,11 @@ html[data-theme="light"] .fault-chart-tooltip {
                                 <thead>
                                     <tr>
                                         <th>Detección</th>
+                                        <th>Tiempo caído</th>
                                         <th>Interfaz afectada</th>
                                         <th>Anomalía</th>
                                         <th>Impacto</th>
+                                        <th>Asumió tráfico</th>
                                         <th>Estado</th>
                                     </tr>
                                 </thead>
@@ -3480,7 +3608,7 @@ html[data-theme="light"] .fault-chart-tooltip {
     }
     function pad(n, w) { return String(n).padStart(w || 2, '0'); }
     function secsOfDay(hms) {
-        const p = hms.split(':');
+        const p = String(hms || '').split(':');
         return (+p[0] || 0) * 3600 + (+p[1] || 0) * 60 + (+p[2] || 0);
     }
 
@@ -3584,10 +3712,12 @@ html[data-theme="light"] .fault-chart-tooltip {
     function saveConsolidatedPrefs() {
         try {
             const sAll = appState.locs.ALL;
+            const sPeaks = appState.locs.PEAKS;
             localStorage.setItem(CONS_PREFS_KEY, JSON.stringify({
                 thresholds: sAll.thresholds,
                 metricKey: sAll.metricKey,
-                windowKey: sAll.windowKey
+                windowKey: sAll.windowKey,
+                peaksWindowKey: sPeaks ? sPeaks.windowKey : 'all'
             }));
         } catch (e) {}
     }
@@ -3602,15 +3732,15 @@ html[data-theme="light"] .fault-chart-tooltip {
             }
             if (prefs.metricKey) appState.locs.ALL.metricKey = prefs.metricKey;
             if (prefs.windowKey) appState.locs.ALL.windowKey = prefs.windowKey;
+            if (prefs.peaksWindowKey && appState.locs.PEAKS) appState.locs.PEAKS.windowKey = prefs.peaksWindowKey;
         } catch (e) {}
     }
 
     async function saveLocToDB(locState) {
-        if (locState.locName === 'ALL') {
+        if (locState.locName === 'ALL' || locState.locName === 'PEAKS' || locState.locName === 'FAULTS') {
             saveConsolidatedPrefs();
             return;
         }
-        if (locState.locName === 'PEAKS') return;
         try {
             const db = await openDB();
             const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -3849,10 +3979,15 @@ html[data-theme="light"] .fault-chart-tooltip {
 
     function parseRate(rawValue) {
         const s = String(rawValue || '').trim();
-        let m = s.match(/([\d.,]+)\s*([KMGT])(?:b|bps)?/i);
-        if (m) return toGbit({ value: parseNumber(m[1]), unit: m[2].toUpperCase() });
-        m = s.match(/^([\d.,]+)\s*(?:b|bps)?$/i);
-        return m ? toGbit({ value: parseNumber(m[1]), unit: '' }) : null;
+        let m = s.match(/(\d[\d.,]*)\s*([KMGT])(?:b|bps)?/i);
+        if (m) {
+            const v = parseNumber(m[1]);
+            return isFinite(v) ? toGbit({ value: v, unit: m[2].toUpperCase() }) : null;
+        }
+        m = s.match(/^(\d[\d.,]*)\s*(?:b|bps)?$/i);
+        if (!m) return null;
+        const v = parseNumber(m[1]);
+        return isFinite(v) ? toGbit({ value: v, unit: '' }) : null;
     }
 
     function parsePct(rawValue) {
@@ -4058,7 +4193,7 @@ html[data-theme="light"] .fault-chart-tooltip {
 
         for (let i = 0; i < recs.length; i++) {
             const r = recs[i];
-            if (!r.res) { skipped++; continue; }
+            if (!r.res || !r.time) { skipped++; continue; }
             if (resources.indexOf(r.res) < 0) resources.push(r.res);
 
             const sortKey = hasDates ? dayIndexOf(r.date) * SECS_DAY + secsOfDay(r.time) : secsOfDay(r.time);
@@ -4109,15 +4244,25 @@ html[data-theme="light"] .fault-chart-tooltip {
 
         sAll.fileNames = [...sBto.fileNames, ...sCnt.fileNames];
         if (!sBto.samples.length && !sCnt.samples.length) {
-            sAll.samples = [];
-            sAll.resources = [];
-            sAll.sortKeys = [];
-            sAll.byKey = new Map();
-            sAll.labelIndex = new Map();
+            const sPeaks = appState.locs.PEAKS;
+            [sAll, sPeaks].forEach(target => {
+                target.hasDates = false;
+                target.samples = [];
+                target.resources = [];
+                target.linkCatalog = [];
+                target.sortKeys = [];
+                target.byKey = new Map();
+                target.labelIndex = new Map();
+                target.active = { ref: null, curr: null };
+                target.lastRefLabel = null;
+                target.dirty.data = true;
+                target.dirty.delta = true;
+                target.dirty.view = true;
+            });
+            sPeaks.fileNames = [];
             $('#tab-ALL').classList.remove('loaded');
             $('#tab-PEAKS').classList.remove('loaded');
             $('#tab-FAULTS').classList.remove('loaded');
-            appState.locs.PEAKS.samples = [];
             return;
         }
 
@@ -4247,7 +4392,7 @@ html[data-theme="light"] .fault-chart-tooltip {
      * ================================================================== */
     function nearestSample(locState, wanted) {
         const keys = locState.sortKeys;
-        if (!keys.length) return null;
+        if (!keys.length || !isFinite(wanted)) return null;
 
         let lo = 0, hi = keys.length - 1, idx = keys.length;
         while (lo <= hi) {
@@ -4263,6 +4408,7 @@ html[data-theme="light"] .fault-chart-tooltip {
             if (!locState.hasDates) d = Math.min(d, SECS_DAY - d);
             if (d < bestDiff) { bestDiff = d; best = c; }
         }
+        if (best < 0) return null;
         return { sample: locState.samples[best], diff: bestDiff, index: best };
     }
 
@@ -4380,7 +4526,7 @@ html[data-theme="light"] .fault-chart-tooltip {
 
             const hasBoth = (vRef !== null && vRef !== undefined) && (vCurr !== null && vCurr !== undefined);
             const delta = hasBoth ? (vCurr - vRef) : null;
-            const pct = (hasBoth && vRef !== 0) ? ((delta / vRef) * 100) : (hasBoth ? 0 : null);
+            const pct = (hasBoth && vRef !== 0) ? ((delta / vRef) * 100) : (hasBoth && delta > 0 ? 100 : (hasBoth ? 0 : null));
 
             let stateCode = 'norm';
             let stateLabel = '🟢 SIN PÉRDIDA (NORMAL)';
@@ -4464,7 +4610,7 @@ html[data-theme="light"] .fault-chart-tooltip {
         const refVal = s.active.ref.total[dir];
         const currVal = s.active.curr.total[dir];
         const diff = currVal - refVal;
-        const pct = refVal !== 0 ? (diff / refVal * 100) : 0;
+        const pct = refVal !== 0 ? (diff / refVal * 100) : (diff > 0 ? 100 : 0);
 
         const minPctDrop = Math.max(0, s.thresholds.pct);
         const minGbpsDrop = Math.max(0, s.thresholds.gbps);
@@ -4726,7 +4872,9 @@ html[data-theme="light"] .fault-chart-tooltip {
             let body = rowPair('Inbound Consolidado', tRef, tCurr, ref ? ref.total.inUtil : null, curr ? curr.total.inUtil : null);
             if (oRef !== null || oCurr !== null) body += rowPair('Outbound Consolidado', oRef, oCurr, ref ? ref.total.outUtil : null, curr ? curr.total.outUtil : null);
             if (ref && curr) {
-                body += `<div class="mb-foot"><span class="chip">Δ temporal <b>${fmtDiff(curr.sortKey - ref.sortKey)}</b></span></div>`;
+                const dt = curr.sortKey - ref.sortKey;
+                const dtSign = dt < 0 ? '−' : '';
+                body += `<div class="mb-foot"><span class="chip">Δ temporal <b>${dtSign}${fmtDiff(dt)}</b>${dt < 0 ? ' (Ref posterior)' : ''}</span></div>`;
             }
             html += `<div class="metric-card total" style="--card-accent:var(--accent-green)">
                 <div class="metric-header" style="color:var(--accent-green)">
@@ -4736,7 +4884,9 @@ html[data-theme="light"] .fault-chart-tooltip {
                 ${body}
             </div>`;
         } else if (ref && curr) {
-            html += `<div class="mb-foot"><span class="chip">Separación temporal <b>${fmtDiff(curr.sortKey - ref.sortKey)}</b></span></div>`;
+            const dt = curr.sortKey - ref.sortKey;
+            const dtSign = dt < 0 ? '−' : '';
+            html += `<div class="mb-foot"><span class="chip">Separación temporal <b>${dtSign}${fmtDiff(dt)}</b>${dt < 0 ? ' (Ref posterior)' : ''}</span></div>`;
         }
 
         container.innerHTML = html;
@@ -4891,7 +5041,7 @@ html[data-theme="light"] .fault-chart-tooltip {
                 const idx = posOfSample(s, sample);
                 if (idx < 0) continue;
                 const x = scales.x.getPixelForValue(idx);
-                if (!isFinite(x)) continue;
+                if (!isFinite(x) || x < chartArea.left - 1 || x > chartArea.right + 1) continue;
                 ctx.save();
                 ctx.setLineDash([5, 4]);
                 ctx.strokeStyle = color;
@@ -4996,7 +5146,7 @@ html[data-theme="light"] .fault-chart-tooltip {
             if (opts.zero !== false) draw(0, tc.zero, [], 1.2, null);
             const p0 = sc.getPixelForValue(0);
             (opts.lines || []).forEach(l => {
-                if (Math.abs(sc.getPixelForValue(l.value) - p0) < 9) return;
+                if (l.value === 0 || Math.abs(sc.getPixelForValue(l.value) - p0) < 2) return;
                 draw(l.value, l.color, [5, 4], 1.2, l.label);
             });
         }
@@ -5213,31 +5363,51 @@ html[data-theme="light"] .fault-chart-tooltip {
         return { from: x.min !== undefined ? x.min : b.from, to: x.max !== undefined ? x.max : b.to };
     }
 
+    function hasDataGapBetween(samples, i0, i1, maxGapSecs) {
+        for (let k = i0 + 1; k <= i1; k++) {
+            const a = samples[k - 1], b = samples[k];
+            if (!a || !b || a._isComplete === false || b._isComplete === false) return true;
+            const gap = (b.sortKey ?? 0) - (a.sortKey ?? 0);
+            if (gap <= 0 || gap > maxGapSecs) return true;
+        }
+        return false;
+    }
+
     function viewInsights() {
         const di = targetDatasetIndex();
         if (di < 0) return null;
         const ds = trafficChart.data.datasets[di];
         const data = ds.data, n = data.length;
         if (!n) return null;
+        const s = st();
         const cr = curRange();
         const a = Math.max(0, Math.ceil(cr.from));
         const b = Math.min(n - 1, Math.floor(cr.to));
         if (b < a) return null;
+        const MAX_GAP_SECS = 1800;
         const r = { ds, a, b, count: 0, maxI: -1, maxV: -Infinity, minI: -1, minV: Infinity, avg: null,
                     dropI: -1, dropPrevI: -1, dropV: 0, riseI: -1, risePrevI: -1, riseV: 0 };
-        let sum = 0, prev = null, prevI = -1;
+        let sum = 0, prev = null, prevI = -1, prevOrigI = -1;
         for (let i = a; i <= b; i++) {
             const v = data[i];
-            if (v === null || v === undefined || !isFinite(v)) continue;
+            if (v === null || v === undefined || !isFinite(v)) { prev = null; prevI = -1; prevOrigI = -1; continue; }
+            const origI = (s.keep && s.keep[i] !== undefined) ? s.keep[i] : i;
+            const smp = s.samples ? s.samples[origI] : null;
+            if (ds.key === '__total__' && smp && smp._isComplete === false) {
+                prev = null; prevI = -1; prevOrigI = -1; continue;
+            }
             r.count++; sum += v;
             if (v > r.maxV) { r.maxV = v; r.maxI = i; }
             if (v < r.minV) { r.minV = v; r.minI = i; }
-            if (prev !== null) {
-                const d = v - prev;
-                if (d < r.dropV) { r.dropV = d; r.dropI = i; r.dropPrevI = prevI; }
-                if (d > r.riseV) { r.riseV = d; r.riseI = i; r.risePrevI = prevI; }
+            if (prev !== null && prevOrigI >= 0) {
+                const continuous = !s.samples || !hasDataGapBetween(s.samples, prevOrigI, origI, MAX_GAP_SECS);
+                if (continuous) {
+                    const d = v - prev;
+                    if (d < r.dropV) { r.dropV = d; r.dropI = i; r.dropPrevI = prevI; }
+                    if (d > r.riseV) { r.riseV = d; r.riseI = i; r.risePrevI = prevI; }
+                }
             }
-            prev = v; prevI = i;
+            prev = v; prevI = i; prevOrigI = origI;
         }
         r.avg = r.count ? sum / r.count : null;
         return r;
@@ -5441,7 +5611,7 @@ html[data-theme="light"] .fault-chart-tooltip {
         const wrap = cv.parentElement;
         const w = wrap.clientWidth, h = wrap.clientHeight;
         if (!w || !h) return;
-        const dpr = window.devicePixelRatio || 1;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
             cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
         }
@@ -5599,9 +5769,10 @@ html[data-theme="light"] .fault-chart-tooltip {
             if (!ovGeom || e.button !== 0) return;
             const x = localX(e), cr = curRange();
             const x0 = xFromIdx(cr.from), x1 = xFromIdx(cr.to);
+            const hitTol = e.pointerType === 'touch' ? 18 : 9;
             let mode = 'new';
-            if (Math.abs(x - x0) <= 9) mode = 'l';
-            else if (Math.abs(x - x1) <= 9) mode = 'r';
+            if (Math.abs(x - x0) <= hitTol) mode = 'l';
+            else if (Math.abs(x - x1) <= hitTol) mode = 'r';
             else if (x > x0 && x < x1) mode = 'move';
             od = { mode, x0: x, from: cr.from, to: cr.to, anchor: idxFromX(x), moved: false };
             try { ov.setPointerCapture(e.pointerId); } catch (_) {}
@@ -6110,8 +6281,10 @@ html[data-theme="light"] .fault-chart-tooltip {
                             font: { size: 10 },
                             maxTicksLimit: 8,
                             callback: function (val) {
+                                const sAll = (appState.currentLoc === 'PEAKS') ? appState.locs.PEAKS : appState.locs.ALL;
                                 const d = new Date(val * 1000);
                                 if (isNaN(d.getTime())) return val;
+                                if (!sAll.hasDates) return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
                                 return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
                             }
                         }
@@ -6286,13 +6459,12 @@ html[data-theme="light"] .fault-chart-tooltip {
         // Contribuidores al pico máximo (desde la muestra del pico coincidente)
         let contributors = [];
         if (activePeak.sample && activePeak.sample.res) {
-            contributors = Object.entries(activePeak.sample.res)
+            const allContrib = Object.entries(activePeak.sample.res)
                 .map(([name, v]) => ({ name: shortLinkName(name), val: v[dir] || 0 }))
                 .filter(x => x.val > 0)
-                .sort((a, b) => b.val - a.val)
-                .slice(0, 6);
-            // Calcular porcentajes
-            const totalContrib = contributors.reduce((a, c) => a + c.val, 0);
+                .sort((a, b) => b.val - a.val);
+            const totalContrib = maxVal > 0 ? maxVal : allContrib.reduce((a, c) => a + c.val, 0);
+            contributors = allContrib.slice(0, 6);
             contributors.forEach(c => { c.pct = totalContrib > 0 ? (c.val / totalContrib * 100) : 0; });
             peakSampleForContrib = activePeak.sample;
         }
@@ -6530,55 +6702,62 @@ html[data-theme="light"] .fault-chart-tooltip {
 
         // === 2. Actualizar Waterfall Chart ===
         if (ensureCharts() && peakWaterfallChart) {
-            const dirIn = peaks.dir === 'out' ? 'out' : 'in';
-            const btoVal = (dirIn === 'out' ? peaks.btoOut : peaks.btoIn).val || 0;
-            const cntVal = (dirIn === 'out' ? peaks.cntOut : peaks.cntIn).val || 0;
-            const sumVal = (dirIn === 'out' ? peaks.sumOut : peaks.sumIn) || 0;
-            const coincVal = (dirIn === 'out' ? peaks.coincOut : peaks.coincIn).val || 0;
-            const brecha = Math.max(0, sumVal - coincVal);
+            if (!peaks.samplesCount) {
+                peakWaterfallChart.data.datasets[0].label = `${dirTitleLbl} (Gbit/s)`;
+                peakWaterfallChart.data.datasets[0].data = [];
+                if (peakWaterfallChart.data.datasets.length >= 2) peakWaterfallChart.data.datasets[1].hidden = true;
+                peakWaterfallChart.update('none');
+            } else {
+                const dirIn = peaks.dir === 'out' ? 'out' : 'in';
+                const btoVal = (dirIn === 'out' ? peaks.btoOut : peaks.btoIn).val || 0;
+                const cntVal = (dirIn === 'out' ? peaks.cntOut : peaks.cntIn).val || 0;
+                const sumVal = (dirIn === 'out' ? peaks.sumOut : peaks.sumIn) || 0;
+                const coincVal = (dirIn === 'out' ? peaks.coincOut : peaks.coincIn).val || 0;
+                const brecha = Math.max(0, sumVal - coincVal);
 
-            peakWaterfallChart.data.datasets[0].label = `${dirTitleLbl} (Gbit/s)`;
-            peakWaterfallChart.data.datasets[0].data = [
-                Number(btoVal.toFixed(3)),
-                Number(cntVal.toFixed(3)),
-                Number(sumVal.toFixed(3)),
-                Number(coincVal.toFixed(3)),
-                Number(brecha.toFixed(3))
-            ];
-
-            // Ghost dataset para período anterior (con valores reales de BTO y CNT del período anterior)
-            if (prev && prev.max !== null) {
-                const prevBtoReal = prev.btoMax || 0;
-                const prevCntReal = prev.cntMax || 0;
-                const prevSum = prev.sum || 0;
-                const prevCoinc = prev.max || 0;
-                const prevBrecha = Math.max(0, prevSum - prevCoinc);
-
-                if (peakWaterfallChart.data.datasets.length < 2) {
-                    peakWaterfallChart.data.datasets.push({
-                        label: 'Período anterior',
-                        data: [0, 0, 0, 0, 0],
-                        backgroundColor: 'rgba(148, 163, 184, .3)',
-                        hoverBackgroundColor: 'rgba(148, 163, 184, .5)',
-                        borderRadius: 6,
-                        barPercentage: 0.62,
-                        borderWidth: 1,
-                        borderColor: 'rgba(148, 163, 184, .5)',
-                        borderDash: [4, 3]
-                    });
-                }
-                peakWaterfallChart.data.datasets[1].data = [
-                    Number(prevBtoReal.toFixed(3)),
-                    Number(prevCntReal.toFixed(3)),
-                    Number(prevSum.toFixed(3)),
-                    Number(prevCoinc.toFixed(3)),
-                    Number(prevBrecha.toFixed(3))
+                peakWaterfallChart.data.datasets[0].label = `${dirTitleLbl} (Gbit/s)`;
+                peakWaterfallChart.data.datasets[0].data = [
+                    Number(btoVal.toFixed(3)),
+                    Number(cntVal.toFixed(3)),
+                    Number(sumVal.toFixed(3)),
+                    Number(coincVal.toFixed(3)),
+                    Number(brecha.toFixed(3))
                 ];
-                peakWaterfallChart.data.datasets[1].hidden = false;
-            } else if (peakWaterfallChart.data.datasets.length >= 2) {
-                peakWaterfallChart.data.datasets[1].hidden = true;
+
+                // Ghost dataset para período anterior (con valores reales de BTO y CNT del período anterior)
+                if (prev && prev.max !== null) {
+                    const prevBtoReal = prev.btoMax || 0;
+                    const prevCntReal = prev.cntMax || 0;
+                    const prevSum = prev.sum || 0;
+                    const prevCoinc = prev.max || 0;
+                    const prevBrecha = Math.max(0, prevSum - prevCoinc);
+
+                    if (peakWaterfallChart.data.datasets.length < 2) {
+                        peakWaterfallChart.data.datasets.push({
+                            label: 'Período anterior',
+                            data: [0, 0, 0, 0, 0],
+                            backgroundColor: 'rgba(148, 163, 184, .3)',
+                            hoverBackgroundColor: 'rgba(148, 163, 184, .5)',
+                            borderRadius: 6,
+                            barPercentage: 0.62,
+                            borderWidth: 1,
+                            borderColor: 'rgba(148, 163, 184, .5)',
+                            borderDash: [4, 3]
+                        });
+                    }
+                    peakWaterfallChart.data.datasets[1].data = [
+                        Number(prevBtoReal.toFixed(3)),
+                        Number(prevCntReal.toFixed(3)),
+                        Number(prevSum.toFixed(3)),
+                        Number(prevCoinc.toFixed(3)),
+                        Number(prevBrecha.toFixed(3))
+                    ];
+                    peakWaterfallChart.data.datasets[1].hidden = false;
+                } else if (peakWaterfallChart.data.datasets.length >= 2) {
+                    peakWaterfallChart.data.datasets[1].hidden = true;
+                }
+                peakWaterfallChart.update('none');
             }
-            peakWaterfallChart.update('none');
         }
 
         // === 3. Actualizar Top Contributors List ===
@@ -7029,7 +7208,7 @@ html[data-theme="light"] .fault-chart-tooltip {
             for (let j = cStart; j < cEnd; j++) {
                 const v = values[j];
                 if (v === null || v === undefined) continue;
-                const area = Math.abs((pa - avgX) * (v - pa) - (a - avgX) * (pa - v)) * 0.5;
+                const area = Math.abs((a - avgX) * (v - pa) - (a - j) * (avgY - pa)) * 0.5;
                 if (area > maxArea) { maxArea = area; maxIdx = j; }
             }
             sampled.push(maxIdx);
@@ -7052,7 +7231,19 @@ html[data-theme="light"] .fault-chart-tooltip {
         const totals = new Array(n);
         for (let i = 0; i < n; i++) totals[i] = s.samples[i].total[mKey];
 
-        const keep = lttbIndices(totals, MAX_POINTS);
+        let keep = lttbIndices(totals, MAX_POINTS);
+        if (keep.length < n && s.labelIndex) {
+            const extra = [];
+            [s.active.ref, s.active.curr].forEach(smp => {
+                if (smp) {
+                    const idx = s.labelIndex.get(smp.label);
+                    if (idx !== undefined) extra.push(idx);
+                }
+            });
+            if (extra.length) {
+                keep = Array.from(new Set([...keep, ...extra])).sort((a, b) => a - b);
+            }
+        }
         s.keep = keep;
         s.downsampled = keep.length < n;
         s.posByLabel = new Map();
@@ -7090,12 +7281,13 @@ html[data-theme="light"] .fault-chart-tooltip {
         const s = st();
         const mKey = s.metricKey;
         const ref = s.active.ref;
-        const baseline = ref && ref.total[mKey] !== null ? ref.total[mKey] : 0;
+        const hasBaseline = !!(ref && ref.total[mKey] !== null && ref.total[mKey] !== undefined);
+        const baseline = hasBaseline ? ref.total[mKey] : null;
         const keep = s.keep;
         const dd = new Array(keep.length);
         for (let j = 0; j < keep.length; j++) {
             const v = s.samples[keep[j]].total[mKey];
-            dd[j] = (v === null || v === undefined) ? null : v - baseline;
+            dd[j] = (!hasBaseline || v === null || v === undefined) ? null : v - baseline;
         }
         deltaChart.data.labels = trafficChart.data.labels;
         deltaChart.data.datasets[0].data = dd;
@@ -7861,9 +8053,12 @@ html[data-theme="light"] .fault-chart-tooltip {
         if (s.samples.length < 2) { showAlert('Se necesitan al menos 2 muestras para detectar caídas.'); return; }
         const dir = getActiveFlowDirection();
         const MAX_GAP_SECS = 1800; // Máximo 30 min entre muestras consecutivas para evitar falsas caídas por huecos
+        const vr = viewRange();
+        const startIdx = (vr.to - vr.from >= 1) ? vr.from + 1 : 1;
+        const endIdx = (vr.to - vr.from >= 1) ? vr.to : s.samples.length - 1;
         let worstDrop = 0;
         let worstIdx = -1;
-        for (let i = 1; i < s.samples.length; i++) {
+        for (let i = startIdx; i <= endIdx; i++) {
             const sPrev = s.samples[i - 1];
             const sCurr = s.samples[i];
             if (sPrev._isComplete === false || sCurr._isComplete === false) continue;
@@ -8344,6 +8539,7 @@ html[data-theme="light"] .fault-chart-tooltip {
         });
 
         $('#clearData').addEventListener('click', () => {
+            if (appState.cloudReadOnly) return;
             const loc = appState.currentLoc;
             const targetDesc = loc === 'ALL' ? 'TODO el histórico acumulado (BTO + CNT)' : `todo el histórico almacenado de la localidad ${loc}`;
             if (!window.confirm(`¿Estás seguro de eliminar ${targetDesc}?\n\nEsta acción borrará los datos guardados en el navegador. Si deseas conservarlos antes, cancela y usa "💾 Backup DB".`)) {
@@ -8355,12 +8551,17 @@ html[data-theme="light"] .fault-chart-tooltip {
                     $('#tab-' + k).classList.remove('loaded');
                     clearLocFromDB(k);
                 });
+                appState.sharedInputs = { dateRef: '', timeRef: '10:00:00', dateCurr: '', timeCurr: '10:00:00', syncTime: appState.sharedInputs.syncTime };
             } else {
                 appState.locs[loc] = createEmptyLocState(loc);
                 $('#tab-' + loc).classList.remove('loaded');
                 clearLocFromDB(loc);
                 rebuildConsolidatedIndex();
+                if (!appState.locs.BTO.samples.length && !appState.locs.CNT.samples.length) {
+                    appState.sharedInputs = { dateRef: '', timeRef: '10:00:00', dateCurr: '', timeCurr: '10:00:00', syncTime: appState.sharedInputs.syncTime };
+                }
             }
+            faultState.selectedIncidentId = null;
             switchLocation(loc);
         });
 
@@ -8375,6 +8576,7 @@ html[data-theme="light"] .fault-chart-tooltip {
 
         document.addEventListener('keydown', e => {
             if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (appState.currentLoc === 'PEAKS' || appState.currentLoc === 'FAULTS') return;
             if (e.key === 'ArrowLeft') { stepKey('curr', 'prev'); e.preventDefault(); }
             if (e.key === 'ArrowRight') { stepKey('curr', 'next'); e.preventDefault(); }
         });
@@ -8421,7 +8623,9 @@ html[data-theme="light"] .fault-chart-tooltip {
             }
         } else {
             await loadAllFromDB();
-            await loadFromCloudJson();
+            if (!appState.locs.BTO.samples.length && !appState.locs.CNT.samples.length) {
+                await loadFromCloudJson();
+            }
         }
         switchLocation('BTO');
     }
@@ -8455,7 +8659,8 @@ html[data-theme="light"] .fault-chart-tooltip {
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     function faultFormatMin(totalMin) {
@@ -8545,6 +8750,9 @@ html[data-theme="light"] .fault-chart-tooltip {
                     if (isLastDay && def.id === 'cnt_mds') {
                         dayPts[85].actual = Number((dayPts[85].baseline - 3.42).toFixed(2));
                     }
+                    if (isLastDay && def.id === 'bto_cantv') {
+                        dayPts[85].actual = Number((dayPts[85].baseline + 2.85).toFixed(2));
+                    }
                     if (isLastDay && def.id === 'bto') {
                         dayPts[95].actual = Number((dayPts[95].baseline * 0.85).toFixed(2));
                         for (let i = 96; i <= 100; i++) dayPts[i].actual = Number((dayPts[i].baseline * 0.71).toFixed(2));
@@ -8593,7 +8801,7 @@ html[data-theme="light"] .fault-chart-tooltip {
         };
 
         const toSeries = (samples, valueGetter) => {
-            // Calcular línea base histórica por cubeta horaria (HH:M0) separando días hábiles vs fines de semana
+            // Calcular línea base histórica por cubeta horaria de 5 min (HH:MM) separando días hábiles vs fines de semana
             const buckets = new Map();
             const parsed = samples.map((s, idx) => {
                 const rawVal = valueGetter(s);
@@ -8601,7 +8809,7 @@ html[data-theme="light"] .fault-chart-tooltip {
                 const tStr = String(s.time || '').slice(0, 5) || faultFormatMin(idx * 10);
                 const [hh = 12, mm = 0] = tStr.split(':').map(Number);
                 const dayType = isWeekendDate(s.date) ? 'W' : 'D';
-                const bucketKey = `${dayType}_${String(hh).padStart(2, '0')}:${String(Math.floor(mm / 10) * 10).padStart(2, '0')}`;
+                const bucketKey = `${dayType}_${String(hh).padStart(2, '0')}:${String(Math.floor(mm / 5) * 5).padStart(2, '0')}`;
                 if (val !== null) {
                     if (!buckets.has(bucketKey)) buckets.set(bucketKey, []);
                     buckets.get(bucketKey).push(val);
@@ -8613,6 +8821,7 @@ html[data-theme="light"] .fault-chart-tooltip {
             buckets.forEach((arr, key) => {
                 const sorted = [...arr].sort((a, b) => a - b);
                 bucketStats.set(key, {
+                    sorted,
                     median: sorted[Math.floor(sorted.length / 2)],
                     count: sorted.length
                 });
@@ -8620,14 +8829,24 @@ html[data-theme="light"] .fault-chart-tooltip {
 
             return parsed.map(item => {
                 const st = bucketStats.get(item.bucketKey);
+                let baseline = st ? st.median : null;
+                let baselineCount = st ? st.count : 0;
+                if (st && item.val !== null && st.count >= 3) {
+                    const rmIdx = st.sorted.indexOf(item.val);
+                    if (rmIdx >= 0) {
+                        const loo = st.sorted.filter((_, k) => k !== rmIdx);
+                        baseline = loo[Math.floor(loo.length / 2)];
+                        baselineCount = loo.length;
+                    }
+                }
                 return {
                     idx: item.idx,
                     sortKey: item.s.sortKey ?? null,
                     date: item.s.date || '',
                     time: item.tStr,
                     hour: item.hh + (item.mm / 60),
-                    baseline: st ? Number(st.median.toFixed(2)) : null,
-                    baselineCount: st ? st.count : 0,
+                    baseline: baseline !== null ? Number(baseline.toFixed(2)) : null,
+                    baselineCount,
                     actual: item.val
                 };
             });
@@ -8686,15 +8905,79 @@ html[data-theme="light"] .fault-chart-tooltip {
         return true;
     }
 
+    function getFaultPointSec(pt) {
+        if (!pt) return 0;
+        if (pt.sortKey !== null && pt.sortKey !== undefined) return pt.sortKey;
+        return (pt.date ? dayIndexOf(pt.date) * SECS_DAY : 0) + secsOfDay(pt.time || '00:00');
+    }
+
+    function estimateFaultStepSeconds(series) {
+        const diffs = [];
+        for (let k = 1; k < series.length && diffs.length < 40; k++) {
+            const a = series[k - 1];
+            const b = series[k];
+            if (!isFaultStepContinuous(a, b, 1800)) continue;
+            const d = getFaultPointSec(b) - getFaultPointSec(a);
+            if (d >= 60 && d <= 1800) diffs.push(d);
+        }
+        if (!diffs.length) return 600;
+        diffs.sort((a, b) => a - b);
+        return diffs[Math.floor(diffs.length / 2)];
+    }
+
+    function formatFaultDuration(totalSecs) {
+        const mins = Math.max(1, Math.round((totalSecs || 0) / 60));
+        if (mins < 60) return `~${mins} min`;
+        if (mins < 1440) {
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            return m ? `~${h} h ${m} min` : `~${h} h`;
+        }
+        const d = Math.floor(mins / 1440);
+        const h = Math.floor((mins % 1440) / 60);
+        return h ? `~${d} d ${h} h` : `~${d} d`;
+    }
+
     function detectarAnomalias(ifaceObj, isLive = faultState.usingLive) {
         const s = ifaceObj.series;
         const incidents = [];
         const lastIdx = s.length - 1;
+        const canBeOngoing = ifaceObj.reachesSeriesEnd !== false;
         const minDropGbps = ifaceObj.minDropGbps ?? 2.0;
         const minDevGbps = ifaceObj.minDevGbps ?? Math.max(0.35, minDropGbps * 0.35);
+        const stepSecs = estimateFaultStepSeconds(s);
         const recentValids = [];
         let i = 0;
         let lastValid = null;
+
+        const computeDuration = (startIdx, endIdx, isOngoing) => {
+            const startPt = s[startIdx];
+            const endPt = s[endIdx];
+            const tStart = getFaultPointSec(startPt);
+            const nextPt = (!isOngoing && endIdx + 1 < s.length && isFaultStepContinuous(endPt, s[endIdx + 1], 1800))
+                ? s[endIdx + 1]
+                : null;
+            const durationSecs = nextPt
+                ? Math.max(stepSecs, getFaultPointSec(nextPt) - tStart)
+                : Math.max(stepSecs, getFaultPointSec(endPt) - tStart + stepSecs);
+            return { durationSecs, durationLabel: formatFaultDuration(durationSecs) };
+        };
+
+        const computeWorstBaselineDeficit = (startIdx, endIdx) => {
+            let worst = null;
+            for (let k = startIdx; k <= endIdx; k++) {
+                const pt = s[k];
+                if (!pt || pt.actual === null || pt.actual === undefined) continue;
+                const ptHasBase = pt.baseline !== null && pt.baseline !== undefined && pt.baseline > 0 && (!isLive || (pt.baselineCount ?? 0) >= 2);
+                if (!ptHasBase) continue;
+                const delta = Number((pt.actual - pt.baseline).toFixed(2));
+                const pct = Number(((delta / pt.baseline) * 100).toFixed(1));
+                if (!worst || delta < worst.delta) {
+                    worst = { delta, pct, time: pt.time };
+                }
+            }
+            return worst;
+        };
 
         while (i < s.length) {
             const curr = s[i];
@@ -8705,9 +8988,10 @@ html[data-theme="light"] .fault-chart-tooltip {
                     while (gapEnd + 1 < s.length && (s[gapEnd + 1].actual === null || s[gapEnd + 1].actual === undefined) && isFaultStepContinuous(s[gapEnd], s[gapEnd + 1])) {
                         gapEnd++;
                     }
-                    if (gapEnd === lastIdx) {
+                    if (canBeOngoing && gapEnd === lastIdx) {
                         const gapCount = gapEnd - i + 1;
                         const estimatedLossGbps = Number((-lastValid.actual).toFixed(2));
+                        const dur = computeDuration(i, gapEnd, true);
                         incidents.push({
                             id: `${ifaceObj.id}-${curr.date || 'd'}-${curr.idx}`,
                             ifaceId: ifaceObj.id,
@@ -8717,14 +9001,17 @@ html[data-theme="light"] .fault-chart-tooltip {
                             date: curr.date || '',
                             time: curr.time,
                             returnTime: null,
+                            startIdx: i,
                             idx: curr.idx,
                             endIdx: gapEnd,
+                            durationSecs: dur.durationSecs,
+                            durationLabel: dur.durationLabel,
                             tipo: 'Caída abrupta',
                             impactGbps: estimatedLossGbps,
                             impactPct: -100.0,
                             estimatedLossGbps,
                             estado: 'Activo',
-                            reason: `Sin muestra desde las ${curr.time} (${gapCount} intervalos; pérdida estimada ~${estimatedLossGbps.toFixed(2)} Gbit/s sobre previo de ${lastValid.actual.toFixed(2)} Gbit/s)`
+                            reason: `Sin muestra desde las ${curr.time} (${dur.durationLabel}, ${gapCount} intervalos; pérdida estimada ~${estimatedLossGbps.toFixed(2)} Gbit/s sobre previo de ${lastValid.actual.toFixed(2)} Gbit/s)`
                         });
                         i = gapEnd + 1;
                         continue;
@@ -8775,7 +9062,7 @@ html[data-theme="light"] .fault-chart-tooltip {
             }
 
             const isGradualNocturnal = !hasGapOutage && !isSmallLinkOutage && !multiAnchor &&
-                curr.hour < 5.7 && Math.abs(stepDelta) < 0.8 && (!hasBase || Math.abs(basePct) < 16);
+                curr.hour < 5.5 && Math.abs(stepDelta) < 0.8 && Math.abs(stepPct) < 16 && (!hasBase || Math.abs(basePct) < 16);
             if (isGradualNocturnal) {
                 lastValid = curr;
                 recentValids.push(curr);
@@ -8809,20 +9096,26 @@ html[data-theme="light"] .fault-chart-tooltip {
                     endIdx++;
                 }
                 const durationSteps = endIdx - i + 1 + gapCount;
-                const isOngoing = endIdx === lastIdx;
+                const isOngoing = canBeOngoing && endIdx === lastIdx;
                 const isSevereDrop = hasGapOutage || isSmallLinkOutage || anchorDelta <= -5.0 || anchorPct <= -50;
                 const tipo = (!isSevereDrop && durationSteps <= 2 && !isOngoing && !multiAnchor) ? 'Microcorte' : 'Caída abrupta';
-                const impactGbps = anchorDelta;
-                const impactPct = anchorPct;
+                const worstDeficit = computeWorstBaselineDeficit(i, endIdx);
+                const useBaselineImpact = !!(worstDeficit && worstDeficit.delta < 0);
+                const impactGbps = useBaselineImpact ? worstDeficit.delta : anchorDelta;
+                const impactPct = useBaselineImpact ? worstDeficit.pct : anchorPct;
+                const impactRef = useBaselineImpact ? 'baseline' : 'prev';
                 const estimatedLossGbps = hasGapOutage ? Number((-prev.actual).toFixed(2)) : null;
                 const eventTime = hasGapOutage ? gapPt.time : curr.time;
                 const reasonText = hasGapOutage
-                    ? `Sin muestra desde las ${gapPt.time} (${gapCount} int., pérdida estimada ~${estimatedLossGbps.toFixed(2)} Gbit/s sobre previo de ${prev.actual.toFixed(2)} Gbit/s) · Retorno a ${curr.actual.toFixed(2)} Gbit/s (${impactGbps.toFixed(2)} Gbit/s) a las ${curr.time}`
+                    ? `Sin muestra desde las ${gapPt.time} (${gapCount} int., pérdida estimada ~${estimatedLossGbps.toFixed(2)} Gbit/s sobre previo de ${prev.actual.toFixed(2)} Gbit/s) · Retorno a ${curr.actual.toFixed(2)} Gbit/s (${anchorDelta.toFixed(2)} Gbit/s) a las ${curr.time}`
                     : (multiAnchor
-                        ? `Caída progresiva (${impactGbps} Gbit/s, ${impactPct}% desde ${multiAnchor.time})`
+                        ? `Caída progresiva (${anchorDelta} Gbit/s, ${anchorPct}% desde ${multiAnchor.time})${useBaselineImpact ? ` · Déficit máx vs histórico: ${impactGbps} Gbit/s (${impactPct}% a las ${worstDeficit.time})` : ''}`
                         : (tipo === 'Microcorte'
-                            ? `Caída súbita de ${impactGbps} Gbit/s con recuperación automática en <15 min`
-                            : `Pendiente abrupta (${impactGbps} Gbit/s en 10 min) fuera de curva diurna`));
+                            ? `Caída súbita de ${anchorDelta} Gbit/s con recuperación automática en <15 min`
+                            : `Pendiente abrupta (${anchorDelta} Gbit/s en paso previo) fuera de curva diurna${useBaselineImpact ? ` · Déficit máx vs histórico: ${impactGbps} Gbit/s (${impactPct}% a las ${worstDeficit.time})` : ''}`));
+
+                const startIdx = hasGapOutage ? (prev.idx + 1) : i;
+                const dur = computeDuration(startIdx, endIdx, isOngoing);
 
                 incidents.push({
                     id: `${ifaceObj.id}-${curr.date || 'd'}-${curr.idx}`,
@@ -8833,14 +9126,20 @@ html[data-theme="light"] .fault-chart-tooltip {
                     date: curr.date || '',
                     time: eventTime,
                     returnTime: curr.time,
+                    startIdx,
                     idx: curr.idx,
                     endIdx,
+                    durationSecs: dur.durationSecs,
+                    durationLabel: dur.durationLabel,
                     tipo,
                     impactGbps,
                     impactPct,
+                    impactRef,
+                    stepImpactGbps: anchorDelta,
+                    stepImpactPct: anchorPct,
                     estimatedLossGbps,
                     estado: isOngoing ? 'Activo' : 'Recuperado',
-                    reason: reasonText
+                    reason: `${reasonText} · Tiempo caído: ${dur.durationLabel}`
                 });
                 lastValid = lastCheck;
                 recentValids.push(lastCheck);
@@ -8862,9 +9161,11 @@ html[data-theme="light"] .fault-chart-tooltip {
                     endIdx++;
                 }
                 if (endIdx - i + 1 >= 3) {
-                    const isOngoing = endIdx === lastIdx;
-                    const impactGbps = Number((curr.actual - curr.baseline).toFixed(2));
-                    const impactPct = Number(basePct.toFixed(1));
+                    const isOngoing = canBeOngoing && endIdx === lastIdx;
+                    const dur = computeDuration(i, endIdx, isOngoing);
+                    const worstDeficit = computeWorstBaselineDeficit(i, endIdx);
+                    const impactGbps = worstDeficit ? worstDeficit.delta : Number((curr.actual - curr.baseline).toFixed(2));
+                    const impactPct = worstDeficit ? worstDeficit.pct : Number(basePct.toFixed(1));
                     incidents.push({
                         id: `${ifaceObj.id}-${curr.date || 'd'}-${curr.idx}`,
                         ifaceId: ifaceObj.id,
@@ -8873,13 +9174,17 @@ html[data-theme="light"] .fault-chart-tooltip {
                         ifaceSub: ifaceObj.sub,
                         date: curr.date || '',
                         time: curr.time,
+                        startIdx: i,
                         idx: curr.idx,
                         endIdx,
+                        durationSecs: dur.durationSecs,
+                        durationLabel: dur.durationLabel,
                         tipo: 'Desviación histórica',
                         impactGbps,
                         impactPct,
+                        impactRef: 'baseline',
                         estado: isOngoing ? 'Activo' : 'Recuperado',
-                        reason: `Tráfico ${Math.abs(impactPct)}% debajo del baseline histórico`
+                        reason: `Tráfico ${Math.abs(impactPct)}% debajo del baseline histórico · Tiempo caído: ${dur.durationLabel}`
                     });
                     lastValid = s[endIdx];
                     recentValids.push(lastValid);
@@ -8936,7 +9241,7 @@ html[data-theme="light"] .fault-chart-tooltip {
                 }, incidents[0]);
                 const val = worst.estimatedLossGbps ?? worst.impactGbps ?? 0;
                 kpiImpact.textContent = `${val.toFixed(2)} G`;
-                kpiImpactSub.textContent = `${worst.ifaceName} (${worst.impactPct.toFixed(1)}%)`;
+                kpiImpactSub.textContent = `${shortLinkName(worst.ifaceName)} (${worst.impactPct.toFixed(1)}%${worst.durationLabel ? ` · ${worst.durationLabel}` : ''})`;
                 if (kpiCardImpact) {
                     kpiCardImpact.classList.remove('is-crit', 'is-warn', 'is-ok');
                     kpiCardImpact.classList.add(Math.abs(val) >= 4 ? 'is-crit' : 'is-warn');
@@ -9036,6 +9341,90 @@ html[data-theme="light"] .fault-chart-tooltip {
         return incidents;
     }
 
+    function annotateFaultTrafficAssumedBy(incidents, ifaces) {
+        if (!incidents.length || !ifaces.length) return;
+        const isAggregate = (iface) => !iface || iface.detectAnomalies === false || iface.id === 'bto' || iface.id === 'cnt';
+        const indexedIfaces = ifaces.map(iface => ({
+            iface,
+            isAgg: isAggregate(iface),
+            pts: (iface.series || []).map(p => ({ p, sec: getFaultPointSec(p) }))
+        }));
+
+        incidents.forEach(inc => {
+            const srcEntry = indexedIfaces.find(x => x.iface.id === inc.ifaceId);
+            if (!srcEntry || !srcEntry.iface.series.length) {
+                inc.assumedBy = null;
+                return;
+            }
+            const s = srcEntry.iface.series;
+            const startIdx = Math.max(0, Math.min(s.length - 1, inc.startIdx ?? inc.idx ?? 0));
+            const endIdx = Math.max(startIdx, Math.min(s.length - 1, inc.endIdx ?? startIdx));
+            const tStart = getFaultPointSec(s[startIdx]);
+            const tEnd = getFaultPointSec(s[endIdx]);
+            const lostGbps = Math.abs(inc.estimatedLossGbps ?? inc.stepImpactGbps ?? inc.impactGbps ?? 0);
+            const minGain = Math.max(0.20, Math.min(0.75, lostGbps * 0.12));
+
+            const candidates = [];
+            indexedIfaces.forEach(cand => {
+                if (cand.iface.id === inc.ifaceId) return;
+                // Comparar enlaces individuales contra enlaces individuales (o agregados si el origen es agregado)
+                if (!srcEntry.isAgg && cand.isAgg) return;
+                if (srcEntry.isAgg && !cand.isAgg) return;
+
+                const preVals = [];
+                const duringVals = [];
+                const duringBases = [];
+                for (let k = 0; k < cand.pts.length; k++) {
+                    const { p, sec } = cand.pts[k];
+                    if (p.actual === null || p.actual === undefined) continue;
+                    if (sec >= tStart - 1800 && sec < tStart) {
+                        preVals.push(p.actual);
+                    } else if (sec >= tStart - 60 && sec <= tEnd + 60) {
+                        duringVals.push(p.actual);
+                        if (p.baseline !== null && p.baseline !== undefined && p.baseline > 0) {
+                            duringBases.push(p.baseline);
+                        }
+                    }
+                }
+                if (!duringVals.length) return;
+
+                const preSorted = [...preVals].sort((a, b) => a - b);
+                const preVal = preSorted.length ? preSorted[Math.floor(preSorted.length / 2)] : null;
+                const avgDuring = duringVals.reduce((a, b) => a + b, 0) / duringVals.length;
+                const avgBase = duringBases.length ? (duringBases.reduce((a, b) => a + b, 0) / duringBases.length) : null;
+
+                const gainVsPre = preVal !== null ? (avgDuring - preVal) : 0;
+                const gainVsBase = avgBase !== null ? (avgDuring - avgBase) : 0;
+                const gainGbps = Number(Math.max(
+                    gainVsPre,
+                    (gainVsPre > 0 && gainVsBase > 0.25) ? gainVsBase : 0
+                ).toFixed(2));
+
+                if (gainGbps < minGain) return;
+                if (preVal !== null && preVal > 0 && (gainGbps / preVal) < 0.05) return;
+
+                const sameLoc = !!(inc.loc && cand.iface.loc && inc.loc === cand.iface.loc);
+                const sharePct = lostGbps > 0 ? Math.min(100, Math.round((gainGbps / lostGbps) * 100)) : null;
+                candidates.push({
+                    ifaceId: cand.iface.id,
+                    name: shortLinkName(cand.iface.name),
+                    fullName: cand.iface.name,
+                    loc: cand.iface.loc || '',
+                    sameLoc,
+                    gainGbps,
+                    sharePct
+                });
+            });
+
+            candidates.sort((a, b) => b.gainGbps - a.gainGbps);
+            inc.assumedBy = candidates.length ? {
+                primary: candidates[0],
+                extraCount: candidates.length - 1,
+                all: candidates.slice(0, 3)
+            } : null;
+        });
+    }
+
     function renderFaultIncidentTable(incidents) {
         const tbody = $('#faultIncidentBody');
         const countPill = $('#faultIncidentCount');
@@ -9053,7 +9442,7 @@ html[data-theme="light"] .fault-chart-tooltip {
         if (!filtered.length) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="5" class="incident-empty">
+                    <td colspan="7" class="incident-empty">
                         ${incidents.length
                             ? 'Sin eventos que coincidan con el filtro seleccionado.'
                             : '✓ No se registran caídas abruptas, microcortes ni desviaciones históricas fuera de la curva diurna normal.'}
@@ -9067,21 +9456,37 @@ html[data-theme="light"] .fault-chart-tooltip {
             const selectedClass = inc.id === faultState.selectedIncidentId ? 'is-selected' : '';
             const activeRowClass = inc.estado === 'Activo' ? 'is-active-row' : '';
             const stateClass = inc.estado === 'Activo' ? 'state-active' : 'state-recovered';
-            const timeLabel = (isMultiDay && inc.date) ? `${faultShortDate(inc.date)} ${inc.time}` : inc.time;
+            const timeHtml = (isMultiDay && inc.date)
+                ? `${faultEscapeHtml(inc.time)}<span class="incident-time-date">${faultEscapeHtml(faultShortDate(inc.date))}</span>`
+                : faultEscapeHtml(inc.time);
+            const durOngoingClass = inc.estado === 'Activo' ? 'is-ongoing' : '';
+            const durSub = inc.estado === 'Activo'
+                ? 'En curso'
+                : (inc.returnTime && inc.returnTime !== inc.time ? `Retorno ${inc.returnTime}` : 'Recuperado');
+            const durationHtml = `
+                <span class="incident-duration-badge ${durOngoingClass}">⏱ ${faultEscapeHtml(inc.durationLabel || '~10 min')}</span>
+                <div class="incident-duration-sub">${faultEscapeHtml(durSub)}</div>`;
             const impactHtml = (inc.estimatedLossGbps !== null && inc.estimatedLossGbps !== undefined)
                 ? `<div class="impact-val">~${inc.estimatedLossGbps.toFixed(2)} Gbit/s <span style="font-size:.66rem;font-weight:600;opacity:.82">(est. corte)</span></div>
                    <div class="impact-pct">${inc.returnTime ? `Retorno ${faultEscapeHtml(inc.returnTime)}: ${inc.impactGbps.toFixed(2)} Gbit/s (${inc.impactPct.toFixed(1)}%)` : 'Corte en curso (sin muestra)'}</div>`
                 : `<div class="impact-val">${inc.impactGbps.toFixed(2)} Gbit/s</div>
-                   <div class="impact-pct">${inc.impactPct.toFixed(1)}% ${inc.tipo === 'Desviación histórica' ? 'vs baseline' : 'vs paso previo'}</div>`;
+                   <div class="impact-pct">${(inc.impactRef === 'baseline' || inc.tipo === 'Desviación histórica') ? `${inc.impactPct.toFixed(1)}% vs histórico` : `${inc.impactPct.toFixed(1)}% vs paso previo`}${(inc.impactRef === 'baseline' && inc.stepImpactGbps !== undefined) ? ` · Inicio ${faultEscapeHtml(inc.time)}: ${inc.stepImpactGbps.toFixed(2)} G (${inc.stepImpactPct.toFixed(1)}%)` : ''}</div>`;
+            const assumed = inc.assumedBy && inc.assumedBy.primary ? inc.assumedBy.primary : null;
+            const assumedHtml = assumed
+                ? `<span class="incident-assumed-pill" title="${faultEscapeHtml(assumed.fullName)}">↗ ${faultEscapeHtml(assumed.name)}${inc.assumedBy.extraCount > 0 ? ` +${inc.assumedBy.extraCount}` : ''}</span>
+                   <div class="incident-assumed-sub">+${assumed.gainGbps.toFixed(2)} Gbit/s${assumed.sharePct !== null ? ` (~${assumed.sharePct}%)` : ''}</div>`
+                : `<span class="incident-assumed-none">— Sin receptor</span>`;
             return `
                 <tr class="${selectedClass} ${activeRowClass}" onclick="selectFaultIncident('${faultEscapeHtml(inc.id)}')" title="${faultEscapeHtml(inc.reason)}">
-                    <td class="incident-time">${faultEscapeHtml(timeLabel)}</td>
+                    <td class="incident-time">${timeHtml}</td>
+                    <td>${durationHtml}</td>
                     <td>
                         <div class="incident-iface-name">${faultEscapeHtml(inc.ifaceName)}</div>
                         <div class="incident-iface-sub">${faultEscapeHtml(inc.ifaceSub)}</div>
                     </td>
                     <td>${getFaultAnomalyBadgeHtml(inc.tipo)}</td>
                     <td>${impactHtml}</td>
+                    <td>${assumedHtml}</td>
                     <td><span class="state-badge ${stateClass}">${faultEscapeHtml(inc.estado)}</span></td>
                 </tr>`;
         }).join('');
@@ -9111,7 +9516,7 @@ html[data-theme="light"] .fault-chart-tooltip {
         const manualKey = (faultState.selectedIfaceId && faultState.selectedIfaceId !== 'auto') ? faultState.selectedIfaceId : null;
         const btoObj = faultState.seriesMap.bto;
         const cntObj = faultState.seriesMap.cnt;
-        const showBoth = (manualKey === 'both' || (!manualKey && !activeInc)) && btoObj && cntObj && btoObj.series.length >= 2 && cntObj.series.length >= 2;
+        const showBoth = (manualKey === 'both' || !manualKey) && btoObj && cntObj && btoObj.series.length >= 2 && cntObj.series.length >= 2;
         const ifaceKey = (manualKey && manualKey !== 'both') ? manualKey : (activeInc ? activeInc.ifaceId : (btoObj ? 'bto' : 'cnt'));
         const ifaceObj = showBoth ? btoObj : (faultState.seriesMap[ifaceKey] || Object.values(faultState.seriesMap)[0]);
         const jumpBtn = $('#faultJumpLocBtn');
@@ -9135,23 +9540,91 @@ html[data-theme="light"] .fault-chart-tooltip {
         }
 
         $('#faultChartIface').textContent = showBoth ? 'Total Localidad BTO & Total Localidad CNT' : ifaceObj.name;
+        const legendEl = document.querySelector('.fault-telemetry-card .telemetry-legend');
+        if (legendEl) {
+            legendEl.innerHTML = showBoth
+                ? `<span><i class="t-dot" style="background:var(--noc-cyan);"></i>BTO Total</span>
+                   <span><i class="t-dot" style="background:var(--noc-purple);"></i>CNT Total</span>
+                   <span><i class="t-dot" style="background:var(--noc-coral);"></i>Falla / Caída</span>
+                   <span><i class="t-dot" style="background:var(--noc-emerald);"></i>Nocturno</span>`
+                : `<span><i class="t-dot" style="background:var(--noc-cyan);"></i>Tráfico real</span>
+                   <span><i class="t-dot" style="background:var(--noc-purple);"></i>Baseline</span>
+                   <span><i class="t-dot" style="background:var(--noc-coral);"></i>Caída</span>
+                   <span><i class="t-dot" style="background:var(--noc-emerald);"></i>Recuperación / Nocturno</span>`;
+        }
         const ifaceInc = (!showBoth && activeInc && activeInc.ifaceId === ifaceObj.id)
             ? activeInc
             : (!showBoth ? faultState.incidents.find(x => x.ifaceId === ifaceObj.id) : null);
         $('#faultChartExplain').textContent = showBoth
-            ? 'Comparativa simultánea de tráfico total: BTO (cian) vs. CNT (violeta).'
+            ? 'Comparativa simultánea BTO (cian) vs. CNT (violeta) con fallas marcadas · Haz clic en un incidente para ver su interfaz.'
             : (ifaceInc
                 ? `${ifaceInc.tipo} (${ifaceInc.time}): ${ifaceInc.reason}`
                 : 'Descenso gradual entre 00:00 y 05:30 clasificado como variación nocturna natural.');
 
-        const series = ifaceObj.series;
+        const ptKeyOf = p => (p.sortKey !== null && p.sortKey !== undefined)
+            ? p.sortKey
+            : ((p.date ? dayIndexOf(p.date) * SECS_DAY : 0) + secsOfDay(p.time || '00:00'));
+
+        let series = ifaceObj.series;
+        if (showBoth) {
+            const bMap = new Map();
+            const cMap = new Map();
+            btoObj.series.forEach(p => { bMap.set(Math.floor(ptKeyOf(p) / 60) * 60, p); });
+            cntObj.series.forEach(p => { cMap.set(Math.floor(ptKeyOf(p) / 60) * 60, p); });
+            const allKeys = Array.from(new Set([...bMap.keys(), ...cMap.keys()])).sort((a, b) => a - b);
+            const bKeys = Array.from(bMap.keys()).sort((a, b) => a - b);
+            const cKeys = Array.from(cMap.keys()).sort((a, b) => a - b);
+            const nearestPt = (keys, map, k) => {
+                if (!keys.length) return null;
+                let lo = 0, hi = keys.length - 1;
+                while (lo <= hi) {
+                    const mid = (lo + hi) >> 1;
+                    if (keys[mid] === k) return map.get(k);
+                    if (keys[mid] < k) lo = mid + 1; else hi = mid - 1;
+                }
+                let best = null, bestDiff = Infinity;
+                [lo - 1, lo].forEach(idx => {
+                    if (idx >= 0 && idx < keys.length) {
+                        const d = Math.abs(keys[idx] - k);
+                        if (d < bestDiff) { bestDiff = d; best = keys[idx]; }
+                    }
+                });
+                return (best !== null && bestDiff <= 300) ? map.get(best) : null;
+            };
+            const seen = new Set();
+            const merged = [];
+            for (const k of allKeys) {
+                const pb = nearestPt(bKeys, bMap, k);
+                const pc = nearestPt(cKeys, cMap, k);
+                const refP = pb || pc;
+                if (!refP) continue;
+                const pairId = `${pb ? ptKeyOf(pb) : 'x'}|${pc ? ptKeyOf(pc) : 'x'}`;
+                if (seen.has(pairId)) continue;
+                seen.add(pairId);
+                merged.push({
+                    sortKey: k,
+                    date: refP.date,
+                    time: refP.time,
+                    hour: refP.hour,
+                    btoActual: pb ? pb.actual : null,
+                    cntActual: pc ? pc.actual : null
+                });
+            }
+            if (merged.length < 2) {
+                faultState.lastPlotMeta = null;
+                if (jumpBtn) jumpBtn.style.display = 'none';
+                return;
+            }
+            series = merged;
+        }
+
         const maxVal = showBoth
-            ? Math.max(1, ...btoObj.series.map(p => Math.max(p.baseline ?? 0, p.actual ?? 0)), ...cntObj.series.map(p => Math.max(p.baseline ?? 0, p.actual ?? 0))) * 1.14
+            ? Math.max(1, ...series.map(p => Math.max(p.btoActual ?? 0, p.cntActual ?? 0))) * 1.14
             : Math.max(1, ...series.map(p => Math.max(p.baseline ?? 0, p.actual ?? 0))) * 1.14;
         const xAt = idx => pad.left + (idx / (series.length - 1)) * plotW;
         const yAt = val => pad.top + plotH - (val / maxVal) * plotH;
 
-        faultState.lastPlotMeta = { pad, plotW, plotH, w, h, maxVal, series, showBoth, btoObj, cntObj, ifaceObj };
+        faultState.lastPlotMeta = { pad, plotW, plotH, w, h, maxVal, series, showBoth, btoObj, cntObj, ifaceObj, bothMarkers: [] };
 
         const isLight = document.documentElement.getAttribute('data-theme') === 'light';
         const gridColor = isLight ? 'rgba(148, 163, 184, 0.25)' : 'rgba(148, 163, 184, 0.12)';
@@ -9188,33 +9661,87 @@ html[data-theme="light"] .fault-chart-tooltip {
             }
         }
 
-        // Banda de anomalía del incidente seleccionado
-        if (!showBoth && ifaceInc && ifaceInc.idx !== undefined) {
-            const startI = Math.max(0, ifaceInc.idx);
-            const endI = Math.min(series.length - 1, ifaceInc.endIdx ?? ifaceInc.idx);
+        const placedTags = [];
+        const drawTag = (x, label, bgColor, textColor, borderColor) => {
+            ctx.save();
+            ctx.font = '700 9.5px ui-monospace, monospace';
+            const tw = ctx.measureText(label).width + 12;
+            const tx = Math.max(pad.left + 2, Math.min(w - pad.right - tw - 2, x - tw / 2));
+            let row = 0;
+            while (row < 3 && placedTags.some(t => t.row === row && !(tx + tw + 4 <= t.x1 || tx >= t.x2 + 4))) {
+                row++;
+            }
+            const ty = pad.top + 4 + row * 19;
+            placedTags.push({ row, x1: tx, x2: tx + tw });
+            ctx.fillStyle = bgColor;
+            ctx.beginPath();
+            ctx.roundRect(tx, ty, tw, 16, 4);
+            ctx.fill();
+            if (borderColor) {
+                ctx.strokeStyle = borderColor;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.fillText(label, tx + tw / 2, ty + 11);
+            ctx.restore();
+        };
+
+        // Banda de anomalía del incidente seleccionado (caída + recuperación)
+        if (!showBoth && ifaceInc && (ifaceInc.startIdx !== undefined || ifaceInc.idx !== undefined)) {
+            const startI = Math.max(0, ifaceInc.startIdx ?? ifaceInc.idx);
+            const endI = Math.min(series.length - 1, ifaceInc.endIdx ?? startI);
+            const recI = (ifaceInc.estado === 'Recuperado' && endI + 1 < series.length) ? (endI + 1) : null;
             const bx1 = xAt(startI);
-            const bx2 = Math.max(bx1 + 6, xAt(endI));
+            const bx2 = Math.max(bx1 + 6, xAt(recI !== null ? recI : endI));
             ctx.fillStyle = anomalyBandFill;
             ctx.fillRect(bx1, pad.top, bx2 - bx1, plotH);
+
             ctx.save();
             ctx.strokeStyle = anomalyColor;
-            ctx.globalAlpha = 0.45;
+            ctx.globalAlpha = 0.6;
             ctx.setLineDash([3, 3]);
             ctx.beginPath();
             ctx.moveTo(bx1, pad.top);
             ctx.lineTo(bx1, pad.top + plotH);
             ctx.stroke();
             ctx.restore();
+            drawTag(bx1, `▼ ${ifaceInc.time}`, isLight ? 'rgba(244, 63, 94, 0.14)' : 'rgba(251, 113, 133, 0.22)', anomalyColor);
+
+            if (recI !== null) {
+                const rx = xAt(recI);
+                const recColor = isLight ? '#047857' : '#34d399';
+                ctx.save();
+                ctx.strokeStyle = recColor;
+                ctx.globalAlpha = 0.6;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(rx, pad.top);
+                ctx.lineTo(rx, pad.top + plotH);
+                ctx.stroke();
+                ctx.restore();
+                const recPt = series[recI];
+                if (recPt && recPt.actual !== null && recPt.actual !== undefined) {
+                    ctx.fillStyle = recColor;
+                    ctx.beginPath();
+                    ctx.arc(rx, yAt(recPt.actual), 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                if (rx - bx1 > 52) {
+                    drawTag(rx, `▲ ${recPt ? recPt.time : ''} (${ifaceInc.durationLabel || ''})`, isLight ? 'rgba(16, 185, 129, 0.14)' : 'rgba(52, 211, 153, 0.20)', recColor);
+                }
+            }
         }
 
-        // Grid horizontal sutil
+        // Grid horizontal sutil + línea base 0G sólida
         ctx.save();
-        ctx.strokeStyle = gridColor;
         ctx.lineWidth = 1;
-        ctx.setLineDash([3, 3]);
         for (let g = 0; g <= 4; g++) {
             const val = (maxVal / 4) * g;
             const y = yAt(val);
+            ctx.strokeStyle = g === 0 ? (isLight ? 'rgba(148, 163, 184, 0.45)' : 'rgba(148, 163, 184, 0.24)') : gridColor;
+            ctx.setLineDash(g === 0 ? [] : [3, 4]);
             ctx.beginPath();
             ctx.moveTo(pad.left, y);
             ctx.lineTo(w - pad.right, y);
@@ -9226,34 +9753,165 @@ html[data-theme="light"] .fault-chart-tooltip {
         }
         ctx.restore();
 
-        // Ticks eje X
+        // Separadores verticales por cambio de día y ticks del eje X sin recorte
         const isMultiDay = faultState.dateFrom && faultState.dateTo && faultState.dateFrom !== faultState.dateTo;
-        ctx.textAlign = 'center';
+        if (isMultiDay) {
+            ctx.save();
+            ctx.strokeStyle = isLight ? 'rgba(148, 163, 184, 0.22)' : 'rgba(148, 163, 184, 0.11)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([2, 4]);
+            let prevD = series[0]?.date;
+            for (let idx = 1; idx < series.length; idx++) {
+                if (series[idx].date && series[idx].date !== prevD) {
+                    const dx = xAt(idx);
+                    ctx.beginPath();
+                    ctx.moveTo(dx, pad.top);
+                    ctx.lineTo(dx, pad.top + plotH);
+                    ctx.stroke();
+                    prevD = series[idx].date;
+                }
+            }
+            ctx.restore();
+        }
         ctx.font = '500 10px ui-monospace, monospace';
-        const tickStep = Math.max(1, Math.floor((series.length - 1) / 5));
+        const tickCount = Math.min(6, Math.max(2, Math.floor(plotW / 140)));
+        const tickStep = Math.max(1, Math.floor((series.length - 1) / tickCount));
         for (let idx = 0; idx < series.length; idx += tickStep) {
+            const tx = xAt(idx);
             ctx.fillStyle = axisTextColor;
+            ctx.textAlign = idx === 0 ? 'left' : (idx + tickStep >= series.length ? 'right' : 'center');
             const lbl = (isMultiDay && series[idx].date) ? `${faultShortDate(series[idx].date)} ${series[idx].time}` : series[idx].time;
-            ctx.fillText(lbl, xAt(idx), h - 9);
+            ctx.fillText(lbl, tx, h - 9);
         }
 
         if (showBoth) {
-            const drawSimpleLine = (pts, color) => {
+            const drawAreaAndLine = (field, color, gradTop, gradBottom, glowColor) => {
+                // Área degradada por tramos válidos
+                const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+                grad.addColorStop(0, gradTop);
+                grad.addColorStop(1, gradBottom);
+                ctx.fillStyle = grad;
+                let segStart = null;
+                for (let idx = 0; idx <= series.length; idx++) {
+                    const pt = idx < series.length ? series[idx] : null;
+                    const valid = pt && pt[field] !== null && pt[field] !== undefined;
+                    if (valid && segStart === null) {
+                        segStart = idx;
+                    } else if (!valid && segStart !== null) {
+                        const lastValid = idx - 1;
+                        if (lastValid > segStart) {
+                            ctx.beginPath();
+                            ctx.moveTo(xAt(segStart), pad.top + plotH);
+                            for (let k = segStart; k <= lastValid; k++) {
+                                ctx.lineTo(xAt(k), yAt(series[k][field]));
+                            }
+                            ctx.lineTo(xAt(lastValid), pad.top + plotH);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                        segStart = null;
+                    }
+                }
+                // Curva nítida con brillo sutil
+                ctx.save();
                 ctx.strokeStyle = color;
                 ctx.lineWidth = 2.2;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                if (!isLight) {
+                    ctx.shadowColor = glowColor;
+                    ctx.shadowBlur = 8;
+                }
                 ctx.beginPath();
                 let penDown = false;
-                pts.forEach((p, idx) => {
-                    if (p.actual === null || p.actual === undefined) { penDown = false; return; }
-                    const x = pad.left + (idx / (pts.length - 1)) * plotW;
-                    const y = yAt(p.actual);
+                series.forEach((p, idx) => {
+                    const val = p[field];
+                    if (val === null || val === undefined) { penDown = false; return; }
+                    const x = xAt(idx);
+                    const y = yAt(val);
                     if (!penDown) { ctx.moveTo(x, y); penDown = true; }
                     else ctx.lineTo(x, y);
                 });
                 ctx.stroke();
+                ctx.restore();
             };
-            drawSimpleLine(btoObj.series, actualLineColor);
-            drawSimpleLine(cntObj.series, baseLineColor);
+            drawAreaAndLine(
+                'cntActual',
+                baseLineColor,
+                isLight ? 'rgba(139, 92, 246, 0.14)' : 'rgba(167, 139, 250, 0.16)',
+                'rgba(167, 139, 250, 0.0)',
+                'rgba(167, 139, 250, 0.35)'
+            );
+            drawAreaAndLine(
+                'btoActual',
+                actualLineColor,
+                isLight ? 'rgba(6, 182, 212, 0.16)' : 'rgba(34, 211, 238, 0.18)',
+                'rgba(34, 211, 238, 0.0)',
+                'rgba(34, 211, 238, 0.4)'
+            );
+
+            // Marcar todas las fallas de BTO y CNT sobre su respectiva curva
+            const findMergedIdx = targetKey => {
+                let bestIdx = -1, bestDiff = Infinity;
+                for (let i = 0; i < series.length; i++) {
+                    const d = Math.abs((series[i].sortKey ?? 0) - targetKey);
+                    if (d < bestDiff) { bestDiff = d; bestIdx = i; }
+                }
+                return (bestIdx >= 0 && bestDiff <= 300) ? bestIdx : -1;
+            };
+            faultState.incidents.forEach(inc => {
+                const incKey = Math.floor(((inc.date ? dayIndexOf(inc.date) * SECS_DAY : 0) + secsOfDay(inc.time || '00:00')) / 60) * 60;
+                const mIdx = findMergedIdx(incKey);
+                if (mIdx < 0) return;
+                const pt = series[mIdx];
+                const isCnt = (inc.loc === 'CNT') || (!inc.loc && String(inc.ifaceId || '').toLowerCase().startsWith('cnt'));
+                const val = isCnt ? pt.cntActual : pt.btoActual;
+                if (val === null || val === undefined) return;
+                const x = xAt(mIdx);
+                const y = yAt(val);
+                const isSel = activeInc && inc.id === activeInc.id;
+
+                ctx.save();
+                ctx.strokeStyle = anomalyColor;
+                ctx.globalAlpha = 0.45;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(x, pad.top);
+                ctx.lineTo(x, pad.top + plotH);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = anomalyGlow;
+                ctx.beginPath();
+                ctx.arc(x, y, isSel ? 11 : 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = anomalyColor;
+                ctx.lineWidth = isSel ? 1.8 : 1.3;
+                ctx.beginPath();
+                ctx.arc(x, y, isSel ? 7.5 : 5.5, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = anomalyColor;
+                ctx.beginPath();
+                ctx.arc(x, y, isSel ? 4.8 : 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = isLight ? '#ffffff' : '#0b1220';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                const locTag = isCnt ? 'CNT' : 'BTO';
+                const datePart = (isMultiDay && inc.date) ? `${faultShortDate(inc.date)} ` : '';
+                drawTag(
+                    x,
+                    `▼ ${locTag} ${datePart}${inc.time}`,
+                    isLight ? 'rgba(255, 241, 242, 0.94)' : 'rgba(28, 15, 28, 0.9)',
+                    anomalyColor,
+                    isLight ? 'rgba(244, 63, 94, 0.4)' : 'rgba(251, 113, 133, 0.45)'
+                );
+
+                faultState.lastPlotMeta.bothMarkers.push({ idx: mIdx, inc, locTag });
+            });
         } else {
             // Área degradada bajo tráfico real
             const areaGrad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
@@ -9300,8 +9958,15 @@ html[data-theme="light"] .fault-chart-tooltip {
             ctx.restore();
 
             // Línea Tráfico Real
+            ctx.save();
             ctx.strokeStyle = actualLineColor;
             ctx.lineWidth = 2.3;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            if (!isLight) {
+                ctx.shadowColor = 'rgba(34, 211, 238, 0.38)';
+                ctx.shadowBlur = 8;
+            }
             ctx.beginPath();
             let actualPenDown = false;
             series.forEach((p, idx) => {
@@ -9312,6 +9977,7 @@ html[data-theme="light"] .fault-chart-tooltip {
                 else ctx.lineTo(x, y);
             });
             ctx.stroke();
+            ctx.restore();
 
             // Marcadores de anomalías
             faultState.incidents.filter(x => x.ifaceId === ifaceObj.id).forEach(inc => {
@@ -9338,10 +10004,11 @@ html[data-theme="light"] .fault-chart-tooltip {
             });
         }
 
-        // Crosshair interactivo en hover
+        // Crosshair interactivo en hover + píldora de hora en eje X
         if (faultState.hoverIdx !== null && faultState.hoverIdx >= 0 && faultState.hoverIdx < series.length) {
             const hi = faultState.hoverIdx;
             const hx = xAt(hi);
+            const hPt = series[hi];
             ctx.save();
             ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.28)' : 'rgba(226, 232, 240, 0.32)';
             ctx.lineWidth = 1;
@@ -9350,18 +10017,32 @@ html[data-theme="light"] .fault-chart-tooltip {
             ctx.moveTo(hx, pad.top);
             ctx.lineTo(hx, pad.top + plotH);
             ctx.stroke();
+            if (hPt && hPt.time) {
+                const hLbl = (isMultiDay && hPt.date) ? `${faultShortDate(hPt.date)} ${hPt.time}` : hPt.time;
+                ctx.setLineDash([]);
+                ctx.font = '700 9.5px ui-monospace, monospace';
+                const hw = ctx.measureText(hLbl).width + 10;
+                const htx = Math.max(pad.left, Math.min(w - pad.right - hw, hx - hw / 2));
+                const hty = pad.top + plotH + 4;
+                ctx.fillStyle = isLight ? '#0f172a' : '#1e293b';
+                ctx.beginPath();
+                ctx.roundRect(htx, hty, hw, 15, 4);
+                ctx.fill();
+                ctx.fillStyle = '#f8fafc';
+                ctx.textAlign = 'center';
+                ctx.fillText(hLbl, htx + hw / 2, hty + 10.5);
+            }
             ctx.restore();
 
             if (showBoth) {
-                const pb = btoObj.series[hi];
-                const pc = cntObj.series[hi];
-                if (pb && pb.actual !== null && pb.actual !== undefined) {
+                const pt = series[hi];
+                if (pt && pt.btoActual !== null && pt.btoActual !== undefined) {
                     ctx.fillStyle = actualLineColor;
-                    ctx.beginPath(); ctx.arc(hx, yAt(pb.actual), 4.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(hx, yAt(pt.btoActual), 4.5, 0, Math.PI * 2); ctx.fill();
                 }
-                if (pc && pc.actual !== null && pc.actual !== undefined) {
+                if (pt && pt.cntActual !== null && pt.cntActual !== undefined) {
                     ctx.fillStyle = baseLineColor;
-                    ctx.beginPath(); ctx.arc(hx, yAt(pc.actual), 4.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(hx, yAt(pt.cntActual), 4.5, 0, Math.PI * 2); ctx.fill();
                 }
             } else {
                 const pt = series[hi];
@@ -9406,10 +10087,8 @@ html[data-theme="light"] .fault-chart-tooltip {
 
         let bodyHtml = '';
         if (meta.showBoth) {
-            const pb = meta.btoObj.series[idx];
-            const pc = meta.cntObj.series[idx];
-            const bVal = (pb && pb.actual !== null && pb.actual !== undefined) ? `${pb.actual.toFixed(2)} G` : '—';
-            const cVal = (pc && pc.actual !== null && pc.actual !== undefined) ? `${pc.actual.toFixed(2)} G` : '—';
+            const bVal = (pt.btoActual !== null && pt.btoActual !== undefined) ? `${pt.btoActual.toFixed(2)} G` : '—';
+            const cVal = (pt.cntActual !== null && pt.cntActual !== undefined) ? `${pt.cntActual.toFixed(2)} G` : '—';
             bodyHtml = `
                 <div class="fct-row"><span class="fct-label"><i class="t-dot" style="background:var(--noc-cyan)"></i>BTO Total</span><span class="fct-val">${bVal}</span></div>
                 <div class="fct-row"><span class="fct-label"><i class="t-dot" style="background:var(--noc-purple)"></i>CNT Total</span><span class="fct-val">${cVal}</span></div>
@@ -9428,7 +10107,47 @@ html[data-theme="light"] .fault-chart-tooltip {
         }
 
         const tag = pt.hour < 5.5 ? '<span style="color:var(--noc-emerald-text)">Nocturno</span>' : '';
-        tooltip.innerHTML = `<div class="fct-head"><span>${faultEscapeHtml(dateStr + pt.time)}</span>${tag}</div>${bodyHtml}`;
+        let incHtml = '';
+        if (meta.showBoth && meta.bothMarkers && meta.bothMarkers.length) {
+            const hits = meta.bothMarkers.filter(m => Math.abs(m.idx - idx) <= 2);
+            const seenInc = new Set();
+            incHtml = hits.filter(h => {
+                if (!h.inc || seenInc.has(h.inc.id)) return false;
+                seenInc.add(h.inc.id);
+                return true;
+            }).map(hit => {
+                const hitInc = hit.inc;
+                const assumedName = hitInc.assumedBy && hitInc.assumedBy.primary
+                    ? `${hitInc.assumedBy.primary.name} (+${hitInc.assumedBy.primary.gainGbps.toFixed(2)} G)`
+                    : 'Sin receptor';
+                return `
+                    <div class="fct-inc-box">
+                        <div class="fct-inc-title">● [${faultEscapeHtml(hit.locTag)}] ${faultEscapeHtml(hitInc.tipo)} (${faultEscapeHtml(hitInc.estado)})</div>
+                        <div class="fct-row"><span class="fct-label">Interfaz</span><span class="fct-val">${faultEscapeHtml(hitInc.ifaceName)}</span></div>
+                        <div class="fct-row"><span class="fct-label">Tiempo caído</span><span class="fct-val" style="color:var(--noc-amber-text)">${faultEscapeHtml(hitInc.durationLabel || '—')}</span></div>
+                        <div class="fct-row"><span class="fct-label">Asumió</span><span class="fct-val" style="color:var(--noc-emerald-text)">${faultEscapeHtml(assumedName)}</span></div>
+                    </div>`;
+            }).join('');
+        } else if (!meta.showBoth && meta.ifaceObj) {
+            const hitInc = faultState.incidents.find(inc => {
+                if (inc.ifaceId !== meta.ifaceObj.id) return false;
+                const sI = inc.startIdx ?? inc.idx;
+                const eI = inc.endIdx ?? inc.idx;
+                return idx >= sI && idx <= eI + (inc.estado === 'Recuperado' ? 1 : 0);
+            });
+            if (hitInc) {
+                const assumedName = hitInc.assumedBy && hitInc.assumedBy.primary
+                    ? `${hitInc.assumedBy.primary.name} (+${hitInc.assumedBy.primary.gainGbps.toFixed(2)} G)`
+                    : 'Sin receptor';
+                incHtml = `
+                    <div class="fct-inc-box">
+                        <div class="fct-inc-title">● ${faultEscapeHtml(hitInc.tipo)} (${faultEscapeHtml(hitInc.estado)})</div>
+                        <div class="fct-row"><span class="fct-label">Tiempo caído</span><span class="fct-val" style="color:var(--noc-amber-text)">${faultEscapeHtml(hitInc.durationLabel || '—')}</span></div>
+                        <div class="fct-row"><span class="fct-label">Asumió</span><span class="fct-val" style="color:var(--noc-emerald-text)">${faultEscapeHtml(assumedName)}</span></div>
+                    </div>`;
+            }
+        }
+        tooltip.innerHTML = `<div class="fct-head"><span>${faultEscapeHtml(dateStr + pt.time)}</span>${tag}</div>${bodyHtml}${incHtml}`;
         tooltip.style.display = 'block';
 
         const wrapRect = wrap.getBoundingClientRect();
@@ -9457,6 +10176,15 @@ html[data-theme="light"] .fault-chart-tooltip {
         canvas.dataset.hoverBound = '1';
         canvas.addEventListener('mousemove', e => updateFaultTooltip(e.clientX, e.clientY));
         canvas.addEventListener('mouseleave', () => hideFaultTooltip());
+        canvas.addEventListener('pointerdown', e => {
+            if (e.pointerType !== 'mouse') updateFaultTooltip(e.clientX, e.clientY);
+        });
+        canvas.addEventListener('pointermove', e => {
+            if (e.pointerType !== 'mouse' && e.buttons) updateFaultTooltip(e.clientX, e.clientY);
+        });
+        canvas.addEventListener('pointercancel', e => {
+            if (e.pointerType !== 'mouse') hideFaultTooltip();
+        });
     })();
 
     function resolveFaultDateRange(dates, preset) {
@@ -9492,7 +10220,7 @@ html[data-theme="light"] .fault-chart-tooltip {
         if (!sel) return;
         const current = faultState.selectedIfaceId || 'auto';
         const hasBoth = ifaces.some(x => x.id === 'bto') && ifaces.some(x => x.id === 'cnt');
-        const opts = [`<option value="auto">Auto (Incidente / Principal)</option>`];
+        const opts = [`<option value="auto">${hasBoth ? 'Auto (Comparativa BTO + CNT)' : 'Auto (Incidente / Principal)'}</option>`];
         if (hasBoth) opts.push(`<option value="both">Comparativa BTO + CNT (Totales)</option>`);
         ifaces.forEach(iface => {
             opts.push(`<option value="${faultEscapeHtml(iface.id)}">${faultEscapeHtml(iface.name)}</option>`);
@@ -9595,11 +10323,15 @@ html[data-theme="light"] .fault-chart-tooltip {
 
         // Filtrar series al rango de fechas seleccionado
         const ifaces = rawIfaces.map(iface => {
+            const fullLastPt = iface.series.length ? iface.series[iface.series.length - 1] : null;
             const filtered = (faultState.dateFrom && faultState.dateTo)
                 ? iface.series.filter(p => !p.date || (p.date >= faultState.dateFrom && p.date <= faultState.dateTo))
                 : iface.series;
             const reindexed = filtered.map((p, idx) => ({ ...p, idx }));
-            return { ...iface, series: reindexed };
+            const filtLastPt = reindexed.length ? reindexed[reindexed.length - 1] : null;
+            const reachesSeriesEnd = !!(fullLastPt && filtLastPt &&
+                (!fullLastPt.date || (filtLastPt.date === fullLastPt.date && filtLastPt.time === fullLastPt.time)));
+            return { ...iface, series: reindexed, reachesSeriesEnd };
         });
 
         // Verificar desfase de cobertura entre BTO y CNT en el rango activo
@@ -9619,11 +10351,16 @@ html[data-theme="light"] .fault-chart-tooltip {
                 allIncidents.push(...detectarAnomalias(iface, faultState.usingLive));
             }
         });
+        annotateFaultTrafficAssumedBy(allIncidents, ifaces);
 
         renderFaultIfaceSelect(ifaces);
 
         allIncidents.sort((a, b) => {
             if (a.estado !== b.estado) return a.estado === 'Activo' ? -1 : 1;
+            const dCmp = (b.date || '').localeCompare(a.date || '');
+            if (dCmp !== 0) return dCmp;
+            const tCmp = (b.time || '').localeCompare(a.time || '');
+            if (tCmp !== 0) return tCmp;
             return b.idx - a.idx;
         });
 
@@ -9699,9 +10436,10 @@ html[data-theme="light"] .fault-chart-tooltip {
 
     window.selectFaultIncident = function (incidentId) {
         faultState.selectedIncidentId = incidentId;
-        faultState.selectedIfaceId = 'auto';
+        const inc = faultState.incidents.find(x => x.id === incidentId);
+        faultState.selectedIfaceId = (inc && inc.ifaceId) ? inc.ifaceId : 'auto';
         const sel = $('#faultIfaceSelect');
-        if (sel) sel.value = 'auto';
+        if (sel) sel.value = faultState.selectedIfaceId;
         renderFaultIncidentTable(faultState.incidents);
         drawFaultTelemetryChart();
     };
@@ -9713,9 +10451,16 @@ html[data-theme="light"] .fault-chart-tooltip {
         const d = btn.dataset.date || '';
         const t = btn.dataset.time ? `${btn.dataset.time.slice(0, 5)}:00` : '';
         if (d) appState.sharedInputs.dateCurr = d;
-        if (t) appState.sharedInputs.timeCurr = t;
+        if (t) {
+            appState.sharedInputs.timeCurr = t;
+            if (appState.sharedInputs.syncTime) appState.sharedInputs.timeRef = t;
+        }
         appState.locs[loc].metricKey = faultState.dir === 'out' ? 'out' : 'in';
         switchLocation(loc);
+        requestAnimationFrame(() => {
+            const targetSample = appState.locs[loc].active.curr;
+            if (targetSample) focusZoomOnSample(targetSample, 20);
+        });
     };
 
     window.addEventListener('resize', () => {
