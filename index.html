@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script
   src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"
+  integrity="sha384-NrKB+u6Ts6AtkIhwPixiKTzgSKNblyhlk0Sohlgar9UHUBzai/sgnNNWWd291xqt"
   crossorigin="anonymous"
   referrerpolicy="no-referrer"
   defer></script>
@@ -415,6 +416,8 @@ input[type="file"] { display: none; }
 
 /* ===================== Loss Banner ===================== */
 .loss-banner {
+    position: relative;
+    overflow: hidden;
     margin-top: 14px;
     border-radius: var(--radius-sm);
     padding: 14px 16px;
@@ -426,14 +429,29 @@ input[type="file"] { display: none; }
     gap: 12px;
     flex-wrap: wrap;
 }
+.loss-fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    opacity: .95;
+}
+.loss-banner > *:not(.loss-fx-canvas) {
+    position: relative;
+    z-index: 1;
+}
 .loss-banner.loss {
     background: linear-gradient(145deg, rgba(251, 113, 133, .14), rgba(251, 113, 133, .04));
     border-color: rgba(251, 113, 133, .42);
     box-shadow: 0 0 24px -10px rgba(251, 113, 133, .45);
 }
 .loss-banner.warn {
-    background: linear-gradient(145deg, rgba(251, 191, 36, .14), rgba(251, 191, 36, .04));
-    border-color: rgba(251, 191, 36, .42);
+    background: linear-gradient(145deg, rgba(245, 158, 11, .11), rgba(15, 23, 42, .45));
+    border-color: rgba(251, 191, 36, .45);
+    box-shadow: 0 0 24px -10px rgba(251, 191, 36, .42);
 }
 .loss-banner.gain {
     background: linear-gradient(145deg, rgba(52, 211, 153, .13), rgba(52, 211, 153, .04));
@@ -474,6 +492,7 @@ input[type="file"] { display: none; }
 .loss-banner.loss .loss-numbers strong { color: var(--accent-pink); }
 .loss-banner.warn .loss-numbers strong { color: var(--accent-amber); }
 .loss-banner.gain .loss-numbers strong { color: var(--accent-green); }
+.loss-banner.flat .loss-numbers strong { color: var(--accent-blue); }
 .loss-numbers span {
     font-size: .71rem;
     color: var(--text-soft);
@@ -2829,6 +2848,20 @@ html[data-theme="light"] .fault-chart-tooltip {
     margin-top: 3px;
     white-space: nowrap;
 }
+.incident-assumed-summary {
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    font-weight: 700;
+    color: var(--noc-emerald-text);
+    margin-bottom: 4px;
+    white-space: nowrap;
+}
+.incident-assumed-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
 .incident-assumed-pill {
     display: inline-flex;
     align-items: center;
@@ -2838,9 +2871,9 @@ html[data-theme="light"] .fault-chart-tooltip {
     background: var(--noc-emerald-bg);
     border: 1px solid rgba(16, 185, 129, 0.32);
     font-weight: 700;
-    font-size: 0.72rem;
+    font-size: 0.70rem;
     color: var(--noc-emerald-text);
-    max-width: 260px;
+    max-width: 280px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2872,6 +2905,92 @@ html[data-theme="light"] .fault-chart-tooltip {
 @media (max-width: 640px) {
     .fault-toolbar { padding: 14px; }
     .fault-kpi-grid { grid-template-columns: 1fr; }
+}
+
+/* ===================== Acordeones del Panel de Control ===================== */
+.noc-acc {
+    margin-top: 12px;
+    border-radius: 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    transition: border-color .18s ease, background .18s ease;
+}
+.noc-acc:hover,
+.noc-acc[open] {
+    border-color: rgba(34, 211, 238, .28);
+}
+.noc-acc-head {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    user-select: none;
+}
+.noc-acc-head::-webkit-details-marker { display: none; }
+.noc-acc-head:focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: -2px;
+    border-radius: 12px;
+}
+.noc-acc-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text-soft);
+    white-space: nowrap;
+}
+.noc-acc-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.noc-acc-badge {
+    font-family: var(--mono);
+    font-size: .67rem;
+    color: var(--text-muted);
+    background: var(--bg-soft);
+    border: 1px solid var(--border-color);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 205px;
+}
+.noc-acc[open] .noc-acc-badge {
+    color: var(--accent-cyan);
+    border-color: rgba(34, 211, 238, .3);
+}
+.noc-acc-chev {
+    font-size: .72rem;
+    color: var(--accent-cyan);
+    transition: transform .18s ease;
+    flex-shrink: 0;
+}
+.noc-acc[open] .noc-acc-chev {
+    transform: rotate(180deg);
+}
+.noc-acc-body {
+    padding: 10px 12px 12px;
+    border-top: 1px solid rgba(148, 163, 184, .12);
+}
+.noc-acc-body > .threshold-box,
+body[data-view="ALL"] .noc-acc-body > .threshold-box {
+    margin-top: 0;
+    padding: 2px 0 0;
+    border: none;
+    background: transparent;
+}
+.noc-acc-body > .time-grid {
+    margin-top: 0;
 }
 
 </style>
@@ -2952,13 +3071,24 @@ html[data-theme="light"] .fault-chart-tooltip {
                 Datos publicados en modo consulta (<code style="font-family:var(--mono);font-size:.71rem">historico-noc.json</code>). Puedes explorar fechas, aplicar zoom y exportar reportes sin alterar el repositorio.
             </div>
             <div id="uploadSection">
-                <button type="button" class="upload-box" id="uploadBox" aria-describedby="uploadHint" title="Seleccionar uno o varios archivos TXT">
-                    <span class="upload-icon" aria-hidden="true">📂</span>
-                    <p id="uploadTitle">Cargar o fusionar TXT para BTO</p>
-                    <small id="uploadHint">Soporta múltiples archivos Huawei PM (.txt) · Deduplicación automática</small>
-                </button>
-                <input type="file" id="fileInput" accept=".txt,text/plain" multiple>
-                <div class="file-chips" id="loadedFilesList"></div>
+                <details class="noc-acc" id="accUpload" data-acc-key="upload" style="margin-top:0">
+                    <summary class="noc-acc-head">
+                        <span class="noc-acc-title">📂 Origen de datos</span>
+                        <span class="noc-acc-right">
+                            <span class="noc-acc-badge" id="accUploadSummary">Sin TXT</span>
+                            <span class="noc-acc-chev" aria-hidden="true">▾</span>
+                        </span>
+                    </summary>
+                    <div class="noc-acc-body">
+                        <button type="button" class="upload-box" id="uploadBox" aria-describedby="uploadHint" title="Seleccionar uno o varios archivos TXT">
+                            <span class="upload-icon" aria-hidden="true">📂</span>
+                            <p id="uploadTitle">Cargar o fusionar TXT para BTO</p>
+                            <small id="uploadHint">Soporta múltiples archivos Huawei PM (.txt) · Deduplicación automática</small>
+                        </button>
+                        <input type="file" id="fileInput" accept=".txt,text/plain" multiple>
+                        <div class="file-chips" id="loadedFilesList"></div>
+                    </div>
+                </details>
             </div>
 
             <!-- Panel informativo cuando se está en Consolidado -->
@@ -2970,51 +3100,63 @@ html[data-theme="light"] .fault-chart-tooltip {
             </div>
 
             <!-- Umbrales configurables de alerta -->
-            <div class="threshold-box">
-                <div class="threshold-head">
-                    <span>Umbral de Alerta de Pérdida</span>
-                    <span style="color:var(--accent-cyan);font-family:var(--mono)">AND</span>
-                </div>
-                <div class="threshold-grid">
-                    <label class="th-field">
-                        <span>Caída mínima (%)</span>
-                        <div class="th-input-wrap">
-                            <input type="number" id="thPct" min="0" max="100" step="0.5" value="3.0">
-                            <small>%</small>
+            <details class="noc-acc" id="accThresholds" data-acc-key="thresholds">
+                <summary class="noc-acc-head">
+                    <span class="noc-acc-title">⚙ Umbrales de alerta</span>
+                    <span class="noc-acc-right">
+                        <span class="noc-acc-badge" id="accThresholdsSummary">-3% / +12%</span>
+                        <span class="noc-acc-chev" aria-hidden="true">▾</span>
+                    </span>
+                </summary>
+                <div class="noc-acc-body">
+                    <div class="threshold-box">
+                        <div class="threshold-head">
+                            <span>Umbral de Alerta de Pérdida</span>
+                            <span style="color:var(--accent-cyan);font-family:var(--mono)">AND</span>
                         </div>
-                    </label>
-                    <label class="th-field">
-                        <span>Caída mínima (Gbit/s)</span>
-                        <div class="th-input-wrap">
-                            <input type="number" id="thGbps" min="0" max="1000" step="0.05" value="0.20">
-                            <small>G</small>
+                        <div class="threshold-grid">
+                            <label class="th-field">
+                                <span>Caída mínima (%)</span>
+                                <div class="th-input-wrap">
+                                    <input type="number" id="thPct" min="0" max="100" step="0.5" value="3.0">
+                                    <small>%</small>
+                                </div>
+                            </label>
+                            <label class="th-field">
+                                <span>Caída mínima (Gbit/s)</span>
+                                <div class="th-input-wrap">
+                                    <input type="number" id="thGbps" min="0" max="1000" step="0.05" value="0.20">
+                                    <small>G</small>
+                                </div>
+                            </label>
                         </div>
-                    </label>
-                </div>
-                <div class="threshold-head" style="margin-top:12px">
-                    <span>Umbral de Incremento / Desborde</span>
-                    <span style="color:var(--accent-blue);font-family:var(--mono)">AND</span>
-                </div>
-                <div class="threshold-grid">
-                    <label class="th-field">
-                        <span>Subida mínima (%)</span>
-                        <div class="th-input-wrap">
-                            <input type="number" id="thOverPct" min="0" max="500" step="0.5" value="12.0">
-                            <small>%</small>
+                        <div class="threshold-head" style="margin-top:12px">
+                            <span>Umbral de Incremento / Desborde</span>
+                            <span style="color:var(--accent-blue);font-family:var(--mono)">AND</span>
                         </div>
-                    </label>
-                    <label class="th-field">
-                        <span>Subida mínima (Gbit/s)</span>
-                        <div class="th-input-wrap">
-                            <input type="number" id="thOverGbps" min="0" max="1000" step="0.05" value="0.20">
-                            <small>G</small>
+                        <div class="threshold-grid">
+                            <label class="th-field">
+                                <span>Subida mínima (%)</span>
+                                <div class="th-input-wrap">
+                                    <input type="number" id="thOverPct" min="0" max="500" step="0.5" value="12.0">
+                                    <small>%</small>
+                                </div>
+                            </label>
+                            <label class="th-field">
+                                <span>Subida mínima (Gbit/s)</span>
+                                <div class="th-input-wrap">
+                                    <input type="number" id="thOverGbps" min="0" max="1000" step="0.05" value="0.20">
+                                    <small>G</small>
+                                </div>
+                            </label>
                         </div>
-                    </label>
+                    </div>
                 </div>
-            </div>
+            </details>
 
             <!-- Indicador de Pérdida de Tráfico -->
             <div class="loss-banner flat" id="lossBanner" style="display:none">
+                <canvas id="lossBannerCanvas" class="loss-fx-canvas" aria-hidden="true"></canvas>
                 <div>
                     <div class="loss-title" id="lossTitle">Evaluación de Pérdida de Tráfico</div>
                     <div class="loss-status" id="lossStatus">—</div>
@@ -3025,74 +3167,85 @@ html[data-theme="light"] .fault-chart-tooltip {
                 </div>
             </div>
 
-            <div class="time-grid">
-                <div class="form-group">
-                    <label for="timeRef">
-                        <span class="lbl-left"><span class="dot" style="background:var(--accent-amber)"></span>Tráfico Pasado (Referencia)</span>
-                    </label>
-                    <div class="field-row">
-                        <div class="date-picker-wrap" id="dpWrapRef">
-                            <input type="hidden" id="dateRef">
-                            <button type="button" id="dateRefBtn" class="date-picker-btn" title="Abrir calendario con días cargados en el histórico" disabled>
-                                <span id="dateRefText">dd/mm/aaaa</span>
-                                <span class="dp-icon" aria-hidden="true">📅</span>
-                            </button>
-                            <div class="noc-cal-popover" id="calPopoverRef" role="dialog" aria-label="Calendario fecha pasada"></div>
+            <details class="noc-acc" id="accTime" data-acc-key="time">
+                <summary class="noc-acc-head">
+                    <span class="noc-acc-title">🕒 Ventana de comparación</span>
+                    <span class="noc-acc-right">
+                        <span class="noc-acc-badge" id="accTimeSummary">Sin rango</span>
+                        <span class="noc-acc-chev" aria-hidden="true">▾</span>
+                    </span>
+                </summary>
+                <div class="noc-acc-body">
+                    <div class="time-grid">
+                        <div class="form-group">
+                            <label for="timeRef">
+                                <span class="lbl-left"><span class="dot" style="background:var(--accent-amber)"></span>Tráfico Pasado (Referencia)</span>
+                            </label>
+                            <div class="field-row">
+                                <div class="date-picker-wrap" id="dpWrapRef">
+                                    <input type="hidden" id="dateRef">
+                                    <button type="button" id="dateRefBtn" class="date-picker-btn" title="Abrir calendario con días cargados en el histórico" disabled>
+                                        <span id="dateRefText">dd/mm/aaaa</span>
+                                        <span class="dp-icon" aria-hidden="true">📅</span>
+                                    </button>
+                                    <div class="noc-cal-popover" id="calPopoverRef" role="dialog" aria-label="Calendario fecha pasada"></div>
+                                </div>
+                                <input type="time" id="timeRef" class="form-control" step="1" value="10:00:00" title="HH:MM:SS">
+                            </div>
+                            <div class="hint none" id="hintRef" aria-live="polite"></div>
+                            <div class="steppers" data-which="ref">
+                                <button type="button" data-step="first" title="Primer registro">⏮</button>
+                                <button type="button" data-step="prev" title="Registro anterior">◀</button>
+                                <button type="button" data-step="next" title="Registro siguiente">▶</button>
+                                <button type="button" data-step="last" title="Último registro">⏭</button>
+                            </div>
                         </div>
-                        <input type="time" id="timeRef" class="form-control" step="1" value="10:00:00" title="HH:MM:SS">
-                    </div>
-                    <div class="hint none" id="hintRef" aria-live="polite"></div>
-                    <div class="steppers" data-which="ref">
-                        <button type="button" data-step="first" title="Primer registro">⏮</button>
-                        <button type="button" data-step="prev" title="Registro anterior">◀</button>
-                        <button type="button" data-step="next" title="Registro siguiente">▶</button>
-                        <button type="button" data-step="last" title="Último registro">⏭</button>
-                    </div>
-                </div>
 
-                <div class="form-group">
-                    <label for="timeCurr">
-                        <span class="lbl-left"><span class="dot" style="background:var(--accent-blue)"></span>Tráfico Actual (Evaluación)</span>
-                    </label>
-                    <div class="field-row">
-                        <div class="date-picker-wrap" id="dpWrapCurr">
-                            <input type="hidden" id="dateCurr">
-                            <button type="button" id="dateCurrBtn" class="date-picker-btn" title="Abrir calendario con días cargados en el histórico" disabled>
-                                <span id="dateCurrText">dd/mm/aaaa</span>
-                                <span class="dp-icon" aria-hidden="true">📅</span>
-                            </button>
-                            <div class="noc-cal-popover" id="calPopoverCurr" role="dialog" aria-label="Calendario fecha actual"></div>
+                        <div class="form-group">
+                            <label for="timeCurr">
+                                <span class="lbl-left"><span class="dot" style="background:var(--accent-blue)"></span>Tráfico Actual (Evaluación)</span>
+                            </label>
+                            <div class="field-row">
+                                <div class="date-picker-wrap" id="dpWrapCurr">
+                                    <input type="hidden" id="dateCurr">
+                                    <button type="button" id="dateCurrBtn" class="date-picker-btn" title="Abrir calendario con días cargados en el histórico" disabled>
+                                        <span id="dateCurrText">dd/mm/aaaa</span>
+                                        <span class="dp-icon" aria-hidden="true">📅</span>
+                                    </button>
+                                    <div class="noc-cal-popover" id="calPopoverCurr" role="dialog" aria-label="Calendario fecha actual"></div>
+                                </div>
+                                <input type="time" id="timeCurr" class="form-control" step="1" value="10:00:00" title="HH:MM:SS">
+                            </div>
+                            <div class="hint none" id="hintCurr" aria-live="polite"></div>
+                            <div class="steppers" data-which="curr">
+                                <button type="button" data-step="first" title="Primer registro">⏮</button>
+                                <button type="button" data-step="prev" title="Registro anterior">◀</button>
+                                <button type="button" data-step="next" title="Registro siguiente">▶</button>
+                                <button type="button" data-step="last" title="Último registro">⏭</button>
+                            </div>
                         </div>
-                        <input type="time" id="timeCurr" class="form-control" step="1" value="10:00:00" title="HH:MM:SS">
                     </div>
-                    <div class="hint none" id="hintCurr" aria-live="polite"></div>
-                    <div class="steppers" data-which="curr">
-                        <button type="button" data-step="first" title="Primer registro">⏮</button>
-                        <button type="button" data-step="prev" title="Registro anterior">◀</button>
-                        <button type="button" data-step="next" title="Registro siguiente">▶</button>
-                        <button type="button" data-step="last" title="Último registro">⏭</button>
+
+                    <div class="avail-days-bar" id="availDaysBar" style="display:none">
+                        <div class="avail-days-head">
+                            <span>📅 Días cargados en histórico (<span id="availDaysLoc">BTO</span>)</span>
+                            <span id="availDaysCount">0 días</span>
+                        </div>
+                        <div class="avail-days-chips" id="availDaysChips"></div>
+                    </div>
+
+                    <div class="sync-row">
+                        <label for="syncTimeChk" title="Mantiene la misma hora HH:MM:SS al comparar días distintos">
+                            <input type="checkbox" id="syncTimeChk" checked>
+                            Sincronizar hora
+                        </label>
+                        <div class="quick-jumps">
+                            <button type="button" class="btn" id="btnPrevDay" title="Comparar contra el día anterior a la misma hora">-24h Ref</button>
+                            <button type="button" class="btn" id="btnPrevMonth" title="Comparar contra hace 30 días a la misma hora">-30d Ref</button>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="avail-days-bar" id="availDaysBar" style="display:none">
-                <div class="avail-days-head">
-                    <span>📅 Días cargados en histórico (<span id="availDaysLoc">BTO</span>)</span>
-                    <span id="availDaysCount">0 días</span>
-                </div>
-                <div class="avail-days-chips" id="availDaysChips"></div>
-            </div>
-
-            <div class="sync-row">
-                <label for="syncTimeChk" title="Mantiene la misma hora HH:MM:SS al comparar días distintos">
-                    <input type="checkbox" id="syncTimeChk" checked>
-                    Sincronizar hora
-                </label>
-                <div class="quick-jumps">
-                    <button type="button" class="btn" id="btnPrevDay" title="Comparar contra el día anterior a la misma hora">-24h Ref</button>
-                    <button type="button" class="btn" id="btnPrevMonth" title="Comparar contra hace 30 días a la misma hora">-30d Ref</button>
-                </div>
-            </div>
+            </details>
 
             <!-- Contenedor dinámico de tarjetas por interfaz/nodo -->
             <div class="metrics-container" id="dynamicMetrics">
@@ -4283,27 +4436,28 @@ html[data-theme="light"] .fault-chart-tooltip {
             linkCatalog.push({ key: `[CNT] ${r}`, loc: 'CNT', rawRes: r });
         });
 
-        // Tolerancia de ±300s (1 intervalo de recolección PM) para emparejar BTO y CNT aunque tengan desfase de minutos
+        // Tolerancia de ±300s (1 intervalo de recolección PM) con emparejamiento 1-a-1 para evitar reutilizar muestras durante huecos
         const TOLERANCE_SECS = 300;
         const bothLoaded = sBto.samples.length > 0 && sCnt.samples.length > 0;
         const byKey = new Map();
         const samples = [];
-        const seenPairs = new Set();
+        const usedBto = new Set();
+        const usedCnt = new Set();
 
         for (let i = 0; i < sortedKeys.length; i++) {
             const sk = sortedKeys[i];
             const hitBto = sBto.samples.length ? nearestSample(sBto, sk) : null;
             const hitCnt = sCnt.samples.length ? nearestSample(sCnt, sk) : null;
 
-            const validBto = (hitBto && hitBto.diff <= TOLERANCE_SECS) ? hitBto.sample : null;
-            const validCnt = (hitCnt && hitCnt.diff <= TOLERANCE_SECS) ? hitCnt.sample : null;
+            const candBto = (hitBto && hitBto.diff <= TOLERANCE_SECS) ? hitBto.sample : null;
+            const candCnt = (hitCnt && hitCnt.diff <= TOLERANCE_SECS) ? hitCnt.sample : null;
+            const validBto = (candBto && !usedBto.has(candBto.sortKey)) ? candBto : null;
+            const validCnt = (candCnt && !usedCnt.has(candCnt.sortKey)) ? candCnt : null;
             const refMetaSample = validBto || validCnt;
             if (!refMetaSample) continue;
 
-            // Evita duplicar el mismo par BTO+CNT cuando ambos nodos tienen desfase de minutos dentro de la tolerancia
-            const pairKey = `${validBto ? validBto.sortKey : 'x'}|${validCnt ? validCnt.sortKey : 'x'}`;
-            if (seenPairs.has(pairKey)) continue;
-            seenPairs.add(pairKey);
+            if (validBto) usedBto.add(validBto.sortKey);
+            if (validCnt) usedCnt.add(validCnt.sortKey);
 
             const resMap = {};
             const filteredBtoRes = {};
@@ -5373,6 +5527,43 @@ html[data-theme="light"] .fault-chart-tooltip {
         return false;
     }
 
+    function getSampleMetricValue(smp, key, mKey) {
+        if (!smp) return null;
+        if (key === '__total__') return smp.total ? smp.total[mKey] : null;
+        if (key === '__bto__') return smp.btoTotal ? smp.btoTotal[mKey] : null;
+        if (key === '__cnt__') return smp.cntTotal ? smp.cntTotal[mKey] : null;
+        const rv = smp.res && smp.res[key] ? smp.res[key][mKey] : null;
+        return (rv !== null && rv !== undefined && isFinite(rv)) ? rv : null;
+    }
+
+    // Evita falsas caídas/subidas en totales cuando a una muestra le falta una interfaz respecto a la anterior
+    function hasConsistentInterfaces(sPrev, sCurr, dsKey, mKey) {
+        if (!sPrev || !sCurr || !sPrev.res || !sCurr.res) return true;
+        if (dsKey !== '__total__' && dsKey !== '__bto__' && dsKey !== '__cnt__') return true;
+        const prefix = dsKey === '__bto__' ? '[BTO] ' : (dsKey === '__cnt__' ? '[CNT] ' : null);
+        const keys = new Set([...Object.keys(sPrev.res), ...Object.keys(sCurr.res)]);
+        for (const k of keys) {
+            if (prefix && !k.startsWith(prefix)) continue;
+            const a = sPrev.res[k] && sPrev.res[k][mKey] !== null && sPrev.res[k][mKey] !== undefined;
+            const b = sCurr.res[k] && sCurr.res[k][mKey] !== null && sCurr.res[k][mKey] !== undefined;
+            if (a !== b) return false;
+        }
+        return true;
+    }
+
+    function nearestKeepIndex(keep, origIdx) {
+        if (!keep || !keep.length) return origIdx;
+        let lo = 0, hi = keep.length - 1;
+        while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (keep[mid] === origIdx) return mid;
+            if (keep[mid] < origIdx) lo = mid + 1; else hi = mid - 1;
+        }
+        if (lo >= keep.length) return keep.length - 1;
+        if (lo === 0) return 0;
+        return Math.abs(keep[lo] - origIdx) < Math.abs(keep[lo - 1] - origIdx) ? lo : lo - 1;
+    }
+
     function viewInsights() {
         const di = targetDatasetIndex();
         if (di < 0) return null;
@@ -5380,36 +5571,51 @@ html[data-theme="light"] .fault-chart-tooltip {
         const data = ds.data, n = data.length;
         if (!n) return null;
         const s = st();
+        const mKey = s.metricKey;
         const cr = curRange();
         const a = Math.max(0, Math.ceil(cr.from));
         const b = Math.min(n - 1, Math.floor(cr.to));
         if (b < a) return null;
         const MAX_GAP_SECS = 1800;
+        const keep = s.keep;
+        const hasFullSamples = !!(s.samples && s.samples.length && keep && keep.length);
+        const origA = hasFullSamples ? (keep[a] ?? 0) : a;
+        const origB = hasFullSamples ? (keep[b] ?? (s.samples.length - 1)) : b;
+
         const r = { ds, a, b, count: 0, maxI: -1, maxV: -Infinity, minI: -1, minV: Infinity, avg: null,
                     dropI: -1, dropPrevI: -1, dropV: 0, riseI: -1, risePrevI: -1, riseV: 0 };
-        let sum = 0, prev = null, prevI = -1, prevOrigI = -1;
-        for (let i = a; i <= b; i++) {
-            const v = data[i];
-            if (v === null || v === undefined || !isFinite(v)) { prev = null; prevI = -1; prevOrigI = -1; continue; }
-            const origI = (s.keep && s.keep[i] !== undefined) ? s.keep[i] : i;
-            const smp = s.samples ? s.samples[origI] : null;
+        let sum = 0, prev = null, prevOrigI = -1;
+        let maxOrig = -1, minOrig = -1, dropOrig = -1, dropPrevOrig = -1, riseOrig = -1, risePrevOrig = -1;
+
+        for (let oi = origA; oi <= origB; oi++) {
+            const smp = hasFullSamples ? s.samples[oi] : null;
+            const v = hasFullSamples ? getSampleMetricValue(smp, ds.key, mKey) : data[oi];
+            if (v === null || v === undefined || !isFinite(v)) { prev = null; prevOrigI = -1; continue; }
             if (ds.key === '__total__' && smp && smp._isComplete === false) {
-                prev = null; prevI = -1; prevOrigI = -1; continue;
+                prev = null; prevOrigI = -1; continue;
             }
             r.count++; sum += v;
-            if (v > r.maxV) { r.maxV = v; r.maxI = i; }
-            if (v < r.minV) { r.minV = v; r.minI = i; }
+            if (v > r.maxV) { r.maxV = v; maxOrig = oi; }
+            if (v < r.minV) { r.minV = v; minOrig = oi; }
             if (prev !== null && prevOrigI >= 0) {
-                const continuous = !s.samples || !hasDataGapBetween(s.samples, prevOrigI, origI, MAX_GAP_SECS);
-                if (continuous) {
+                const continuous = !hasFullSamples || !hasDataGapBetween(s.samples, prevOrigI, oi, MAX_GAP_SECS);
+                const sameIfaces = !hasFullSamples || hasConsistentInterfaces(s.samples[prevOrigI], smp, ds.key, mKey);
+                if (continuous && sameIfaces && (!hasFullSamples || oi === prevOrigI + 1)) {
                     const d = v - prev;
-                    if (d < r.dropV) { r.dropV = d; r.dropI = i; r.dropPrevI = prevI; }
-                    if (d > r.riseV) { r.riseV = d; r.riseI = i; r.risePrevI = prevI; }
+                    if (d < r.dropV) { r.dropV = d; dropOrig = oi; dropPrevOrig = prevOrigI; }
+                    if (d > r.riseV) { r.riseV = d; riseOrig = oi; risePrevOrig = prevOrigI; }
                 }
             }
-            prev = v; prevI = i; prevOrigI = origI;
+            prev = v; prevOrigI = oi;
         }
         r.avg = r.count ? sum / r.count : null;
+        const toChartIdx = oi => (oi < 0 ? -1 : (hasFullSamples ? nearestKeepIndex(keep, oi) : oi));
+        r.maxI = toChartIdx(maxOrig);
+        r.minI = toChartIdx(minOrig);
+        r.dropI = toChartIdx(dropOrig);
+        r.dropPrevI = toChartIdx(dropPrevOrig);
+        r.riseI = toChartIdx(riseOrig);
+        r.risePrevI = toChartIdx(risePrevOrig);
         return r;
     }
 
@@ -5647,18 +5853,36 @@ html[data-theme="light"] .fault-chart-tooltip {
         lo = Math.min(lo, 0); if (hi <= lo) hi = lo + 1;
         const yOf = v => h - padB - (v - lo) / (hi - lo) * (h - padT - padB);
         const color = (typeof ds.borderColor === 'string') ? ds.borderColor : '#22d3ee';
-        ctx.beginPath();
-        let started = false, lastX = 0;
+        // Dibujar trazo y área por tramos continuos para no puentear huecos (null)
+        let segStart = null;
+        const flushSegment = (sIdx, eIdx) => {
+            if (sIdx === null || eIdx < sIdx) return;
+            ctx.beginPath();
+            for (let k = sIdx; k <= eIdx; k++) {
+                const x = xOf(k), y = yOf(data[k]);
+                if (k === sIdx) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = color; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.stroke();
+            if (eIdx > sIdx) {
+                ctx.lineTo(xOf(eIdx), h - padB);
+                ctx.lineTo(xOf(sIdx), h - padB);
+                ctx.closePath();
+                ctx.globalAlpha = .16; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1;
+            }
+        };
+        let lastValidIdx = -1;
         for (let i = base.from; i <= base.to; i++) {
             const v = data[i];
-            if (v === null || v === undefined || !isFinite(v)) continue;
-            const x = xOf(i), y = yOf(v);
-            if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
-            lastX = x;
+            const valid = v !== null && v !== undefined && isFinite(v);
+            if (valid) {
+                if (segStart === null) segStart = i;
+                lastValidIdx = i;
+            } else if (segStart !== null) {
+                flushSegment(segStart, lastValidIdx);
+                segStart = null;
+            }
         }
-        ctx.strokeStyle = color; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.stroke();
-        ctx.lineTo(lastX, h - padB); ctx.lineTo(xOf(base.from), h - padB); ctx.closePath();
-        ctx.globalAlpha = .16; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1;
+        if (segStart !== null) flushSegment(segStart, lastValidIdx);
 
         const cr = curRange();
         const x0 = xOf(cr.from), x1 = xOf(cr.to);
@@ -5851,7 +6075,7 @@ html[data-theme="light"] .fault-chart-tooltip {
                 backgroundColor: gradientFill('34, 211, 238', .20, 0),
                 borderWidth: 2.3,
                 fill: true,
-                cubicInterpolationMode: 'monotone',
+                tension: 0,
                 pointRadius: 0,
                 pointHoverRadius: 5,
                 data: []
@@ -5863,7 +6087,7 @@ html[data-theme="light"] .fault-chart-tooltip {
                 backgroundColor: gradientFill('167, 139, 250', .20, 0),
                 borderWidth: 2.3,
                 fill: true,
-                cubicInterpolationMode: 'monotone',
+                tension: 0,
                 pointRadius: 0,
                 pointHoverRadius: 5,
                 data: []
@@ -5875,22 +6099,11 @@ html[data-theme="light"] .fault-chart-tooltip {
                 backgroundColor: gradientFill('52, 211, 153', .26, 0),
                 borderWidth: 3.2,
                 fill: true,
-                cubicInterpolationMode: 'monotone',
+                tension: 0,
                 pointRadius: 0,
                 pointHoverRadius: 6,
                 data: []
             });
-            const stackable = (locState.metricKey === 'in' || locState.metricKey === 'out');
-            if (stackable) {
-                sets.forEach(d => {
-                    if (d.key === '__total__') {
-                        d.stack = 'tot'; d.fill = false; d.borderWidth = 2.6;
-                    } else {
-                        d.stack = 'loc'; d.fill = (d.key === '__cnt__') ? 1 : 'origin'; d.borderWidth = 1.5;
-                        d.backgroundColor = gradientFill(d.key === '__bto__' ? '34, 211, 238' : '167, 139, 250', .42, .06);
-                    }
-                });
-            }
             sets.unshift(sets.pop());
             return sets;
         }
@@ -5904,7 +6117,7 @@ html[data-theme="light"] .fault-chart-tooltip {
                 backgroundColor: gradientFill(c.fill, .34, .02),
                 borderWidth: 2.4,
                 fill: true,
-                cubicInterpolationMode: 'monotone',
+                tension: 0,
                 pointRadius: 0,
                 pointHoverRadius: 5,
                 pointHoverBorderWidth: 2,
@@ -5922,7 +6135,7 @@ html[data-theme="light"] .fault-chart-tooltip {
                 backgroundColor: gradientFill('52, 211, 153', .25, 0),
                 borderWidth: 3,
                 fill: true,
-                cubicInterpolationMode: 'monotone',
+                tension: 0,
                 pointRadius: 0,
                 pointHoverRadius: 6,
                 pointHoverBorderWidth: 2,
@@ -6600,8 +6813,7 @@ html[data-theme="light"] .fault-chart-tooltip {
 
     function addKpiDelta(el, delta, pct, unit) {
         if (!el) return;
-        // Remover delta previo si existe
-        const existing = el.parentElement.querySelector('.kpi-delta');
+        const existing = el.querySelector('.kpi-delta') || (el.parentElement && el.parentElement.querySelector('.kpi-delta'));
         if (existing) existing.remove();
         if (delta === null || delta === undefined || !isFinite(delta)) return;
 
@@ -6705,7 +6917,10 @@ html[data-theme="light"] .fault-chart-tooltip {
             if (!peaks.samplesCount) {
                 peakWaterfallChart.data.datasets[0].label = `${dirTitleLbl} (Gbit/s)`;
                 peakWaterfallChart.data.datasets[0].data = [];
-                if (peakWaterfallChart.data.datasets.length >= 2) peakWaterfallChart.data.datasets[1].hidden = true;
+                if (peakWaterfallChart.data.datasets.length >= 2) {
+                    peakWaterfallChart.data.datasets[1].data = [];
+                    peakWaterfallChart.data.datasets[1].hidden = true;
+                }
                 peakWaterfallChart.update('none');
             } else {
                 const dirIn = peaks.dir === 'out' ? 'out' : 'in';
@@ -7225,21 +7440,53 @@ html[data-theme="light"] .fault-chart-tooltip {
         const mKey = s.metricKey;
         const meta = METRIC_META[mKey] || METRIC_META.in;
         trafficChart.options.scales.y.title.text = meta.title;
-        trafficChart.options.scales.y.stacked = (s.locName === 'ALL' || s.locName === 'PEAKS') && (mKey === 'in' || mKey === 'out');
+        trafficChart.options.scales.y.stacked = false;
 
         const n = s.samples.length;
         const totals = new Array(n);
         for (let i = 0; i < n; i++) totals[i] = s.samples[i].total[mKey];
 
         let keep = lttbIndices(totals, MAX_POINTS);
-        if (keep.length < n && s.labelIndex) {
+        if (keep.length < n) {
             const extra = [];
-            [s.active.ref, s.active.curr].forEach(smp => {
-                if (smp) {
-                    const idx = s.labelIndex.get(smp.label);
-                    if (idx !== undefined) extra.push(idx);
+            if (s.labelIndex) {
+                [s.active.ref, s.active.curr].forEach(smp => {
+                    if (smp) {
+                        const idx = s.labelIndex.get(smp.label);
+                        if (idx !== undefined) extra.push(idx);
+                    }
+                });
+            }
+            // Preservar toda caída a 0 tráfico, sus flancos inmediatos y bordes de huecos (null) en totales e interfaces
+            const markPointAndNeighbors = idx => {
+                if (idx > 0) extra.push(idx - 1);
+                extra.push(idx);
+                if (idx + 1 < n) extra.push(idx + 1);
+            };
+            const isAllOrPeaks = (s.locName === 'ALL' || s.locName === 'PEAKS');
+            const resKeys = isAllOrPeaks ? [] : (s.resources || []);
+            for (let i = 0; i < n; i++) {
+                const smp = s.samples[i];
+                const totV = smp.total ? smp.total[mKey] : null;
+                let critical = (totV === 0 || totV === null || totV === undefined);
+                if (!critical && isAllOrPeaks) {
+                    const bV = smp.btoTotal ? smp.btoTotal[mKey] : null;
+                    const cV = smp.cntTotal ? smp.cntTotal[mKey] : null;
+                    if (bV === 0 || bV === null || bV === undefined || cV === 0 || cV === null || cV === undefined) {
+                        critical = true;
+                    }
                 }
-            });
+                if (!critical && resKeys.length) {
+                    for (let r = 0; r < resKeys.length; r++) {
+                        const rv = smp.res && smp.res[resKeys[r]] ? smp.res[resKeys[r]][mKey] : null;
+                        if (rv === 0 || rv === null || rv === undefined) {
+                            critical = true;
+                            break;
+                        }
+                    }
+                }
+                if (critical) markPointAndNeighbors(i);
+            }
             if (extra.length) {
                 keep = Array.from(new Set([...keep, ...extra])).sort((a, b) => a - b);
             }
@@ -7503,6 +7750,7 @@ html[data-theme="light"] .fault-chart-tooltip {
         const box = $('#loadedFilesList');
         if (!s.fileNames.length || s.locName === 'ALL' || s.locName === 'PEAKS') {
             box.innerHTML = '';
+            syncControlAccordionsSummary();
             return;
         }
         box.innerHTML = `
@@ -7515,6 +7763,251 @@ html[data-theme="light"] .fault-chart-tooltip {
                     ${s.fileNames.map(fn => `<span class="file-chip">📄 ${esc(fn)}</span>`).join('')}
                 </div>
             </details>`;
+        syncControlAccordionsSummary();
+    }
+
+    const ACC_PREFS_KEY = 'noc-left-accordions-v1';
+    let isApplyingAccPrefs = false;
+
+    function loadAccPrefs() {
+        try {
+            const raw = localStorage.getItem(ACC_PREFS_KEY);
+            return raw ? JSON.parse(raw) : {};
+        } catch (e) { return {}; }
+    }
+
+    function saveAccPrefs(prefs) {
+        try { localStorage.setItem(ACC_PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+    }
+
+    function syncControlAccordionsSummary() {
+        const s = st();
+        const upSum = $('#accUploadSummary');
+        if (upSum) {
+            upSum.textContent = s.fileNames.length
+                ? `${s.fileNames.length} TXT · ${s.locName}`
+                : 'Sin TXT';
+        }
+        const thSum = $('#accThresholdsSummary');
+        if (thSum) {
+            const th = s.thresholds || {};
+            thSum.textContent = `-${th.pct ?? 3}% / +${th.overPct ?? 12}%`;
+            thSum.title = `Pérdida ≥ ${th.pct ?? 3}% y ${th.gbps ?? 0.2}G | Desborde ≥ ${th.overPct ?? 12}% y ${th.overGbps ?? 0.2}G`;
+        }
+        const tmSum = $('#accTimeSummary');
+        if (tmSum) {
+            const dRef = ($('#dateRefText')?.textContent || '').trim();
+            const dCurr = ($('#dateCurrText')?.textContent || '').trim();
+            const tRef = ($('#timeRef')?.value || '').slice(0, 5);
+            const tCurr = ($('#timeCurr')?.value || '').slice(0, 5);
+            const fmtShort = d => (d && d !== 'dd/mm/aaaa') ? d.slice(0, 5) : '';
+            const rShort = fmtShort(dRef);
+            const cShort = fmtShort(dCurr);
+            if (rShort && cShort) {
+                tmSum.textContent = `${rShort} ${tRef} → ${cShort} ${tCurr}`;
+            } else if (cShort) {
+                tmSum.textContent = `${cShort} ${tCurr}`;
+            } else {
+                tmSum.textContent = 'Sin rango';
+            }
+        }
+
+        const accUpload = $('#accUpload');
+        if (accUpload) {
+            const prefs = loadAccPrefs();
+            if (prefs.upload === undefined) {
+                isApplyingAccPrefs = true;
+                accUpload.open = s.fileNames.length === 0;
+                isApplyingAccPrefs = false;
+            }
+        }
+    }
+
+    function initControlAccordions() {
+        const prefs = loadAccPrefs();
+        isApplyingAccPrefs = true;
+        $$('.noc-acc[data-acc-key]').forEach(acc => {
+            const key = acc.dataset.accKey;
+            if (typeof prefs[key] === 'boolean') {
+                acc.open = prefs[key];
+            } else if (key === 'upload') {
+                acc.open = st().fileNames.length === 0;
+            } else {
+                acc.open = false;
+            }
+            acc.addEventListener('toggle', () => {
+                if (isApplyingAccPrefs) return;
+                const next = loadAccPrefs();
+                next[key] = acc.open;
+                saveAccPrefs(next);
+            });
+        });
+        isApplyingAccPrefs = false;
+        syncControlAccordionsSummary();
+    }
+
+    function initLossBannerCanvas() {
+        const banner = $('#lossBanner');
+        const canvas = $('#lossBannerCanvas');
+        if (!banner || !canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const THEMES = {
+            loss: { rgb: '251, 113, 133', sec: '244, 63, 94', speed: 1.55, amp: 1.25 },
+            warn: { rgb: '251, 191, 36',  sec: '56, 189, 248', speed: 1.20, amp: 1.00 },
+            gain: { rgb: '52, 211, 153',  sec: '34, 211, 238', speed: 1.05, amp: 0.90 },
+            flat: { rgb: '96, 165, 250',  sec: '34, 211, 238', speed: 0.85, amp: 0.75 }
+        };
+
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let width = 0, height = 0, dpr = 1;
+        let rafId = null;
+        let startTs = performance.now();
+
+        const particles = Array.from({ length: 22 }, (_, i) => ({
+            x: (i / 22),
+            y: 0.15 + ((i * 37) % 70) / 100,
+            r: 0.8 + (i % 3) * 0.55,
+            vx: 0.018 + (i % 5) * 0.009,
+            phase: i * 0.9
+        }));
+
+        function getTheme() {
+            if (banner.classList.contains('loss')) return THEMES.loss;
+            if (banner.classList.contains('warn')) return THEMES.warn;
+            if (banner.classList.contains('gain')) return THEMES.gain;
+            return THEMES.flat;
+        }
+
+        function resize() {
+            const rect = banner.getBoundingClientRect();
+            width = Math.max(1, Math.floor(rect.width));
+            height = Math.max(1, Math.floor(rect.height));
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawFrame(now) {
+            if (!width || !height) return;
+            const t = ((now - startTs) / 1000);
+            const th = getTheme();
+            const sp = th.speed;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // 1. Micro cyber-grid
+            const step = 18;
+            ctx.strokeStyle = `rgba(${th.rgb}, 0.065)`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = step; x < width; x += step) {
+                ctx.moveTo(x + 0.5, 0);
+                ctx.lineTo(x + 0.5, height);
+            }
+            for (let y = step; y < height; y += step) {
+                ctx.moveTo(0, y + 0.5);
+                ctx.lineTo(width, y + 0.5);
+            }
+            ctx.stroke();
+
+            // 2. Sweeping radar beam
+            const sweepX = ((t * 0.28 * sp) % 1.4 - 0.2) * width;
+            const sweepGrad = ctx.createLinearGradient(sweepX - 70, 0, sweepX + 70, 0);
+            sweepGrad.addColorStop(0, `rgba(${th.rgb}, 0)`);
+            sweepGrad.addColorStop(0.5, `rgba(${th.rgb}, 0.13)`);
+            sweepGrad.addColorStop(1, `rgba(${th.rgb}, 0)`);
+            ctx.fillStyle = sweepGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // 3. Dual telemetry waveform
+            const midY = height * 0.56;
+            const ampBase = Math.min(11, height * 0.16) * th.amp;
+            for (let layer = 0; layer < 2; layer++) {
+                ctx.beginPath();
+                const freq = layer === 0 ? 0.032 : 0.052;
+                const phase = t * (layer === 0 ? 2.4 : -1.7) * sp;
+                const alpha = layer === 0 ? 0.34 : 0.18;
+                const colorRgb = layer === 0 ? th.rgb : th.sec;
+
+                for (let x = 0; x <= width; x += 4) {
+                    const env = Math.sin((x / width) * Math.PI);
+                    const y = midY +
+                        Math.sin(x * freq + phase) * ampBase * env * (layer === 0 ? 0.75 : 0.55) +
+                        Math.cos(x * freq * 2.1 - phase * 1.3) * (ampBase * 0.35) * env;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = `rgba(${colorRgb}, ${alpha})`;
+                ctx.lineWidth = layer === 0 ? 1.5 : 1;
+                ctx.stroke();
+            }
+
+            // 4. Floating data packet particles
+            for (const p of particles) {
+                const px = ((p.x + t * p.vx * sp) % 1) * width;
+                const py = p.y * height + Math.sin(t * 2 + p.phase) * 2.5;
+                const pulse = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3 + p.phase));
+                ctx.fillStyle = `rgba(${th.sec}, ${pulse.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(px, py, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 5. HUD corner brackets
+            const b = 9;
+            const pad = 5;
+            ctx.strokeStyle = `rgba(${th.rgb}, 0.55)`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            // Top-left
+            ctx.moveTo(pad, pad + b); ctx.lineTo(pad, pad); ctx.lineTo(pad + b, pad);
+            // Top-right
+            ctx.moveTo(width - pad - b, pad); ctx.lineTo(width - pad, pad); ctx.lineTo(width - pad, pad + b);
+            // Bottom-left
+            ctx.moveTo(pad, height - pad - b); ctx.lineTo(pad, height - pad); ctx.lineTo(pad + b, height - pad);
+            // Bottom-right
+            ctx.moveTo(width - pad - b, height - pad); ctx.lineTo(width - pad, height - pad); ctx.lineTo(width - pad, height - pad - b);
+            ctx.stroke();
+        }
+
+        function loop(now) {
+            if (document.hidden || banner.style.display === 'none') {
+                rafId = null;
+                return;
+            }
+            drawFrame(now);
+            if (!reducedMotion) {
+                rafId = requestAnimationFrame(loop);
+            } else {
+                rafId = null;
+            }
+        }
+
+        function ensureRunning() {
+            if (banner.style.display === 'none' || document.hidden) {
+                if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                return;
+            }
+            resize();
+            if (reducedMotion) {
+                drawFrame(startTs);
+            } else if (!rafId) {
+                rafId = requestAnimationFrame(loop);
+            }
+        }
+
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(() => ensureRunning()).observe(banner);
+        }
+        new MutationObserver(() => ensureRunning()).observe(banner, {
+            attributes: true,
+            attributeFilter: ['style', 'class']
+        });
+        document.addEventListener('visibilitychange', () => ensureRunning());
+        ensureRunning();
     }
 
     /* =====================================================================
@@ -7544,6 +8037,7 @@ html[data-theme="light"] .fault-chart-tooltip {
         renderDynamicCards();
         renderStats();
         updateChartTitles();
+        syncControlAccordionsSummary();
         renderConsolidatedChartsAndMatrix();
 
         const refLabel = s.active.ref ? s.active.ref.label : null;
@@ -8062,6 +8556,7 @@ html[data-theme="light"] .fault-chart-tooltip {
             const sPrev = s.samples[i - 1];
             const sCurr = s.samples[i];
             if (sPrev._isComplete === false || sCurr._isComplete === false) continue;
+            if (!hasConsistentInterfaces(sPrev, sCurr, '__total__', dir)) continue;
             const gap = sCurr.sortKey - sPrev.sortKey;
             if (gap <= 0 || gap > MAX_GAP_SECS) continue;
             const prev = sPrev.total[dir];
@@ -8355,6 +8850,8 @@ html[data-theme="light"] .fault-chart-tooltip {
         bindThresholdInput('#thGbps', 'gbps');
         bindThresholdInput('#thOverPct', 'overPct');
         bindThresholdInput('#thOverGbps', 'overGbps');
+        initControlAccordions();
+        initLossBannerCanvas();
 
         ['Ref', 'Curr'].forEach(W => {
             const btn = $('#date' + W + 'Btn');
@@ -8651,7 +9148,8 @@ html[data-theme="light"] .fault-chart-tooltip {
         usingLive: false,
         btoLive: false,
         cntLive: false,
-        coverageNote: ''
+        coverageNote: '',
+        baselineNotice: ''
     };
 
     function faultEscapeHtml(str) {
@@ -8949,6 +9447,7 @@ html[data-theme="light"] .fault-chart-tooltip {
         const recentValids = [];
         let i = 0;
         let lastValid = null;
+        let lastCoveredIdx = -1;
 
         const computeDuration = (startIdx, endIdx, isOngoing) => {
             const startPt = s[startIdx];
@@ -8983,9 +9482,9 @@ html[data-theme="light"] .fault-chart-tooltip {
             const curr = s[i];
             if (curr.actual === null || curr.actual === undefined) {
                 // Detectar corte en curso (sin muestra hasta el final de la serie)
-                if (lastValid && lastValid.actual >= Math.max(0.30, minDropGbps * 0.8) && isFaultStepContinuous(lastValid, curr)) {
+                if (lastValid && lastValid.actual >= Math.max(0.08, minDropGbps * 0.8) && isFaultStepContinuous(lastValid, curr, 86400)) {
                     let gapEnd = i;
-                    while (gapEnd + 1 < s.length && (s[gapEnd + 1].actual === null || s[gapEnd + 1].actual === undefined) && isFaultStepContinuous(s[gapEnd], s[gapEnd + 1])) {
+                    while (gapEnd + 1 < s.length && (s[gapEnd + 1].actual === null || s[gapEnd + 1].actual === undefined) && isFaultStepContinuous(s[gapEnd], s[gapEnd + 1], 86400)) {
                         gapEnd++;
                     }
                     if (canBeOngoing && gapEnd === lastIdx) {
@@ -9034,12 +9533,16 @@ html[data-theme="light"] .fault-chart-tooltip {
                 prev.actual > prev.baseline * 1.15 &&
                 curr.actual >= curr.baseline * 0.88;
 
-            const gapCount = (hasPrev && curr.idx > prev.idx + 1) ? (curr.idx - prev.idx - 1) : 0;
-            const gapPt = gapCount >= 1 ? s[prev.idx + 1] : null;
+            const gapStartIdx = prev ? Math.max(prev.idx, lastCoveredIdx) + 1 : 0;
+            const gapCount = (hasPrev && curr.idx > gapStartIdx) ? (curr.idx - gapStartIdx) : 0;
+            const gapPt = gapCount >= 1 ? s[gapStartIdx] : null;
             const gapCont = !!(gapPt && isFaultStepContinuous(prev, gapPt, 1800));
             const hasGapOutage = !!(gapCont && prev.actual >= Math.max(0.30, minDropGbps * 0.8));
 
-            const isSmallLinkOutage = isDirectCont && prev.actual >= 0.30 && curr.actual <= Math.max(0.05, prev.actual * 0.15);
+            const timeGapSecs = hasPrev ? (getFaultPointSec(curr) - getFaultPointSec(prev)) : 0;
+            const hasTotalNodeGap = !!(hasPrev && gapCount === 0 && timeGapSecs > Math.max(1800, stepSecs * 3) && timeGapSecs <= 21600 && prev.actual >= 0.30);
+
+            const isSmallLinkOutage = isDirectCont && prev.actual >= 0.08 && curr.actual <= Math.max(0.01, prev.actual * 0.10);
 
             // Detección progresiva en 2–4 muestras (10–20 min) dentro de ventana de 30 min
             let multiAnchor = null;
@@ -9071,6 +9574,32 @@ html[data-theme="light"] .fault-chart-tooltip {
                 continue;
             }
 
+            if (hasTotalNodeGap) {
+                const estimatedLossGbps = Number((-prev.actual).toFixed(2));
+                const durLabel = formatFaultDuration(timeGapSecs);
+                incidents.push({
+                    id: `${ifaceObj.id}-${curr.date || 'd'}-${curr.idx}-gap`,
+                    ifaceId: ifaceObj.id,
+                    loc: ifaceObj.loc || '',
+                    ifaceName: ifaceObj.name,
+                    ifaceSub: ifaceObj.sub,
+                    date: prev.date || curr.date || '',
+                    time: prev.time,
+                    returnTime: curr.time,
+                    startIdx: prev.idx,
+                    idx: curr.idx,
+                    endIdx: i,
+                    durationSecs: timeGapSecs,
+                    durationLabel: durLabel,
+                    tipo: 'Caída abrupta',
+                    impactGbps: estimatedLossGbps,
+                    impactPct: -100.0,
+                    estimatedLossGbps,
+                    estado: 'Recuperado',
+                    reason: `Pérdida total de telemetría entre ${prev.time} y ${curr.time} (${durLabel}; previo ${prev.actual.toFixed(2)} Gbit/s, retorno ${curr.actual.toFixed(2)} Gbit/s)`
+                });
+            }
+
             const isStepDrop = (isDirectCont && !isSpikeReturn && (
                 (stepDelta <= -minDropGbps && stepPct <= -24) ||
                 (stepDelta <= -(minDropGbps * 2.2) && stepPct <= -16) ||
@@ -9081,6 +9610,8 @@ html[data-theme="light"] .fault-chart-tooltip {
                 const anchor = hasGapOutage ? prev : (multiAnchor || prev);
                 const anchorDelta = Number((curr.actual - anchor.actual).toFixed(2));
                 const anchorPct = anchor.actual > 0 ? Number(((anchorDelta / anchor.actual) * 100).toFixed(1)) : 0;
+                const hasValidBase = (pt) => !!(pt && pt.baseline !== null && pt.baseline !== undefined && pt.baseline > 0 && (!isLive || (pt.baselineCount ?? 0) >= 2));
+                const dayRatio = (hasValidBase(anchor) && anchor.actual > 0) ? Math.min(1, anchor.actual / anchor.baseline) : 1;
                 const refTarget = hasBase ? Math.min(anchor.actual * 0.88, curr.baseline * 0.88) : anchor.actual * 0.88;
                 let endIdx = i;
                 let lastCheck = curr;
@@ -9091,7 +9622,8 @@ html[data-theme="light"] .fault-chart-tooltip {
                         endIdx++;
                         continue;
                     }
-                    if (!isFaultStepContinuous(lastCheck, nextPt, 1800) || nextPt.actual >= refTarget) break;
+                    const nextTarget = hasValidBase(nextPt) ? (nextPt.baseline * 0.88 * dayRatio) : refTarget;
+                    if (!isFaultStepContinuous(lastCheck, nextPt, 1800) || nextPt.actual >= nextTarget) break;
                     lastCheck = nextPt;
                     endIdx++;
                 }
@@ -9142,6 +9674,7 @@ html[data-theme="light"] .fault-chart-tooltip {
                     reason: `${reasonText} · Tiempo caído: ${dur.durationLabel}`
                 });
                 lastValid = lastCheck;
+                lastCoveredIdx = endIdx;
                 recentValids.push(lastCheck);
                 if (recentValids.length > 5) recentValids.shift();
                 i = endIdx + 1;
@@ -9276,7 +9809,9 @@ html[data-theme="light"] .fault-chart-tooltip {
             kpiCov.textContent = covTitle;
             kpiCovSub.textContent = faultState.coverageNote
                 ? `⚠ ${faultState.coverageNote}`
-                : `${monitoredCount} interfaz(es) · filtro nocturno activo`;
+                : (faultState.baselineNotice
+                    ? `ℹ ${faultState.baselineNotice}`
+                    : `${monitoredCount} interfaz(es) · filtro nocturno activo`);
         }
     }
 
@@ -9323,6 +9858,7 @@ html[data-theme="light"] .fault-chart-tooltip {
             <span class="meta-chip">Recuperados: <strong>${recoveredCount}</strong></span>
             <span class="meta-chip">Filtro nocturno: <strong>Activo</strong></span>
             ${faultState.coverageNote ? `<span class="meta-chip" style="border-color:var(--noc-amber);color:var(--noc-amber-text)">⚠ <strong>${faultEscapeHtml(faultState.coverageNote)}</strong></span>` : ''}
+            ${faultState.baselineNotice ? `<span class="meta-chip" style="border-color:var(--accent-blue);color:var(--accent-blue)" title="Las caídas abruptas y microcortes siguen activos; la desviación histórica se activa al acumular ≥ 2 días hábiles o fines de semana equivalentes.">ℹ <strong>${faultEscapeHtml(faultState.baselineNotice)}</strong></span>` : ''}
         `;
     }
 
@@ -9362,11 +9898,15 @@ html[data-theme="light"] .fault-chart-tooltip {
             const tStart = getFaultPointSec(s[startIdx]);
             const tEnd = getFaultPointSec(s[endIdx]);
             const lostGbps = Math.abs(inc.estimatedLossGbps ?? inc.stepImpactGbps ?? inc.impactGbps ?? 0);
-            const minGain = Math.max(0.20, Math.min(0.75, lostGbps * 0.12));
+            // Solo enlaces de la misma localidad que asumieron tráfico significativo (obviar variaciones menores)
+            const minGain = lostGbps < 1.5
+                ? Math.max(0.30, lostGbps * 0.20)
+                : Math.max(0.50, lostGbps * 0.10);
 
             const candidates = [];
             indexedIfaces.forEach(cand => {
                 if (cand.iface.id === inc.ifaceId) return;
+                if (inc.loc && cand.iface.loc && inc.loc !== cand.iface.loc) return;
                 // Comparar enlaces individuales contra enlaces individuales (o agregados si el origen es agregado)
                 if (!srcEntry.isAgg && cand.isAgg) return;
                 if (srcEntry.isAgg && !cand.isAgg) return;
@@ -9374,12 +9914,14 @@ html[data-theme="light"] .fault-chart-tooltip {
                 const preVals = [];
                 const duringVals = [];
                 const duringBases = [];
+                // Ventana de impacto inicial (hasta 5 min tras tStart) para capturar la transferencia real sin diluirla con el retorno ni con la curva diurna
+                const tImpactEnd = Math.min(tEnd, tStart + 300) + 30;
                 for (let k = 0; k < cand.pts.length; k++) {
                     const { p, sec } = cand.pts[k];
                     if (p.actual === null || p.actual === undefined) continue;
-                    if (sec >= tStart - 1800 && sec < tStart) {
+                    if (sec >= tStart - 1800 && sec < tStart - 30) {
                         preVals.push(p.actual);
-                    } else if (sec >= tStart - 60 && sec <= tEnd + 60) {
+                    } else if (sec >= tStart - 30 && sec <= tImpactEnd) {
                         duringVals.push(p.actual);
                         if (p.baseline !== null && p.baseline !== undefined && p.baseline > 0) {
                             duringBases.push(p.baseline);
@@ -9390,37 +9932,42 @@ html[data-theme="light"] .fault-chart-tooltip {
 
                 const preSorted = [...preVals].sort((a, b) => a - b);
                 const preVal = preSorted.length ? preSorted[Math.floor(preSorted.length / 2)] : null;
-                const avgDuring = duringVals.reduce((a, b) => a + b, 0) / duringVals.length;
+                const peakDuring = Math.max(...duringVals);
                 const avgBase = duringBases.length ? (duringBases.reduce((a, b) => a + b, 0) / duringBases.length) : null;
 
-                const gainVsPre = preVal !== null ? (avgDuring - preVal) : 0;
-                const gainVsBase = avgBase !== null ? (avgDuring - avgBase) : 0;
+                const gainVsPre = preVal !== null ? (peakDuring - preVal) : 0;
+                const gainVsBase = avgBase !== null ? (peakDuring - avgBase) : 0;
                 const gainGbps = Number(Math.max(
                     gainVsPre,
                     (gainVsPre > 0 && gainVsBase > 0.25) ? gainVsBase : 0
                 ).toFixed(2));
 
                 if (gainGbps < minGain) return;
-                if (preVal !== null && preVal > 0 && (gainGbps / preVal) < 0.05) return;
+                if (preVal !== null && preVal > 0 && (gainGbps / preVal) < 0.15) return;
 
-                const sameLoc = !!(inc.loc && cand.iface.loc && inc.loc === cand.iface.loc);
                 const sharePct = lostGbps > 0 ? Math.min(100, Math.round((gainGbps / lostGbps) * 100)) : null;
                 candidates.push({
                     ifaceId: cand.iface.id,
                     name: shortLinkName(cand.iface.name),
                     fullName: cand.iface.name,
                     loc: cand.iface.loc || '',
-                    sameLoc,
+                    sameLoc: true,
                     gainGbps,
                     sharePct
                 });
             });
 
             candidates.sort((a, b) => b.gainGbps - a.gainGbps);
-            inc.assumedBy = candidates.length ? {
-                primary: candidates[0],
-                extraCount: candidates.length - 1,
-                all: candidates.slice(0, 3)
+            const primaryGain = candidates.length ? candidates[0].gainGbps : 0;
+            const majorCandidates = candidates.filter(c => c.gainGbps >= primaryGain * 0.25);
+            const totalGainGbps = Number(majorCandidates.reduce((sum, c) => sum + c.gainGbps, 0).toFixed(2));
+            const totalSharePct = lostGbps > 0 ? Math.min(100, Math.round((totalGainGbps / lostGbps) * 100)) : null;
+            inc.assumedBy = majorCandidates.length ? {
+                primary: majorCandidates[0],
+                extraCount: majorCandidates.length - 1,
+                totalGainGbps,
+                totalSharePct,
+                all: majorCandidates
             } : null;
         });
     }
@@ -9471,11 +10018,23 @@ html[data-theme="light"] .fault-chart-tooltip {
                    <div class="impact-pct">${inc.returnTime ? `Retorno ${faultEscapeHtml(inc.returnTime)}: ${inc.impactGbps.toFixed(2)} Gbit/s (${inc.impactPct.toFixed(1)}%)` : 'Corte en curso (sin muestra)'}</div>`
                 : `<div class="impact-val">${inc.impactGbps.toFixed(2)} Gbit/s</div>
                    <div class="impact-pct">${(inc.impactRef === 'baseline' || inc.tipo === 'Desviación histórica') ? `${inc.impactPct.toFixed(1)}% vs histórico` : `${inc.impactPct.toFixed(1)}% vs paso previo`}${(inc.impactRef === 'baseline' && inc.stepImpactGbps !== undefined) ? ` · Inicio ${faultEscapeHtml(inc.time)}: ${inc.stepImpactGbps.toFixed(2)} G (${inc.stepImpactPct.toFixed(1)}%)` : ''}</div>`;
-            const assumed = inc.assumedBy && inc.assumedBy.primary ? inc.assumedBy.primary : null;
-            const assumedHtml = assumed
-                ? `<span class="incident-assumed-pill" title="${faultEscapeHtml(assumed.fullName)}">↗ ${faultEscapeHtml(assumed.name)}${inc.assumedBy.extraCount > 0 ? ` +${inc.assumedBy.extraCount}` : ''}</span>
-                   <div class="incident-assumed-sub">+${assumed.gainGbps.toFixed(2)} Gbit/s${assumed.sharePct !== null ? ` (~${assumed.sharePct}%)` : ''}</div>`
-                : `<span class="incident-assumed-none">— Sin receptor</span>`;
+            const assumedList = (inc.assumedBy && Array.isArray(inc.assumedBy.all) && inc.assumedBy.all.length)
+                ? inc.assumedBy.all
+                : (inc.assumedBy && inc.assumedBy.primary ? [inc.assumedBy.primary] : []);
+            let assumedHtml = `<span class="incident-assumed-none">— Sin receptor</span>`;
+            if (assumedList.length === 1) {
+                const a0 = assumedList[0];
+                assumedHtml = `<span class="incident-assumed-pill" title="${faultEscapeHtml(a0.fullName)}">↗ ${faultEscapeHtml(a0.name)}</span>
+                    <div class="incident-assumed-sub">+${a0.gainGbps.toFixed(2)} Gbit/s${a0.sharePct !== null ? ` (~${a0.sharePct}%)` : ''}</div>`;
+            } else if (assumedList.length > 1) {
+                const totG = inc.assumedBy.totalGainGbps ?? assumedList.reduce((s, c) => s + c.gainGbps, 0);
+                const totPct = inc.assumedBy.totalSharePct;
+                const pills = assumedList.map(c =>
+                    `<span class="incident-assumed-pill" title="${faultEscapeHtml(c.fullName)} (+${c.gainGbps.toFixed(2)} Gbit/s${c.sharePct !== null ? `, ~${c.sharePct}%` : ''})">↗ ${faultEscapeHtml(c.name)} (+${c.gainGbps.toFixed(2)} G)</span>`
+                ).join('');
+                assumedHtml = `<div class="incident-assumed-summary">${assumedList.length} enlaces · +${totG.toFixed(2)} Gbit/s${totPct !== null && totPct !== undefined ? ` (~${totPct}%)` : ''}</div>
+                    <div class="incident-assumed-list">${pills}</div>`;
+            }
             return `
                 <tr class="${selectedClass} ${activeRowClass}" onclick="selectFaultIncident('${faultEscapeHtml(inc.id)}')" title="${faultEscapeHtml(inc.reason)}">
                     <td class="incident-time">${timeHtml}</td>
@@ -10111,15 +10670,18 @@ html[data-theme="light"] .fault-chart-tooltip {
         if (meta.showBoth && meta.bothMarkers && meta.bothMarkers.length) {
             const hits = meta.bothMarkers.filter(m => Math.abs(m.idx - idx) <= 2);
             const seenInc = new Set();
+            const formatAssumedTooltip = (ab) => {
+                if (!ab || !ab.primary) return 'Sin receptor';
+                const list = (Array.isArray(ab.all) && ab.all.length) ? ab.all : [ab.primary];
+                return list.map(c => `${c.name} (+${c.gainGbps.toFixed(2)} G)`).join(', ');
+            };
             incHtml = hits.filter(h => {
                 if (!h.inc || seenInc.has(h.inc.id)) return false;
                 seenInc.add(h.inc.id);
                 return true;
             }).map(hit => {
                 const hitInc = hit.inc;
-                const assumedName = hitInc.assumedBy && hitInc.assumedBy.primary
-                    ? `${hitInc.assumedBy.primary.name} (+${hitInc.assumedBy.primary.gainGbps.toFixed(2)} G)`
-                    : 'Sin receptor';
+                const assumedName = formatAssumedTooltip(hitInc.assumedBy);
                 return `
                     <div class="fct-inc-box">
                         <div class="fct-inc-title">● [${faultEscapeHtml(hit.locTag)}] ${faultEscapeHtml(hitInc.tipo)} (${faultEscapeHtml(hitInc.estado)})</div>
@@ -10136,8 +10698,11 @@ html[data-theme="light"] .fault-chart-tooltip {
                 return idx >= sI && idx <= eI + (inc.estado === 'Recuperado' ? 1 : 0);
             });
             if (hitInc) {
-                const assumedName = hitInc.assumedBy && hitInc.assumedBy.primary
-                    ? `${hitInc.assumedBy.primary.name} (+${hitInc.assumedBy.primary.gainGbps.toFixed(2)} G)`
+                const list = (hitInc.assumedBy && Array.isArray(hitInc.assumedBy.all) && hitInc.assumedBy.all.length)
+                    ? hitInc.assumedBy.all
+                    : (hitInc.assumedBy && hitInc.assumedBy.primary ? [hitInc.assumedBy.primary] : []);
+                const assumedName = list.length
+                    ? list.map(c => `${c.name} (+${c.gainGbps.toFixed(2)} G)`).join(', ')
                     : 'Sin receptor';
                 incHtml = `
                     <div class="fct-inc-box">
@@ -10341,6 +10906,29 @@ html[data-theme="light"] .fault-chart-tooltip {
             const cntHasInRange = ifaces.some(x => x.id === 'cnt' && x.series.length > 0);
             if (!btoHasInRange && cntHasInRange) faultState.coverageNote = 'BTO sin datos en el rango seleccionado';
             else if (!cntHasInRange && btoHasInRange) faultState.coverageNote = 'CNT sin datos en el rango seleccionado';
+        }
+
+        // Verificar cobertura de baseline histórica (≥ 2 días equivalentes D/W) en el rango activo
+        faultState.baselineNotice = '';
+        if (faultState.usingLive) {
+            let hasValidPts = false;
+            let hasBaseline = false;
+            for (const iface of ifaces) {
+                if (iface.detectAnomalies === false) continue;
+                for (const pt of iface.series) {
+                    if (pt.actual !== null && pt.actual !== undefined) {
+                        hasValidPts = true;
+                        if ((pt.baselineCount ?? 0) >= 2 && pt.baseline > 0) {
+                            hasBaseline = true;
+                            break;
+                        }
+                    }
+                }
+                if (hasBaseline) break;
+            }
+            if (hasValidPts && !hasBaseline) {
+                faultState.baselineNotice = 'Baseline histórica en aprendizaje (< 2 días equivalentes)';
+            }
         }
 
         faultState.seriesMap = {};
