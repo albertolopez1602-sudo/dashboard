@@ -419,15 +419,16 @@ input[type="file"] { display: none; }
     position: relative;
     overflow: hidden;
     margin-top: 14px;
-    border-radius: var(--radius-sm);
-    padding: 14px 16px;
+    border-radius: 14px;
+    padding: 18px 20px;
+    min-height: 118px;
     border: 1px solid var(--border-color);
     background: var(--bg-soft);
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     justify-content: space-between;
     gap: 12px;
-    flex-wrap: wrap;
 }
 .loss-fx-canvas {
     position: absolute;
@@ -463,17 +464,18 @@ input[type="file"] { display: none; }
 }
 
 .loss-title {
-    font-size: .64rem;
+    font-size: .68rem;
     text-transform: uppercase;
     letter-spacing: .12em;
     font-weight: 700;
     color: var(--text-muted);
-    margin-bottom: 3px;
+    margin-bottom: 5px;
 }
 .loss-status {
-    font-size: .9rem;
+    font-size: 1.02rem;
     font-weight: 800;
     letter-spacing: .01em;
+    line-height: 1.25;
 }
 .loss-banner.loss .loss-status { color: var(--accent-pink); }
 .loss-banner.warn .loss-status { color: var(--accent-amber); }
@@ -481,20 +483,27 @@ input[type="file"] { display: none; }
 .loss-banner.flat .loss-status { color: var(--accent-blue); }
 
 .loss-numbers {
-    text-align: right;
+    text-align: left;
     font-variant-numeric: tabular-nums;
+    padding-top: 10px;
+    border-top: 1px solid rgba(148, 163, 184, .14);
 }
 .loss-numbers strong {
     display: block;
-    font-size: 1.05rem;
+    font-size: 1.4rem;
     font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.02em;
 }
 .loss-banner.loss .loss-numbers strong { color: var(--accent-pink); }
 .loss-banner.warn .loss-numbers strong { color: var(--accent-amber); }
 .loss-banner.gain .loss-numbers strong { color: var(--accent-green); }
 .loss-banner.flat .loss-numbers strong { color: var(--accent-blue); }
 .loss-numbers span {
-    font-size: .71rem;
+    display: block;
+    margin-top: 4px;
+    font-size: .76rem;
+    line-height: 1.35;
     color: var(--text-soft);
 }
 
@@ -987,6 +996,19 @@ html[data-theme="light"] .metric-header { color: #1e3a8a; }
     border-radius: 14px;
     padding: 14px 16px;
     box-shadow: var(--shadow-sm);
+}
+.stat-fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+}
+.stat > *:not(.stat-fx-canvas) {
+    position: relative;
+    z-index: 1;
 }
 .stat::after {
     content: '';
@@ -1587,7 +1609,8 @@ body[data-view="ALL"] .th-input-wrap:focus-within { border-color: var(--accent-c
 
 /* Banner de pérdida: más protagonismo */
 body[data-view="ALL"] .loss-banner {
-    margin-top: 16px; padding: 16px 18px; border-radius: 14px;
+    margin-top: 16px; padding: 20px 22px; border-radius: 16px;
+    min-height: 126px;
     position: relative; overflow: hidden;
 }
 body[data-view="ALL"] .loss-banner::before {
@@ -1597,8 +1620,8 @@ body[data-view="ALL"] .loss-banner::before {
 body[data-view="ALL"] .loss-banner.loss::before { background: var(--accent-pink); }
 body[data-view="ALL"] .loss-banner.warn::before { background: var(--accent-amber); }
 body[data-view="ALL"] .loss-banner.gain::before { background: var(--accent-green); }
-body[data-view="ALL"] .loss-status { font-size: .95rem; }
-body[data-view="ALL"] .loss-numbers strong { font-size: 1.3rem; letter-spacing: -.02em; }
+body[data-view="ALL"] .loss-status { font-size: 1.08rem; }
+body[data-view="ALL"] .loss-numbers strong { font-size: 1.5rem; letter-spacing: -.02em; }
 
 /* Controles de tiempo */
 body[data-view="ALL"] .time-grid { gap: 14px; }
@@ -2369,6 +2392,10 @@ html[data-theme="light"] .fault-detection-panel {
     position: relative;
     overflow: hidden;
     transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.fault-kpi-card > *:not(.stat-fx-canvas) {
+    position: relative;
+    z-index: 1;
 }
 .fault-kpi-card::before {
     content: '';
@@ -3524,21 +3551,25 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 <!-- 3. KPI Telemetry Strip -->
                 <div class="fault-kpi-grid" aria-label="Indicadores clave de detección de fallas">
                     <div class="fault-kpi-card is-crit" id="kpiCardActive">
+                        <canvas class="stat-fx-canvas" aria-hidden="true"></canvas>
                         <div class="fault-kpi-label"><span>Incidentes Activos</span><span>LIVE</span></div>
                         <div class="fault-kpi-value" id="kpiFaultActive">0</div>
                         <div class="fault-kpi-sub" id="kpiFaultActiveSub">Sin fallas en curso</div>
                     </div>
                     <div class="fault-kpi-card is-warn" id="kpiCardImpact">
+                        <canvas class="stat-fx-canvas" aria-hidden="true"></canvas>
                         <div class="fault-kpi-label"><span>Impacto Máximo</span><span>Δ Gbit/s</span></div>
                         <div class="fault-kpi-value" id="kpiFaultImpact">0.00 G</div>
                         <div class="fault-kpi-sub" id="kpiFaultImpactSub">Sin caídas registradas</div>
                     </div>
                     <div class="fault-kpi-card is-ok" id="kpiCardRecovered">
+                        <canvas class="stat-fx-canvas" aria-hidden="true"></canvas>
                         <div class="fault-kpi-label"><span>Recuperados</span><span>TRANSITORIOS</span></div>
                         <div class="fault-kpi-value" id="kpiFaultRecovered">0</div>
                         <div class="fault-kpi-sub" id="kpiFaultRecoveredSub">0 microcortes · 0 desviaciones</div>
                     </div>
                     <div class="fault-kpi-card is-info" id="kpiCardCoverage">
+                        <canvas class="stat-fx-canvas" aria-hidden="true"></canvas>
                         <div class="fault-kpi-label"><span>Cobertura &amp; Baseline</span><span>7D / CUBETA</span></div>
                         <div class="fault-kpi-value" id="kpiFaultCoverage">—</div>
                         <div class="fault-kpi-sub" id="kpiFaultCoverageSub">Filtro nocturno 00:00–05:30 activo</div>
@@ -5062,6 +5093,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         const meta = METRIC_META[s.metricKey] || METRIC_META.in;
         const stat = (label, color, value, sub) =>
             `<div class="stat" style="--stat-color:${color}">
+                <canvas class="stat-fx-canvas" aria-hidden="true"></canvas>
                 <div class="stat-label">${esc(label)}</div>
                 <div class="stat-value">${value}</div>
                 <div class="stat-sub">${esc(sub)}</div>
@@ -8010,6 +8042,234 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         ensureRunning();
     }
 
+    function initHudCardCanvasGrid(bar, cardSelector, colorVar) {
+        if (!bar) return;
+
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const startTs = performance.now();
+        let rafId = null;
+        let items = [];
+
+        function parseCssColorToRgb(cssColor) {
+            const probe = document.createElement('span');
+            probe.style.color = cssColor || '#22d3ee';
+            probe.style.display = 'none';
+            document.body.appendChild(probe);
+            const computed = getComputedStyle(probe).color;
+            probe.remove();
+            const m = computed.match(/\d+/g);
+            return m && m.length >= 3 ? `${m[0]}, ${m[1]}, ${m[2]}` : '34, 211, 238';
+        }
+
+        function bindCards() {
+            items = [];
+            const cards = $$(cardSelector, bar);
+            cards.forEach((card, idx) => {
+                const canvas = $('.stat-fx-canvas', card);
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                const rawColor = getComputedStyle(card).getPropertyValue(colorVar).trim();
+                const rgb = parseCssColorToRgb(rawColor);
+                const state = {
+                    card,
+                    canvas,
+                    ctx,
+                    rgb,
+                    idx,
+                    w: 0,
+                    h: 0,
+                    hover: false,
+                    mx: 0.78,
+                    my: 0.45
+                };
+
+                if (!card._fxBound) {
+                    card._fxBound = true;
+                    card.addEventListener('mouseenter', () => { state.hover = true; });
+                    card.addEventListener('mouseleave', () => { state.hover = false; });
+                    card.addEventListener('mousemove', e => {
+                        const r = card.getBoundingClientRect();
+                        if (r.width > 0 && r.height > 0) {
+                            state.mx = (e.clientX - r.left) / r.width;
+                            state.my = (e.clientY - r.top) / r.height;
+                        }
+                    });
+                }
+
+                resizeItem(state);
+                items.push(state);
+            });
+            ensureRunning();
+        }
+
+        function resizeItem(it) {
+            const rect = it.card.getBoundingClientRect();
+            it.w = Math.max(1, Math.floor(rect.width));
+            it.h = Math.max(1, Math.floor(rect.height));
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            it.canvas.width = Math.floor(it.w * dpr);
+            it.canvas.height = Math.floor(it.h * dpr);
+            it.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawCard(it, t) {
+            const { ctx, w, h, rgb, idx } = it;
+            if (!w || !h) return;
+            ctx.clearRect(0, 0, w, h);
+
+            const speedBoost = it.hover ? 1.85 : 1.0;
+            const phaseOffset = idx * 1.35;
+
+            // 1. Hover spotlight aura
+            if (it.hover) {
+                const gx = it.mx * w;
+                const gy = it.my * h;
+                const spot = ctx.createRadialGradient(gx, gy, 2, gx, gy, Math.max(w, h) * 0.65);
+                spot.addColorStop(0, `rgba(${rgb}, 0.16)`);
+                spot.addColorStop(0.55, `rgba(${rgb}, 0.05)`);
+                spot.addColorStop(1, `rgba(${rgb}, 0)`);
+                ctx.fillStyle = spot;
+                ctx.fillRect(0, 0, w, h);
+            }
+
+            // 2. Micro telemetry dot matrix
+            const gap = 14;
+            ctx.fillStyle = `rgba(${rgb}, ${it.hover ? 0.14 : 0.085})`;
+            for (let x = 10; x < w; x += gap) {
+                for (let y = 12; y < h; y += gap) {
+                    ctx.fillRect(x, y, 1.2, 1.2);
+                }
+            }
+
+            // 3. Top laser scanner pulse along the accent bar
+            const laserX = (((t * 0.36 + idx * 0.25) % 1.5) - 0.25) * w;
+            const laserGrad = ctx.createLinearGradient(laserX - 42, 0, laserX + 42, 0);
+            laserGrad.addColorStop(0, `rgba(${rgb}, 0)`);
+            laserGrad.addColorStop(0.5, `rgba(${rgb}, 0.65)`);
+            laserGrad.addColorStop(1, `rgba(${rgb}, 0)`);
+            ctx.fillStyle = laserGrad;
+            ctx.fillRect(0, 0, w, 3);
+
+            // 4. Orbital HUD gauge in the right-hand space
+            const cx = w - 34;
+            const cy = h * 0.52;
+            const rOuter = Math.min(24, h * 0.28);
+            const rInner = rOuter * 0.68;
+            const rot1 = t * 0.65 * speedBoost + phaseOffset;
+            const rot2 = -t * 0.95 * speedBoost + phaseOffset;
+
+            // Outer segmented arc
+            ctx.strokeStyle = `rgba(${rgb}, ${it.hover ? 0.38 : 0.22})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rOuter, rot1, rot1 + Math.PI * 1.15);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, rOuter, rot1 + Math.PI * 1.35, rot1 + Math.PI * 1.85);
+            ctx.stroke();
+
+            // Inner dashed/tech ring
+            ctx.save();
+            ctx.setLineDash([3, 4]);
+            ctx.strokeStyle = `rgba(${rgb}, ${it.hover ? 0.34 : 0.18})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rInner, rot2, rot2 + Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // Orbiting telemetry node
+            const dotX = cx + Math.cos(rot1) * rOuter;
+            const dotY = cy + Math.sin(rot1) * rOuter;
+            ctx.fillStyle = `rgba(${rgb}, 0.85)`;
+            ctx.beginPath();
+            ctx.arc(dotX, dotY, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 5. Mini live spectrum bars along bottom-right
+            const barCount = 9;
+            const barW = 2.5;
+            const barGap = 4.5;
+            const startX = w - 14 - (barCount * barGap);
+            const baseY = h - 9;
+            for (let b = 0; b < barCount; b++) {
+                const wave = 0.5 + 0.5 * Math.sin(t * 3.1 * speedBoost + b * 0.65 + phaseOffset);
+                const bh = 3 + wave * 11;
+                ctx.fillStyle = `rgba(${rgb}, ${(0.16 + wave * 0.26).toFixed(2)})`;
+                ctx.fillRect(startX + b * barGap, baseY - bh, barW, bh);
+            }
+
+            // 6. Subtle HUD bottom-right bracket
+            const pad = 6;
+            const br = 7;
+            ctx.strokeStyle = `rgba(${rgb}, 0.35)`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(w - pad - br, h - pad);
+            ctx.lineTo(w - pad, h - pad);
+            ctx.lineTo(w - pad, h - pad - br);
+            ctx.stroke();
+        }
+
+        function isHidden() {
+            return document.hidden || bar.offsetParent === null || bar.style.display === 'none';
+        }
+
+        function loop(now) {
+            if (isHidden()) {
+                rafId = null;
+                return;
+            }
+            const t = (now - startTs) / 1000;
+            for (const it of items) drawCard(it, t);
+            if (!reducedMotion) {
+                rafId = requestAnimationFrame(loop);
+            } else {
+                rafId = null;
+            }
+        }
+
+        function ensureRunning() {
+            if (isHidden() || !items.length) {
+                if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                return;
+            }
+            if (reducedMotion) {
+                for (const it of items) drawCard(it, 0.8);
+            } else if (!rafId) {
+                rafId = requestAnimationFrame(loop);
+            }
+        }
+
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(() => {
+                for (const it of items) resizeItem(it);
+                ensureRunning();
+            }).observe(bar);
+        }
+        new MutationObserver(muts => {
+            const hasChildChange = muts.some(m => m.type === 'childList');
+            if (hasChildChange) bindCards();
+            else ensureRunning();
+        }).observe(bar, { childList: true, attributes: true, attributeFilter: ['style'] });
+
+        new MutationObserver(() => {
+            for (const it of items) resizeItem(it);
+            ensureRunning();
+        }).observe(document.body, { attributes: true, attributeFilter: ['data-view'] });
+
+        document.addEventListener('visibilitychange', () => ensureRunning());
+        bindCards();
+    }
+
+    function initStatsBarCanvas() {
+        initHudCardCanvasGrid($('#statsBar'), '.stat', '--stat-color');
+        initHudCardCanvasGrid($('.fault-kpi-grid'), '.fault-kpi-card', '--kpi-accent');
+    }
+
     /* =====================================================================
      * 9. Render Principal y Cambio de Pestaña
      * ================================================================== */
@@ -8852,6 +9112,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         bindThresholdInput('#thOverGbps', 'overGbps');
         initControlAccordions();
         initLossBannerCanvas();
+        initStatsBarCanvas();
 
         ['Ref', 'Curr'].forEach(W => {
             const btn = $('#date' + W + 'Btn');
