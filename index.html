@@ -1090,7 +1090,7 @@ html[data-theme="light"] .metric-header { color: #1e3a8a; }
 .status-badge.warn { background: rgba(251, 191, 36, .16); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, .4); }
 .status-badge.norm { background: rgba(52, 211, 153, .14); color: var(--accent-green); border: 1px solid rgba(52, 211, 153, .35); }
 .status-badge.over { background: rgba(96, 165, 250, .16); color: var(--accent-blue); border: 1px solid rgba(96, 165, 250, .4); }
-.status-badge.down { background: rgba(239, 68, 68, .14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, .45); }
+.status-badge.down { background: rgba(239, 68, 68, .26); color: #fecaca; border: 1px solid rgba(239, 68, 68, .75); font-weight: 700; box-shadow: 0 0 12px rgba(239, 68, 68, .28); }
 .status-badge.na { background: rgba(148, 163, 184, .14); color: var(--text-soft); border: 1px solid rgba(148, 163, 184, .35); }
 
 .loc-tag {
@@ -1797,8 +1797,11 @@ body[data-view="ALL"] #linkMatrixTable tbody tr.mx-crit td:first-child { box-sha
 body[data-view="ALL"] #linkMatrixTable tbody tr.mx-warn td:first-child { box-shadow: inset 3px 0 0 var(--accent-amber); }
 body[data-view="ALL"] #linkMatrixTable tbody tr.mx-over td:first-child { box-shadow: inset 3px 0 0 var(--accent-blue); }
 body[data-view="ALL"] #linkMatrixTable tbody tr.mx-norm td:first-child { box-shadow: inset 3px 0 0 rgba(52, 211, 153, .55); }
-body[data-view="ALL"] #linkMatrixTable tbody tr.mx-down td:first-child { box-shadow: inset 3px 0 0 #ef4444; }
-body[data-view="ALL"] #linkMatrixTable tbody tr.mx-down td { background: rgba(239, 68, 68, .04); }
+body[data-view="ALL"] #linkMatrixTable tbody tr.mx-down td:first-child { box-shadow: inset 4px 0 0 #ef4444; }
+body[data-view="ALL"] #linkMatrixTable tbody tr.mx-down td { background: rgba(239, 68, 68, .13); border-top: 1px solid rgba(239, 68, 68, .35); border-bottom-color: rgba(239, 68, 68, .35); }
+body[data-view="ALL"] #linkMatrixTable tbody tr.mx-down td:nth-child(2) { color: #fecaca; font-weight: 600; }
+body[data-view="ALL"] #linkMatrixTable tbody tr.mx-down td:nth-child(4) b { color: #fca5a5; }
+body[data-view="ALL"] #linkMatrixTable tbody tr.mx-down:hover td { background: rgba(239, 68, 68, .20); }
 body[data-view="ALL"] #linkMatrixTable tbody tr.mx-na td:first-child { box-shadow: inset 3px 0 0 rgba(148, 163, 184, .45); }
 body[data-view="ALL"] #linkMatrixTable tbody tr.mx-crit td { background: rgba(251, 113, 133, .045); }
 body[data-view="ALL"] #linkMatrixTable tbody tr:hover td { background: rgba(34, 211, 238, .07); }
@@ -3319,8 +3322,6 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                     <button type="button" class="btn" data-window="86400" aria-pressed="false">24 h</button>
                     <button type="button" class="btn" data-window="2592000" aria-pressed="false">30 d</button>
                     <span class="sep" aria-hidden="true"></span>
-                    <button type="button" class="btn" id="exportCsv">⬇ CSV</button>
-                    <button type="button" class="btn" id="exportJson">⬇ JSON</button>
                     <button type="button" class="btn" id="btnMaxDrop" title="Posicionar cursores en la mayor caída brusca detectada">🔍 Mayor caída</button>
                     <button type="button" class="btn" id="copySummary">⧉ Resumen</button>
                     <button type="button" class="btn btn-danger" id="clearData" title="Eliminar datos almacenados de esta vista">✕ Limpiar</button>
@@ -3401,9 +3402,9 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 <div class="dual-charts">
                     <div class="card">
                         <div class="chart-header">
-                            <span>Desglose del Pico: BTO + CNT (Gbit/s)</span>
+                            <span>Comparación de Máximos Independientes: BTO vs CNT (Gbit/s)</span>
                         </div>
-                        <div class="chart-sub">Contribución de cada localidad al pico total, comparada con el pico coincidente simultáneo</div>
+                        <div class="chart-sub">Máximo individual de cada localidad (pueden ocurrir en instantes distintos) frente al pico coincidente simultáneo</div>
                         <div class="chart-wrap rank">
                             <canvas id="peakWaterfallChart" role="img" aria-label="Desglose de contribución al pico BTO y CNT"></canvas>
                         </div>
@@ -3436,7 +3437,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                         <div class="chart-header">
                             <span>Timeline de Picos</span>
                         </div>
-                        <div class="chart-sub">Distribución temporal de todos los picos (≥80% del máximo) en la ventana activa</div>
+                        <div class="chart-sub">Distribución temporal de todos los picos (≥90% del máximo) en la ventana activa</div>
                         <div class="chart-wrap rank">
                             <canvas id="peakTimelineChart" role="img" aria-label="Timeline de picos detectados"></canvas>
                         </div>
@@ -3606,7 +3607,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                             <span id="faultChartExplain">Pasa el cursor sobre la curva o haz clic en un incidente para inspeccionar.</span>
                             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                                 <button type="button" class="fault-jump-btn" id="faultJumpLocBtn" style="display:none" onclick="jumpToFaultLocality()">↗ Abrir en localidad</button>
-                                <span class="telemetry-rule-badge" id="faultRuleBadge">Filtro nocturno activo (00:00–05:30)</span>
+                                <span class="telemetry-rule-badge" id="faultRuleBadge" title="Suprime descensos graduales nocturnos; las caídas abruptas sí se reportan">Filtro nocturno gradual (00:00–05:30)</span>
                             </div>
                         </div>
                     </div>
@@ -3618,8 +3619,8 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                                 <span class="incident-count-pill" id="faultIncidentCount">0 eventos</span>
                             </div>
                             <div class="incident-filter-bar" role="group" aria-label="Filtrar incidentes">
-                                <button type="button" class="incident-filter-btn active" data-inc-filter="assumed" onclick="setFaultIncidentFilter('assumed')">Con receptor</button>
-                                <button type="button" class="incident-filter-btn" data-inc-filter="all" onclick="setFaultIncidentFilter('all')">Todos</button>
+                                <button type="button" class="incident-filter-btn active" data-inc-filter="all" onclick="setFaultIncidentFilter('all')">Todos</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="assumed" onclick="setFaultIncidentFilter('assumed')">Con receptor</button>
                                 <button type="button" class="incident-filter-btn" data-inc-filter="active" onclick="setFaultIncidentFilter('active')">Activos</button>
                                 <button type="button" class="incident-filter-btn" data-inc-filter="abrupt" onclick="setFaultIncidentFilter('abrupt')">Caídas</button>
                                 <button type="button" class="incident-filter-btn" data-inc-filter="microcut" onclick="setFaultIncidentFilter('microcut')">Microcortes</button>
@@ -3706,9 +3707,6 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                             <button type="button" class="btn" data-mfilter="loss" aria-pressed="false">🔴 Solo con Pérdida</button>
                             <button type="button" class="btn" data-mfilter="down" aria-pressed="false">⛔ Sin Tráfico</button>
                             <button type="button" class="btn" data-mfilter="ok" aria-pressed="false">🟢 Sin Pérdida</button>
-                            <span class="sep" aria-hidden="true"></span>
-                            <button type="button" class="btn" id="exportConsCsv" title="Exportar la tabla de diagnóstico a CSV">⬇ Diagnóstico CSV</button>
-                            <button type="button" class="btn" id="exportConsJson" title="Exportar el diagnóstico completo a JSON">⬇ Diagnóstico JSON</button>
                         </div>
                     </div>
                     <div class="table-scroll" style="max-height:none">
@@ -3922,7 +3920,11 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             if (!raw) return;
             const prefs = JSON.parse(raw);
             if (prefs.thresholds) {
-                appState.locs.ALL.thresholds = Object.assign(appState.locs.ALL.thresholds, prefs.thresholds);
+                ['ALL', 'PEAKS', 'FAULTS'].forEach(k => {
+                    if (appState.locs[k]) {
+                        appState.locs[k].thresholds = Object.assign(appState.locs[k].thresholds, prefs.thresholds);
+                    }
+                });
             }
             if (prefs.metricKey) appState.locs.ALL.metricKey = prefs.metricKey;
             if (prefs.windowKey) appState.locs.ALL.windowKey = prefs.windowKey;
@@ -4045,6 +4047,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             throw new Error('Formato JSON inválido (se esperaba noc-telemetry-backup-v1).');
         }
         let totalImported = 0;
+        let syncedThresholds = null;
         for (const loc of ['BTO', 'CNT']) {
             const incoming = data.locs[loc];
             if (!incoming || !Array.isArray(incoming.rawRecords)) continue;
@@ -4059,6 +4062,13 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             }
             if (incoming.thresholds) {
                 s.thresholds = Object.assign(s.thresholds, incoming.thresholds);
+                if (!syncedThresholds) syncedThresholds = { ...s.thresholds };
+            }
+            if (incoming.metricKey && METRIC_META[incoming.metricKey]) {
+                s.metricKey = incoming.metricKey;
+            }
+            if (incoming.windowKey !== undefined && incoming.windowKey !== null) {
+                s.windowKey = incoming.windowKey;
             }
             if (merged.length) {
                 buildIndex(s, merged, 0);
@@ -4070,6 +4080,20 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 if (!appState.cloudReadOnly) await saveLocToDB(s);
                 totalImported += merged.length;
             }
+        }
+        const btoSrc = data.locs.BTO;
+        const cntSrc = data.locs.CNT;
+        const syncedMetric = (btoSrc && METRIC_META[btoSrc.metricKey]) ? btoSrc.metricKey : ((cntSrc && METRIC_META[cntSrc.metricKey]) ? cntSrc.metricKey : null);
+        const syncedWindow = (btoSrc && btoSrc.windowKey !== undefined) ? btoSrc.windowKey : ((cntSrc && cntSrc.windowKey !== undefined) ? cntSrc.windowKey : null);
+        if (syncedThresholds || syncedMetric || syncedWindow !== null) {
+            ['ALL', 'PEAKS', 'FAULTS'].forEach(k => {
+                if (appState.locs[k]) {
+                    if (syncedThresholds) appState.locs[k].thresholds = Object.assign(appState.locs[k].thresholds, syncedThresholds);
+                    if (syncedMetric) appState.locs[k].metricKey = syncedMetric;
+                    if (syncedWindow !== null) appState.locs[k].windowKey = syncedWindow;
+                }
+            });
+            if (!appState.cloudReadOnly) saveConsolidatedPrefs();
         }
         rebuildConsolidatedIndex();
         return { totalImported, exportedAt: data.exportedAt || null };
@@ -4173,15 +4197,15 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
 
     function parseRate(rawValue) {
         const s = String(rawValue || '').trim();
-        let m = s.match(/(\d[\d.,]*)\s*([KMGT])(?:b|bps)?/i);
+        let m = s.match(/(\d[\d.,]*)\s*([KMGT])(?:b|bps|b\/s|bits?\/s)?/i);
         if (m) {
             const v = parseNumber(m[1]);
             return isFinite(v) ? toGbit({ value: v, unit: m[2].toUpperCase() }) : null;
         }
-        m = s.match(/^(\d[\d.,]*)\s*(?:b|bps)?$/i);
+        m = s.match(/^(\d[\d.,]*)\s*(b|bps|b\/s|bits?\/s)?$/i);
         if (!m) return null;
         const v = parseNumber(m[1]);
-        return isFinite(v) ? toGbit({ value: v, unit: '' }) : null;
+        return isFinite(v) ? toGbit({ value: v, unit: m[2] ? '' : 'G' }) : null;
     }
 
     function parsePct(rawValue) {
@@ -4240,8 +4264,24 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         const cellsOf = line => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(x => x.trim());
 
         const flushPending = () => {
-            if (pending && pending.time && (pending.hasIn || pending.hasOut)) {
-                tableRecords.push(pending);
+            if (!pending || !pending.time) {
+                pending = null;
+                return;
+            }
+            const inVal = parseRate(pending.inRaw);
+            const outVal = parseRate(pending.outRaw);
+            if (inVal !== null || outVal !== null) {
+                tableRecords.push({
+                    res: pending.res,
+                    date: pending.date,
+                    time: pending.time,
+                    in: inVal,
+                    out: outVal,
+                    inUtil: parsePct(pending.inUtilRaw),
+                    outUtil: parsePct(pending.outUtilRaw),
+                    hasIn: inVal !== null,
+                    hasOut: outVal !== null
+                });
             }
             pending = null;
         };
@@ -4263,20 +4303,16 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             if (date && (inVal !== null || outVal !== null)) {
                 flushPending();
                 const resPart = c[0] || 'Recurso';
-                const inUtil = c.length >= 6 ? parsePct(c[5]) : null;
-                const outUtil = c.length >= 7 ? parsePct(c[6]) : null;
                 const inlineTimeMatch = c[1].match(/\b(\d{1,2}:\d{1,2}(?::\d{1,2})?)\b/);
                 const inlineTime = inlineTimeMatch ? normTime(inlineTimeMatch[1]) : null;
                 pending = {
                     res: resPart,
                     date,
                     time: inlineTime,
-                    in: inVal,
-                    out: outVal,
-                    inUtil,
-                    outUtil,
-                    hasIn: inVal !== null,
-                    hasOut: outVal !== null
+                    inRaw: c[3] || '',
+                    outRaw: c[4] || '',
+                    inUtilRaw: c.length >= 6 ? (c[5] || '') : '',
+                    outUtilRaw: c.length >= 7 ? (c[6] || '') : ''
                 };
                 continue;
             }
@@ -4285,6 +4321,10 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 if (c[0]) pending.res += c[0];
                 const timeCell = normTime(c[1]);
                 if (timeCell) pending.time = timeCell;
+                if (c[3]) pending.inRaw = (pending.inRaw ? pending.inRaw + ' ' : '') + c[3];
+                if (c[4]) pending.outRaw = (pending.outRaw ? pending.outRaw + ' ' : '') + c[4];
+                if (c.length >= 6 && c[5]) pending.inUtilRaw += c[5];
+                if (c.length >= 7 && c[6]) pending.outUtilRaw += c[6];
             }
         }
         flushPending();
@@ -4318,14 +4358,28 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         'RO_B_HW_CCS06_01 · GigabitEthernet8/0/3 Conexion Cantv (CNT-CHC)': 10
     };
 
-    function estimateInterfaceCap(name, rate, util, oppRate, oppUtil) {
-        if (util !== null && util > 0 && rate > 0) return rate / (util / 100);
-        if (oppUtil !== null && oppUtil > 0 && oppRate > 0) return oppRate / (oppUtil / 100);
+    function knownPhysicalCap(name) {
         if (KNOWN_CAPS_GBPS[name]) return KNOWN_CAPS_GBPS[name];
-        if (/Eth-Trunk/i.test(name)) return 20;
         if (/100GE/i.test(name)) return 100;
         if (/40GE/i.test(name)) return 40;
+        if (/Eth-Trunk/i.test(name)) return 20;
         if (/GigabitEthernet/i.test(name)) return 10;
+        return null;
+    }
+
+    function isAnomalousRate(name, rate, util) {
+        if (rate === null || rate === undefined || !isFinite(rate)) return false;
+        const cap = knownPhysicalCap(name);
+        if (cap !== null && rate > cap * 1.5) return true;
+        if (cap === null && rate >= 100 && util !== null && util !== undefined && util === 0) return true;
+        return false;
+    }
+
+    function estimateInterfaceCap(name, rate, util, oppRate, oppUtil) {
+        const known = knownPhysicalCap(name);
+        if (known !== null) return known;
+        if (util !== null && util > 0 && rate > 0) return rate / (util / 100);
+        if (oppUtil !== null && oppUtil > 0 && oppRate > 0) return oppRate / (oppUtil / 100);
         return null;
     }
 
@@ -4383,7 +4437,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
 
         const byKey = new Map();
         const resources = [];
-        let duplicates = 0, skipped = 0;
+        let duplicates = 0, skipped = 0, anomalies = 0;
 
         for (let i = 0; i < recs.length; i++) {
             const r = recs[i];
@@ -4397,11 +4451,25 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 byKey.set(sortKey, s);
             }
             if (s.res[r.res]) duplicates++;
+            let inVal = r.hasIn ? r.in : null;
+            let outVal = r.hasOut ? r.out : null;
+            let inUtil = r.inUtil;
+            let outUtil = r.outUtil;
+            if (isAnomalousRate(r.res, inVal, inUtil)) {
+                inVal = null;
+                inUtil = null;
+                anomalies++;
+            }
+            if (isAnomalousRate(r.res, outVal, outUtil)) {
+                outVal = null;
+                outUtil = null;
+                anomalies++;
+            }
             s.res[r.res] = {
-                in: r.hasIn ? r.in : null,
-                out: r.hasOut ? r.out : null,
-                inUtil: r.inUtil,
-                outUtil: r.outUtil
+                in: inVal,
+                out: outVal,
+                inUtil,
+                outUtil
             };
         }
 
@@ -4426,6 +4494,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             records: recs.length,
             duplicates,
             skipped,
+            anomalies,
             warnings: [],
             ms: parseMs || 0
         };
@@ -4482,6 +4551,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         const bothLoaded = sBto.samples.length > 0 && sCnt.samples.length > 0;
         const byKey = new Map();
         const samples = [];
+        const historicalMax = {};
         const usedBto = new Set();
         const usedCnt = new Set();
 
@@ -4506,14 +4576,24 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
 
             if (validBto) {
                 for (const r in validBto.res) {
-                    resMap[`[BTO] ${r}`] = validBto.res[r];
-                    filteredBtoRes[r] = validBto.res[r];
+                    const k = `[BTO] ${r}`;
+                    const rv = validBto.res[r];
+                    resMap[k] = rv;
+                    filteredBtoRes[r] = rv;
+                    if (!historicalMax[k]) historicalMax[k] = { in: 0, out: 0 };
+                    if (rv.in !== null && rv.in > historicalMax[k].in) historicalMax[k].in = rv.in;
+                    if (rv.out !== null && rv.out > historicalMax[k].out) historicalMax[k].out = rv.out;
                 }
             }
             if (validCnt) {
                 for (const r in validCnt.res) {
-                    resMap[`[CNT] ${r}`] = validCnt.res[r];
-                    filteredCntRes[r] = validCnt.res[r];
+                    const k = `[CNT] ${r}`;
+                    const rv = validCnt.res[r];
+                    resMap[k] = rv;
+                    filteredCntRes[r] = rv;
+                    if (!historicalMax[k]) historicalMax[k] = { in: 0, out: 0 };
+                    if (rv.in !== null && rv.in > historicalMax[k].in) historicalMax[k].in = rv.in;
+                    if (rv.out !== null && rv.out > historicalMax[k].out) historicalMax[k].out = rv.out;
                 }
             }
 
@@ -4526,7 +4606,19 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 btoCntSkew = Math.abs(validBto.sortKey - validCnt.sortKey);
             }
 
-            const isComplete = bothLoaded ? (!!validBto && !!(validCnt)) : true;
+            const missingBtoLinks = validBto
+                ? sBto.resources.filter(r => !validBto.res || !validBto.res[r] || (validBto.res[r].in === null && validBto.res[r].out === null))
+                : (sBto.samples.length ? sBto.resources.slice() : []);
+            const missingCntLinks = validCnt
+                ? sCnt.resources.filter(r => !validCnt.res || !validCnt.res[r] || (validCnt.res[r].in === null && validCnt.res[r].out === null))
+                : (sCnt.samples.length ? sCnt.resources.slice() : []);
+            const allLinksPresent = missingBtoLinks.length === 0 && missingCntLinks.length === 0;
+            const isComplete = (bothLoaded ? (!!validBto && !!validCnt) : true) && allLinksPresent;
+            const missingParts = [];
+            if (bothLoaded && !validBto) missingParts.push('BTO');
+            else if (missingBtoLinks.length) missingParts.push(`BTO (${missingBtoLinks.length} enlace${missingBtoLinks.length > 1 ? 's' : ''})`);
+            if (bothLoaded && !validCnt) missingParts.push('CNT');
+            else if (missingCntLinks.length) missingParts.push(`CNT (${missingCntLinks.length} enlace${missingCntLinks.length > 1 ? 's' : ''})`);
             const sampleObj = {
                 sortKey: sk,
                 date: refMetaSample.date,
@@ -4538,7 +4630,9 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 total: grandTotal,
                 _btoCntSkew: btoCntSkew,
                 _isComplete: isComplete,
-                _missingNode: bothLoaded && !isComplete ? (!validBto ? 'BTO' : 'CNT') : null
+                _missingBto: (bothLoaded && !validBto) || missingBtoLinks.length > 0,
+                _missingCnt: (bothLoaded && !validCnt) || missingCntLinks.length > 0,
+                _missingNode: !isComplete ? (missingParts.join(' + ') || 'enlace') : null
             };
             byKey.set(sk, sampleObj);
             samples.push(sampleObj);
@@ -4550,6 +4644,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         sAll.hasDates = hasDates;
         sAll.resources = linkCatalog.map(x => x.key);
         sAll.linkCatalog = linkCatalog;
+        sAll.historicalMax = historicalMax;
         sAll.samples = samples;
         sAll.byKey = byKey;
         sAll.sortKeys = samples.map(x => x.sortKey);
@@ -4647,6 +4742,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 date = s.samples[s.samples.length - 1].date;
                 dEl.value = date;
                 s.inputs['date' + W] = date;
+                appState.sharedInputs['date' + W] = date;
             }
             const wanted = dayIndexOf(date) * SECS_DAY + secsOfDay(t);
             const hit = nearestSample(s, wanted);
@@ -4678,17 +4774,26 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         if (s.windowKey === 'all') return { from: 0, to: n - 1 };
 
         const span = +s.windowKey;
-        const last = s.samples[n - 1];
-        let from = n - 1;
-        for (let i = n - 2; i >= 0; i--) {
+        let to = n - 1;
+        if (s.active && s.active.curr) {
+            const currIdx = s.labelIndex
+                ? s.labelIndex.get(s.active.curr.label)
+                : s.samples.indexOf(s.active.curr);
+            if (currIdx !== undefined && currIdx >= 0 && currIdx < n) {
+                to = currIdx;
+            }
+        }
+        const anchor = s.samples[to];
+        let from = to;
+        for (let i = to - 1; i >= 0; i--) {
             const cur = s.samples[i];
             const d = s.hasDates
-                ? (last.sortKey - cur.sortKey)
-                : ((last.sortKey - cur.sortKey + SECS_DAY) % SECS_DAY);
+                ? (anchor.sortKey - cur.sortKey)
+                : ((anchor.sortKey - cur.sortKey + SECS_DAY) % SECS_DAY);
             if (d > span) break;
             from = i;
         }
-        return { from, to: n - 1 };
+        return { from, to };
     }
 
     /* =====================================================================
@@ -4721,7 +4826,8 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
 
             const hasBoth = (vRef !== null && vRef !== undefined) && (vCurr !== null && vCurr !== undefined);
             const delta = hasBoth ? (vCurr - vRef) : null;
-            const pct = (hasBoth && vRef !== 0) ? ((delta / vRef) * 100) : (hasBoth && delta > 0 ? 100 : (hasBoth ? 0 : null));
+            const pct = (hasBoth && Math.abs(vRef) >= 0.01) ? ((delta / vRef) * 100) : null;
+            const histMax = (sAll.historicalMax && sAll.historicalMax[item.key]) ? sAll.historicalMax[item.key][dir] : 0;
 
             let stateCode = 'norm';
             let stateLabel = '🟢 SIN PÉRDIDA (NORMAL)';
@@ -4730,21 +4836,19 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             if (!hasBoth) {
                 stateCode = 'na';
                 stateLabel = '⚪ DATO INCOMPLETO';
-            } else if (vCurr === 0 && vRef === 0) {
+            } else if (vCurr < 0.001 && (vRef >= 0.01 || histMax >= 0.01)) {
                 stateCode = 'down';
                 stateLabel = '⛔ SIN TRÁFICO / CAÍDA';
-            } else if (delta < 0 && Math.abs(delta) >= minGbps && Math.abs(pct) >= minPct) {
+                isLoss = true;
+            } else if (delta < 0 && Math.abs(delta) >= minGbps && pct !== null && Math.abs(pct) >= minPct) {
                 stateCode = 'crit';
                 stateLabel = '🔴 CON PÉRDIDA CRÍTICA';
                 isLoss = true;
-            } else if (delta < 0 && (Math.abs(delta) >= minGbps || Math.abs(pct) >= minPct)) {
+            } else if (delta < 0 && (Math.abs(delta) >= minGbps || (pct !== null && Math.abs(pct) >= minPct))) {
                 stateCode = 'warn';
                 stateLabel = '🟡 PÉRDIDA LEVE / UMBRAL';
                 isLoss = true;
-            } else if (vCurr === 0 && vRef > 0) {
-                stateCode = 'down';
-                stateLabel = '⛔ SIN TRÁFICO / CAÍDA';
-            } else if (delta > 0 && pct >= minOverPct && delta >= minOverGbps) {
+            } else if (delta > 0 && pct !== null && pct >= minOverPct && delta >= minOverGbps) {
                 stateCode = 'over';
                 stateLabel = '🔵 INCREMENTO / DESBORDE';
             }
@@ -4803,7 +4907,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             const detail = [missRef, missCurr].filter(Boolean).join(' · ');
             banner.classList.remove('loss', 'warn', 'gain', 'flat');
             banner.classList.add('warn');
-            statusEl.textContent = '⚠ MUESTRA INCOMPLETA (FALTA UN NODO)';
+            statusEl.textContent = '⚠ MUESTRA INCOMPLETA';
             deltaEl.textContent = 'Comparación pausada';
             pctEl.textContent = `${detail} — evita falsa caída`;
             return;
@@ -4885,17 +4989,21 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         }
     }
 
-    function rowPair(label, refVal, currVal, refUtil, currUtil) {
+    function rowPair(label, refVal, currVal, refUtil, currUtil, incompleteReason) {
         const hasRef = refVal !== null && refVal !== undefined && isFinite(refVal);
         const hasCurr = currVal !== null && currVal !== undefined && isFinite(currVal);
         const val = (v, ok) => ok ? `${v.toFixed(3)}<small>G</small>` : 'sin dato';
 
         let pill;
-        if (hasRef && hasCurr) {
+        if (incompleteReason) {
+            pill = `<span class="delta-pill na">⚠ ${esc(incompleteReason)}</span>`;
+        } else if (hasRef && hasCurr) {
             const d = currVal - refVal;
             const cls = Math.abs(d) < 0.001 ? 'flat' : (d > 0 ? 'pos' : 'neg');
             const arrow = cls === 'flat' ? '■' : (d > 0 ? '▲' : '▼');
-            const pct = refVal !== 0 ? `<em>${d >= 0 ? '+' : ''}${(d / refVal * 100).toFixed(1)}%</em>` : '';
+            const pct = Math.abs(refVal) >= 0.01
+                ? `<em>${d >= 0 ? '+' : ''}${(d / refVal * 100).toFixed(2)}%</em>`
+                : (Math.abs(d) >= 0.001 ? '<em>n/a (base≈0)</em>' : '');
             const tagText = d < -0.001 ? 'Pérdida: ' : (d > 0.001 ? 'Ganancia: ' : '');
             pill = `<span class="delta-pill ${cls}" title="Actual − Pasado">${arrow} ${tagText}${d >= 0 ? '+' : ''}${d.toFixed(3)} G ${pct}</span>`;
         } else {
@@ -4951,24 +5059,30 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             if (ref && curr) {
                 const dir = getActiveFlowDirection();
                 const dirTag = dir === 'out' ? 'Out' : 'In';
-                const btoCurrVal = curr.btoTotal[dir] || 0;
-                const cntCurrVal = curr.cntTotal[dir] || 0;
+                const btoRaw = curr.btoTotal[dir];
+                const cntRaw = curr.cntTotal[dir];
+                const btoCurrVal = (btoRaw !== null && btoRaw !== undefined) ? btoRaw : 0;
+                const cntCurrVal = (cntRaw !== null && cntRaw !== undefined) ? cntRaw : 0;
                 const sumCurrVal = btoCurrVal + cntCurrVal;
                 const pctBto = sumCurrVal > 0 ? (btoCurrVal / sumCurrVal * 100) : 50;
                 const pctCnt = sumCurrVal > 0 ? (cntCurrVal / sumCurrVal * 100) : 50;
 
+                const totalIncomplete = (ref._isComplete === false || curr._isComplete === false) ? 'dato incompleto' : '';
+                const btoIncomplete = (ref._missingBto || curr._missingBto) ? 'dato incompleto (BTO)' : '';
+                const cntIncomplete = (ref._missingCnt || curr._missingCnt) ? 'dato incompleto (CNT)' : '';
+
                 const btoLinkCount = s.linkCatalog ? s.linkCatalog.filter(x => x.loc === 'BTO').length : appState.locs.BTO.resources.length;
                 const cntLinkCount = s.linkCatalog ? s.linkCatalog.filter(x => x.loc === 'CNT').length : appState.locs.CNT.resources.length;
 
-                let body = rowPair('Total Inbound (BTO + CNT)', ref.total.in, curr.total.in, ref.total.inUtil, curr.total.inUtil);
+                let body = rowPair('Total Inbound (BTO + CNT)', ref.total.in, curr.total.in, ref.total.inUtil, curr.total.inUtil, totalIncomplete);
                 if (ref.total.out !== null || curr.total.out !== null) {
-                    body += rowPair('Total Outbound (BTO + CNT)', ref.total.out, curr.total.out, ref.total.outUtil, curr.total.outUtil);
+                    body += rowPair('Total Outbound (BTO + CNT)', ref.total.out, curr.total.out, ref.total.outUtil, curr.total.outUtil, totalIncomplete);
                 }
 
                 body += `<div class="split-bar-wrap">
                     <div class="split-labels">
-                        <span style="color:var(--accent-cyan)">BTO (${dirTag}): ${pctBto.toFixed(1)}% (${btoCurrVal.toFixed(2)} G)</span>
-                        <span style="color:var(--accent-purple)">CNT (${dirTag}): ${pctCnt.toFixed(1)}% (${cntCurrVal.toFixed(2)} G)</span>
+                        <span style="color:var(--accent-cyan)">BTO (${dirTag}): ${pctBto.toFixed(1)}% (${btoRaw !== null && btoRaw !== undefined ? btoRaw.toFixed(2) + ' G' : 'sin dato'})</span>
+                        <span style="color:var(--accent-purple)">CNT (${dirTag}): ${pctCnt.toFixed(1)}% (${cntRaw !== null && cntRaw !== undefined ? cntRaw.toFixed(2) + ' G' : 'sin dato'})</span>
                     </div>
                     <div class="split-track">
                         <div class="split-bto" style="width:${pctBto.toFixed(1)}%"></div>
@@ -4990,8 +5104,8 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                         <span>Subtotal Localidad BTO</span>
                         <span class="tag">${btoLinkCount} enlaces</span>
                     </div>
-                    ${rowPair('Inbound BTO', ref.btoTotal.in, curr.btoTotal.in, ref.btoTotal.inUtil, curr.btoTotal.inUtil)}
-                    ${rowPair('Outbound BTO', ref.btoTotal.out, curr.btoTotal.out, ref.btoTotal.outUtil, curr.btoTotal.outUtil)}
+                    ${rowPair('Inbound BTO', ref.btoTotal.in, curr.btoTotal.in, ref.btoTotal.inUtil, curr.btoTotal.inUtil, btoIncomplete)}
+                    ${rowPair('Outbound BTO', ref.btoTotal.out, curr.btoTotal.out, ref.btoTotal.outUtil, curr.btoTotal.outUtil, btoIncomplete)}
                 </div>`;
 
                 // Tarjeta 3: Subtotal Localidad CNT (corregido)
@@ -5000,8 +5114,8 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                         <span>Subtotal Localidad CNT</span>
                         <span class="tag">${cntLinkCount} enlaces</span>
                     </div>
-                    ${rowPair('Inbound CNT', ref.cntTotal.in, curr.cntTotal.in, ref.cntTotal.inUtil, curr.cntTotal.inUtil)}
-                    ${rowPair('Outbound CNT', ref.cntTotal.out, curr.cntTotal.out, ref.cntTotal.outUtil, curr.cntTotal.outUtil)}
+                    ${rowPair('Inbound CNT', ref.cntTotal.in, curr.cntTotal.in, ref.cntTotal.inUtil, curr.cntTotal.inUtil, cntIncomplete)}
+                    ${rowPair('Outbound CNT', ref.cntTotal.out, curr.cntTotal.out, ref.cntTotal.outUtil, curr.cntTotal.outUtil, cntIncomplete)}
                 </div>`;
             }
             container.innerHTML = html;
@@ -5042,6 +5156,10 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
 
             const activeRefVal = dir === 'out' ? outRef : inRef;
             const activeCurrVal = dir === 'out' ? outCurr : inCurr;
+            const allHist = appState.locs.ALL && appState.locs.ALL.historicalMax;
+            const histKey = `[${s.locName}] ${resName}`;
+            const histMax = (allHist && allHist[histKey]) ? allHist[histKey][dir] : 0;
+            const isDownLink = activeCurrVal !== null && isFinite(activeCurrVal) && activeCurrVal < 0.001 && ((activeRefVal !== null && activeRefVal >= 0.01) || histMax >= 0.01);
             let isCritDrop = false;
             if (activeRefVal !== null && activeCurrVal !== null && isFinite(activeRefVal) && isFinite(activeCurrVal)) {
                 const d = activeCurrVal - activeRefVal;
@@ -5050,16 +5168,17 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                     isCritDrop = true;
                 }
             }
+            const isAlertCard = isCritDrop || isDownLink;
 
             let body = rowPair('Inbound (Descarga)', inRef, inCurr, inUtilRef, inUtilCurr);
             if (outRef !== null || outCurr !== null) {
                 body += rowPair('Outbound (Subida)', outRef, outCurr, outUtilRef, outUtilCurr);
             }
 
-            html += `<div class="metric-card${isCritDrop ? ' crit-drop' : ''}" style="--card-accent:${isCritDrop ? 'var(--accent-pink)' : accent}">
+            html += `<div class="metric-card${isAlertCard ? ' crit-drop' : ''}" style="--card-accent:${isAlertCard ? 'var(--accent-pink)' : accent}">
                 <div class="metric-header">
                     <span>${esc(resName)}</span>
-                    <span class="${isCritDrop ? 'crit-tag' : 'tag'}">${isCritDrop ? '⚠ PÉRDIDA' : esc(s.locName)}</span>
+                    <span class="${isAlertCard ? 'crit-tag' : 'tag'}">${isDownLink ? '⛔ SIN TRÁFICO' : (isCritDrop ? '⚠ PÉRDIDA' : esc(s.locName))}</span>
                 </div>
                 ${body}
             </div>`;
@@ -5121,9 +5240,10 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             const currTot = s.active.curr ? s.active.curr.total[dir] : null;
             const refTot = s.active.ref ? s.active.ref.total[dir] : null;
 
-            const lossLinks = linkRows.filter(r => r.isLoss);
+            const lossLinks = linkRows.filter(r => r.isLoss && r.stateCode !== 'down');
             const downLinks = linkRows.filter(r => r.stateCode === 'down');
-            const worstLink = lossLinks.length ? lossLinks[0] : (linkRows.length ? linkRows[0] : null);
+            const affectedLinks = linkRows.filter(r => r.isLoss || r.stateCode === 'down');
+            const worstLink = affectedLinks.length ? affectedLinks[0] : (linkRows.length ? linkRows[0] : null);
             const okCount = linkRows.filter(r => !r.isLoss && r.stateCode !== 'down' && r.delta !== null).length;
 
             const totValHtml = currTot !== null ? `${currTot.toFixed(2)}<small>G</small>` : '—';
@@ -5135,23 +5255,34 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                     : 'Esperando datos BTO + CNT');
 
             const worstValHtml = (worstLink && worstLink.delta !== null && worstLink.delta < 0)
-                ? `${worstLink.delta.toFixed(3)}<small>G (${worstLink.pct.toFixed(1)}%)</small>`
+                ? `${worstLink.delta.toFixed(3)}<small>G${worstLink.pct !== null ? ` (${worstLink.pct.toFixed(1)}%)` : ''}</small>`
                 : '0.000<small>G</small>';
             const worstSub = (worstLink && worstLink.delta !== null && worstLink.delta < 0)
                 ? `[${worstLink.loc}] ${worstLink.shortName}`
                 : 'Ningún enlace presenta caída';
 
+            const affectedSub = (lossLinks.length && downLinks.length)
+                ? `${lossLinks.length} por umbral · ${downLinks.length} sin tráfico / caída`
+                : (lossLinks.length ? 'Superan umbral de caída' : (downLinks.length ? `${downLinks.length} sin tráfico / caída` : 'Todos los enlaces estables'));
+
             bar.innerHTML =
                 stat('Tráfico Total (BTO+CNT)', 'var(--accent-green)', totValHtml, totSub) +
-                stat('Enlace con Mayor Pérdida', worstLink && worstLink.isLoss ? 'var(--accent-pink)' : 'var(--accent-cyan)', worstValHtml, worstSub) +
-                stat('Enlaces con Pérdida', lossLinks.length ? 'var(--accent-pink)' : 'var(--accent-green)', `${lossLinks.length}<small>/${linkRows.length}</small>`,
-                    lossLinks.length ? 'Superan umbral de caída' : 'Todos los enlaces estables') +
+                stat('Enlace con Mayor Pérdida', worstLink && (worstLink.isLoss || worstLink.stateCode === 'down') ? 'var(--accent-pink)' : 'var(--accent-cyan)', worstValHtml, worstSub) +
+                stat('Enlaces con Pérdida', affectedLinks.length ? 'var(--accent-pink)' : 'var(--accent-green)', `${affectedLinks.length}<small>/${linkRows.length}</small>`, affectedSub) +
                 stat('Enlaces Sin Pérdida', 'var(--accent-blue)', `${okCount}<small>/${linkRows.length}</small>`,
-                    downLinks.length ? `${downLinks.length} sin tráfico / caída` : 'Operando en rango normal');
+                    'Operando en rango normal');
             return;
         }
 
-        const { from, to } = viewRange();
+        let { from, to } = viewRange();
+        if (s.zoom && s.keep && s.keep.length) {
+            const z0 = s.keep[Math.max(0, Math.floor(s.zoom.from))];
+            const z1 = s.keep[Math.min(s.keep.length - 1, Math.ceil(s.zoom.to))];
+            if (z0 !== undefined && z1 !== undefined && z1 >= z0) {
+                from = Math.max(from, z0);
+                to = Math.min(to, z1);
+            }
+        }
         const slice = s.samples.slice(from, to + 1);
         const vals = [];
         for (let i = 0; i < slice.length; i++) {
@@ -5161,32 +5292,43 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
 
         if (!vals.length) {
             bar.innerHTML =
-                stat('Pico ' + meta.title, 'var(--accent-green)', '—', 'Sin datos') +
-                stat('Promedio ' + meta.title, 'var(--accent-cyan)', '—', 'Sin datos') +
-                stat('Mínimo ' + meta.title, 'var(--accent-pink)', '—', 'Sin datos') +
-                stat('Muestras (' + s.locName + ')', 'var(--accent-blue)', '—', 'Sin datos');
+                stat('Pico (' + s.locName + ')', 'var(--accent-green)', '—', 'Sin datos') +
+                stat('Mínimo', 'var(--accent-pink)', '—', 'Sin datos') +
+                stat(`Inbound Consolidado (${s.locName})`, 'var(--accent-cyan)', '—', 'Sin datos') +
+                stat(`Outbound Consolidado (${s.locName})`, 'var(--accent-purple)', '—', 'Sin datos');
             return;
         }
 
-        let max = vals[0], min = vals[0], sum = 0;
+        let max = vals[0], min = vals[0];
         for (let i = 0; i < vals.length; i++) {
             const v = vals[i].v;
             if (v > max.v) max = vals[i];
             if (v < min.v) min = vals[i];
-            sum += v;
         }
-        const avg = sum / vals.length;
 
-        const firstWin = slice[0];
-        const lastWin = slice[slice.length - 1];
-        const multiDay = s.hasDates && firstWin && lastWin && firstWin.date !== lastWin.date;
+        const currAct = s.active && s.active.curr;
+        const refAct = s.active && s.active.ref;
+        const fmtConsCard = (label, color, dirKey) => {
+            const cVal = currAct && currAct.total ? currAct.total[dirKey] : null;
+            const rVal = refAct && refAct.total ? refAct.total[dirKey] : null;
+            const valHtml = (cVal !== null && cVal !== undefined && isFinite(cVal))
+                ? `${cVal.toFixed(2)}<small>G</small>`
+                : '—';
+            let sub = 'Sin referencia';
+            if (cVal !== null && cVal !== undefined && rVal !== null && rVal !== undefined && isFinite(cVal) && isFinite(rVal)) {
+                const d = cVal - rVal;
+                sub = `Ref: ${rVal.toFixed(2)} G (${d >= 0 ? '+' : ''}${d.toFixed(2)} G)`;
+            } else if (rVal !== null && rVal !== undefined && isFinite(rVal)) {
+                sub = `Ref: ${rVal.toFixed(2)} G`;
+            }
+            return stat(label, color, valHtml, sub);
+        };
 
         bar.innerHTML =
             stat('Pico (' + s.locName + ')', 'var(--accent-green)', `${max.v.toFixed(meta.dec)}<small>${meta.unit}</small>`, labelShort(s, max.s)) +
-            stat('Promedio', 'var(--accent-cyan)', `${avg.toFixed(meta.dec)}<small>${meta.unit}</small>`, meta.title) +
             stat('Mínimo', 'var(--accent-pink)', `${min.v.toFixed(meta.dec)}<small>${meta.unit}</small>`, labelShort(s, min.s)) +
-            stat('Muestras (' + s.locName + ')', 'var(--accent-blue)', `${vals.length}<small>/${s.samples.length}</small>`,
-                `${labelShort(s, firstWin, multiDay)} → ${labelShort(s, lastWin, multiDay)}`);
+            fmtConsCard(`Inbound Consolidado (${s.locName})`, 'var(--accent-cyan)', 'in') +
+            fmtConsCard(`Outbound Consolidado (${s.locName})`, 'var(--accent-purple)', 'out');
     }
 
     /* =====================================================================
@@ -5355,28 +5497,69 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         }
     };
 
+    const downRowHighlightPlugin = {
+        id: 'downRowHighlight',
+        beforeDatasetsDraw(chart) {
+            const ds = chart.data.datasets[0];
+            if (!ds || !ds.states || !ds.states.length) return;
+            const meta = chart.getDatasetMeta(0);
+            const a = chart.chartArea;
+            if (!a || !meta || !meta.data.length) return;
+            const ctx = chart.ctx;
+            const rowH = (a.bottom - a.top) / Math.max(1, ds.states.length) * 0.84;
+            ds.states.forEach((stCode, i) => {
+                if (stCode !== 'down') return;
+                const el = meta.data[i];
+                if (!el || !isFinite(el.y)) return;
+                const y0 = el.y - rowH / 2;
+                ctx.save();
+                ctx.fillStyle = 'rgba(239, 68, 68, .14)';
+                ctx.fillRect(a.left, y0, a.right - a.left, rowH);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(a.left, y0, 4, rowH);
+                ctx.strokeStyle = 'rgba(239, 68, 68, .42)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(a.left, y0); ctx.lineTo(a.right, y0);
+                ctx.moveTo(a.left, y0 + rowH); ctx.lineTo(a.right, y0 + rowH);
+                ctx.stroke();
+                ctx.restore();
+            });
+        }
+    };
+
     const valueLabelsPlugin = {
         id: 'valueLabels',
         afterDatasetsDraw(chart, args, opts) {
             if (!opts || !opts.fmt) return;
             const ctx = chart.ctx;
             const tc = themeColors();
+            const xScale = chart.scales && chart.scales.x;
             chart.data.datasets.forEach((ds, di) => {
                 const meta = chart.getDatasetMeta(di);
                 if (meta.hidden) return;
                 meta.data.forEach((el, i) => {
                     const v = ds.data[i];
-                    if (v === null || v === undefined || !isFinite(v) || !isFinite(el.x) || !isFinite(el.y)) return;
+                    const isDown = ds.states && ds.states[i] === 'down';
+                    if (!isFinite(el.y)) return;
+                    if ((v === null || v === undefined || !isFinite(v) || !isFinite(el.x)) && !isDown) return;
                     ctx.save();
                     ctx.font = '700 10.5px Inter, system-ui, sans-serif';
-                    ctx.fillStyle = tc.text;
+                    ctx.fillStyle = isDown ? '#fca5a5' : tc.text;
                     ctx.textBaseline = 'middle';
-                    const txt = opts.fmt(v, i);
-                    const w = ctx.measureText(txt).width;
-                    if (v < 0) {
-                        if (el.x - 7 - w >= chart.chartArea.left) { ctx.textAlign = 'right'; ctx.fillText(txt, el.x - 7, el.y); }
-                        else { ctx.textAlign = 'left'; ctx.fillText(txt, (isFinite(el.base) ? el.base : el.x) + 8, el.y); }
-                    } else { ctx.textAlign = 'left'; ctx.fillText(txt, el.x + 7, el.y); }
+                    if (v === null || v === undefined || !isFinite(v)) {
+                        const x0 = xScale ? xScale.getPixelForValue(0) : chart.chartArea.left;
+                        ctx.textAlign = 'left';
+                        ctx.fillText('⛔ SIN TRÁFICO', x0 + 7, el.y);
+                    } else {
+                        const baseTxt = opts.fmt(v, i);
+                        const txt = isDown ? (Math.abs(v) < 0.0005 ? `⛔ SIN TRÁFICO · ${baseTxt}` : `${baseTxt} · ⛔ SIN TRÁFICO`) : baseTxt;
+                        const w = ctx.measureText(txt).width;
+                        if (v < 0) {
+                            if (el.x - 7 - w >= chart.chartArea.left) { ctx.textAlign = 'right'; ctx.fillText(txt, el.x - 7, el.y); }
+                            else { ctx.textAlign = 'left'; ctx.fillText(txt, (isFinite(el.base) ? el.base : el.x) + 8, el.y); }
+                        } else { ctx.textAlign = 'left'; ctx.fillText(txt, el.x + 7, el.y); }
+                    }
                     ctx.restore();
                 });
             });
@@ -5457,7 +5640,11 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                         grid: { display: false },
                         border: { color: '#1c2740' },
                         ticks: {
-                            color: '#9db0cf', font: { size: 11, weight: '600' }, padding: 6,
+                            color: ctx => {
+                                const ds = ctx.chart && ctx.chart.data && ctx.chart.data.datasets[0];
+                                return (ds && ds.states && ds.states[ctx.index] === 'down') ? '#fca5a5' : '#9db0cf';
+                            },
+                            font: { size: 11, weight: '600' }, padding: 6,
                             callback: function (v) { return this.getLabelForValue(v); }
                         }
                     }
@@ -5487,7 +5674,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                     }
                 }
             },
-            plugins: [refLinesPlugin, valueLabelsPlugin, emptyStatePlugin]
+            plugins: [downRowHighlightPlugin, refLinesPlugin, valueLabelsPlugin, emptyStatePlugin]
         });
     }
 
@@ -6247,7 +6434,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: false,
-                events: ['click'],
+                events: ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'],
                 interaction: { mode: 'index', intersect: false },
                 scales: {
                     x: {
@@ -6330,7 +6517,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: false,
-                events: ['click'],
+                events: ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'],
                 interaction: { mode: 'index', intersect: false },
                 scales: {
                     x: {
@@ -6659,9 +6846,9 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         const activePeak = (dir === 'out') ? coincOut : coincIn;
         const maxVal = activePeak.val;
 
-        // Timeline: picos ≥80% del máximo (usando sortKey absoluto para formatear fecha/hora en el eje X)
+        // Timeline: picos ≥90% del máximo (unificado con KPI Duración Pico; usando sortKey absoluto para formatear fecha/hora en el eje X)
         if (maxVal > 0) {
-            const threshold = maxVal * 0.8;
+            const threshold = maxVal * 0.9;
             for (let i = 0; i < slice.length; i++) {
                 const smp = slice[i];
                 if (smp.total && smp.total[dir] !== null && smp.total[dir] >= threshold) {
@@ -6692,14 +6879,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         // Ratio Pico/Promedio
         const ratio = (maxVal > 0 && avgVal > 0) ? (maxVal / avgVal) : null;
 
-        // Duración del pico (≥90% del máximo) usando mediana de intervalos consecutivos
-        let durationSamples = 0;
-        if (maxVal > 0) {
-            const durThreshold = maxVal * 0.9;
-            for (let i = 0; i < allValues.length; i++) {
-                if (allValues[i] >= durThreshold) durationSamples++;
-            }
-        }
+        // Mediana de intervalos consecutivos para calcular duración
         const intervalDiffs = [];
         for (let i = 1; i < slice.length; i++) {
             const d = slice[i].sortKey - slice[i - 1].sortKey;
@@ -6709,6 +6889,33 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         if (intervalDiffs.length > 0) {
             intervalDiffs.sort((a, b) => a - b);
             sampleIntervalSec = intervalDiffs[Math.floor(intervalDiffs.length / 2)];
+        }
+
+        // Duración del pico (≥90% del máximo): racha contigua más larga y total de muestras ≥90%
+        let durationSamples = 0;
+        let totalDurationSamples = 0;
+        if (maxVal > 0) {
+            const durThreshold = maxVal * 0.9;
+            const maxGapSec = sampleIntervalSec * 1.5;
+            let curStreak = 0;
+            let prevHitKey = null;
+            for (let i = 0; i < slice.length; i++) {
+                const smp = slice[i];
+                const v = smp.total ? smp.total[dir] : null;
+                if (v !== null && v !== undefined && v >= durThreshold) {
+                    totalDurationSamples++;
+                    if (prevHitKey !== null && (smp.sortKey - prevHitKey) <= maxGapSec) {
+                        curStreak++;
+                    } else {
+                        curStreak = 1;
+                    }
+                    prevHitKey = smp.sortKey;
+                    if (curStreak > durationSamples) durationSamples = curStreak;
+                } else {
+                    curStreak = 0;
+                    prevHitKey = null;
+                }
+            }
         }
         const durationSec = durationSamples * sampleIntervalSec;
 
@@ -6815,7 +7022,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                     // Timeline del período anterior (desplazado al rango X actual para superposición visual)
                     const prevTimeline = [];
                     if (prevMax !== null && prevMax > 0) {
-                        const prevThreshold = prevMax * 0.8;
+                        const prevThreshold = prevMax * 0.9;
                         const shiftX = spanSecs;
                         for (let i = 0; i < prevSlice.length; i++) {
                             const smp = prevSlice[i];
@@ -6863,6 +7070,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             avgVal,
             ratio,
             durationSamples,
+            totalDurationSamples,
             durationSec,
             stdDev,
             top5Values,
@@ -6931,7 +7139,9 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         if (kpiPeakOutSub) kpiPeakOutSub.textContent = peaks.coincOut.label !== '—' ? `⚡ ${peaks.coincOut.label}` : 'Sin datos';
         if (kpiRatio) kpiRatio.textContent = peaks.ratio !== null ? peaks.ratio.toFixed(2) + 'x' : '—';
         if (kpiDuration) kpiDuration.textContent = fmtDuration(peaks.durationSec);
-        if (kpiDurationSub) kpiDurationSub.textContent = peaks.durationSamples > 0 ? `${peaks.durationSamples} muestras ≥90%` : 'Sin datos';
+        if (kpiDurationSub) kpiDurationSub.textContent = peaks.durationSamples > 0
+            ? `Racha máx: ${peaks.durationSamples} muestras (${peaks.totalDurationSamples} total ≥90%)`
+            : 'Sin datos';
         if (kpiDiversity) kpiDiversity.textContent = peaks.divPct !== null ? peaks.divPct.toFixed(1) + '%' : '—';
         if (kpiDiversitySub) kpiDiversitySub.textContent = peaks.divAbs !== null ? `Brecha: +${peaks.divAbs.toFixed(3)} G` : 'Sin datos';
 
@@ -6992,11 +7202,19 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 peakWaterfallChart.update('none');
             } else {
                 const dirIn = peaks.dir === 'out' ? 'out' : 'in';
-                const btoVal = (dirIn === 'out' ? peaks.btoOut : peaks.btoIn).val || 0;
-                const cntVal = (dirIn === 'out' ? peaks.cntOut : peaks.cntIn).val || 0;
+                const btoPeak = (dirIn === 'out' ? peaks.btoOut : peaks.btoIn);
+                const cntPeak = (dirIn === 'out' ? peaks.cntOut : peaks.cntIn);
+                const coincPeak = (dirIn === 'out' ? peaks.coincOut : peaks.coincIn);
+                const btoVal = btoPeak.val || 0;
+                const cntVal = cntPeak.val || 0;
                 const sumVal = (dirIn === 'out' ? peaks.sumOut : peaks.sumIn) || 0;
-                const coincVal = (dirIn === 'out' ? peaks.coincOut : peaks.coincIn).val || 0;
+                const coincVal = coincPeak.val || 0;
                 const brecha = Math.max(0, sumVal - coincVal);
+
+                const btoLbl = btoPeak.label && btoPeak.label !== '—' ? ['Pico BTO', `(${btoPeak.label})`] : 'Pico BTO';
+                const cntLbl = cntPeak.label && cntPeak.label !== '—' ? ['Pico CNT', `(${cntPeak.label})`] : 'Pico CNT';
+                const coincLbl = coincPeak.label && coincPeak.label !== '—' ? ['Pico Coincidente', `(${coincPeak.label})`] : 'Pico Coincidente';
+                peakWaterfallChart.data.labels = [btoLbl, cntLbl, 'Suma Máx. Indep.', coincLbl, 'Brecha (Diversidad)'];
 
                 peakWaterfallChart.data.datasets[0].label = `${dirTitleLbl} (Gbit/s)`;
                 peakWaterfallChart.data.datasets[0].data = [
@@ -7281,7 +7499,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
 
             const dsP = linkPctChart.data.datasets[0];
             linkPctChart.data.labels = labels;
-            dsP.data = validRows.map(r => Number(r.pct.toFixed(2)));
+            dsP.data = validRows.map(r => r.pct !== null ? Number(r.pct.toFixed(2)) : null);
             dsP.states = states;
             dsP.meta = validRows;
             linkPctChart.options.plugins.refLines.lines = mkLines(th.pct, th.overPct, '%');
@@ -7332,6 +7550,10 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 const cls = skip > recs * 0.05 ? 'bad' : 'warn';
                 qParts.push(`<span class="qn-pill ${cls}">⚠ <b>${skip.toLocaleString('es')}</b> líneas omitidas</span>`);
             }
+            const anom = (sBto.quality.anomalies || 0) + (sCnt.quality.anomalies || 0);
+            if (anom > 0) {
+                qParts.push(`<span class="qn-pill warn">⚠ <b>${anom.toLocaleString('es')}</b> picos imposibles filtrados (&gt; capacidad / 0% BW)</span>`);
+            }
             const btoFiles = (sBto.fileNames || []).length;
             const cntFiles = (sCnt.fileNames || []).length;
             if (btoFiles > 0 || cntFiles > 0) {
@@ -7357,17 +7579,20 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         if (!filtered.length) {
             tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:16px">No hay enlaces que coincidan con el filtro seleccionado</td></tr>';
         } else {
-            const maxAbsPct = Math.max(1, ...filtered.map(r => r.pct === null ? 0 : Math.abs(r.pct)));
+            const isNearZeroBase = r => r.vRef !== null && Math.abs(r.vRef) < 0.01 && r.delta !== null && Math.abs(r.delta) >= 0.001;
+            const maxAbsPct = Math.max(1, ...filtered.map(r => (r.pct === null || isNearZeroBase(r)) ? 0 : Math.abs(r.pct)));
             tbody.innerHTML = filtered.map(r => {
                 const deltaCls = r.delta === null ? '' : (r.delta < -0.001 ? 'neg' : (r.delta > 0.001 ? 'pos' : ''));
                 const badgeCls = r.stateCode === 'crit' ? 'crit' : (r.stateCode === 'warn' ? 'warn' : (r.stateCode === 'down' ? 'down' : (r.stateCode === 'over' ? 'over' : (r.stateCode === 'na' ? 'na' : 'norm'))));
+                const nearZero = isNearZeroBase(r);
+                const pctText = r.pct === null ? '—' : (nearZero ? 'n/a (base≈0)' : `${r.pct >= 0 ? '+' : ''}${r.pct.toFixed(2)}%`);
                 return `<tr class="mx-${badgeCls}">
                     <td><span class="loc-tag ${r.loc}">${r.loc}</span></td>
                     <td style="text-align:left;font-family:var(--mono);font-size:.74rem;color:var(--text-main)">${esc(r.rawRes)}</td>
                     <td>${r.vRef !== null ? r.vRef.toFixed(3) + ' G' : '—'}</td>
                     <td><b>${r.vCurr !== null ? r.vCurr.toFixed(3) + ' G' : '—'}</b></td>
                     <td class="${deltaCls}">${r.delta !== null ? (r.delta >= 0 ? '+' : '') + r.delta.toFixed(3) + ' G' : '—'}</td>
-                    <td class="${deltaCls}"><div class="mx-cell"><b>${r.pct !== null ? (r.pct >= 0 ? '+' : '') + r.pct.toFixed(2) + '%' : '—'}</b>${r.pct !== null ? `<div class="mx-bar ${r.pct < 0 ? 'neg' : 'pos'}"><i style="width:${Math.min(100, Math.abs(r.pct) / maxAbsPct * 100).toFixed(1)}%"></i></div>` : ''}</div></td>
+                    <td class="${deltaCls}"><div class="mx-cell"><b>${pctText}</b>${r.pct !== null && !nearZero ? `<div class="mx-bar ${r.pct < 0 ? 'neg' : 'pos'}"><i style="width:${Math.min(100, Math.abs(r.pct) / maxAbsPct * 100).toFixed(1)}%"></i></div>` : ''}</div></td>
                     <td><div class="mx-cell"><b>${r.uCurr !== null ? r.uCurr.toFixed(2) + '%' : '—'}</b>${r.uCurr !== null ? `<div class="mx-bar util ${r.uCurr >= 90 ? 'crit' : (r.uCurr >= 75 ? 'hot' : '')}"><i style="width:${Math.min(100, Math.max(0, r.uCurr)).toFixed(1)}%"></i></div>` : ''}</div></td>
                     <td style="text-align:center"><span class="status-badge ${badgeCls}" role="status">${r.stateLabel}</span></td>
                 </tr>`;
@@ -7536,6 +7761,28 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             };
             const isAllOrPeaks = (s.locName === 'ALL' || s.locName === 'PEAKS');
             const resKeys = isAllOrPeaks ? [] : (s.resources || []);
+            const allResKeys = s.resources || [];
+            // Preservar extremos (máximo y mínimo) de la serie total y de cada serie componente (BTO, CNT y enlaces)
+            const trackExtrema = fn => {
+                let minV = Infinity, maxV = -Infinity, minIdx = -1, maxIdx = -1;
+                for (let i = 0; i < n; i++) {
+                    const v = fn(s.samples[i]);
+                    if (v === null || v === undefined || !isFinite(v)) continue;
+                    if (v < minV) { minV = v; minIdx = i; }
+                    if (v > maxV) { maxV = v; maxIdx = i; }
+                }
+                if (minIdx >= 0) extra.push(minIdx);
+                if (maxIdx >= 0) extra.push(maxIdx);
+            };
+            trackExtrema(smp => smp.total ? smp.total[mKey] : null);
+            if (isAllOrPeaks) {
+                trackExtrema(smp => smp.btoTotal ? smp.btoTotal[mKey] : null);
+                trackExtrema(smp => smp.cntTotal ? smp.cntTotal[mKey] : null);
+            }
+            for (let r = 0; r < allResKeys.length; r++) {
+                const rk = allResKeys[r];
+                trackExtrema(smp => smp.res && smp.res[rk] ? smp.res[rk][mKey] : null);
+            }
             for (let i = 0; i < n; i++) {
                 const smp = s.samples[i];
                 const totV = smp.total ? smp.total[mKey] : null;
@@ -7569,6 +7816,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
 
         trafficChart.data.datasets = buildDatasets(s);
 
+        const isAllOrPeaks = (s.locName === 'ALL' || s.locName === 'PEAKS');
         const labels = new Array(keep.length);
         const ds = trafficChart.data.datasets;
         for (let i = 0; i < ds.length; i++) {
@@ -7578,11 +7826,11 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 const sample = s.samples[keep[j]];
                 labels[j] = sample.label;
                 if (key === '__total__') {
-                    data[j] = sample.total[mKey];
+                    data[j] = (isAllOrPeaks && sample._isComplete === false) ? null : sample.total[mKey];
                 } else if (key === '__bto__') {
-                    data[j] = sample.btoTotal ? sample.btoTotal[mKey] : null;
+                    data[j] = (isAllOrPeaks && sample._missingBto) ? null : (sample.btoTotal ? sample.btoTotal[mKey] : null);
                 } else if (key === '__cnt__') {
-                    data[j] = sample.cntTotal ? sample.cntTotal[mKey] : null;
+                    data[j] = (isAllOrPeaks && sample._missingCnt) ? null : (sample.cntTotal ? sample.cntTotal[mKey] : null);
                 } else {
                     const v = sample.res[key];
                     data[j] = v && v[mKey] !== null && v[mKey] !== undefined ? v[mKey] : null;
@@ -7598,14 +7846,18 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         if (!ensureCharts()) return;
         const s = st();
         const mKey = s.metricKey;
+        const isAllOrPeaks = (s.locName === 'ALL' || s.locName === 'PEAKS');
         const ref = s.active.ref;
-        const hasBaseline = !!(ref && ref.total[mKey] !== null && ref.total[mKey] !== undefined);
+        const refIncomplete = isAllOrPeaks && ref && ref._isComplete === false;
+        const hasBaseline = !!(ref && !refIncomplete && ref.total[mKey] !== null && ref.total[mKey] !== undefined);
         const baseline = hasBaseline ? ref.total[mKey] : null;
         const keep = s.keep;
         const dd = new Array(keep.length);
         for (let j = 0; j < keep.length; j++) {
-            const v = s.samples[keep[j]].total[mKey];
-            dd[j] = (!hasBaseline || v === null || v === undefined) ? null : v - baseline;
+            const smp = s.samples[keep[j]];
+            const v = smp.total[mKey];
+            const smpIncomplete = isAllOrPeaks && smp._isComplete === false;
+            dd[j] = (!hasBaseline || smpIncomplete || v === null || v === undefined) ? null : v - baseline;
         }
         deltaChart.data.labels = trafficChart.data.labels;
         deltaChart.data.datasets[0].data = dd;
@@ -7731,7 +7983,10 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         const baseline = ref && ref.total[mKey] !== null && ref.total[mKey] !== undefined ? ref.total[mKey] : null;
 
         let rows = s.samples.slice(from, to + 1);
-        if (filter) rows = rows.filter(sample => sample.label.toLowerCase().indexOf(filter) >= 0);
+        if (filter) rows = rows.filter(sample =>
+            labelFull(s, sample).toLowerCase().indexOf(filter) >= 0 ||
+            sample.label.toLowerCase().indexOf(filter) >= 0
+        );
 
         const sortDir = s.sort.dir === 'asc' ? 1 : -1;
         const getVal = sample => {
@@ -7757,7 +8012,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             return (va - vb) * sortDir;
         });
 
-        const MAX_ROWS = 600;
+        const MAX_ROWS = s.tableLimit || 600;
         const shown = rows.slice(0, MAX_ROWS);
         const dec = isUtil ? 2 : 3;
 
@@ -7797,7 +8052,16 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             html += '</tr>';
         }
         body.innerHTML = html || '<tr><td colspan="99" style="text-align:center;color:var(--text-muted)">Sin muestras para mostrar</td></tr>';
-        note.textContent = `Vista ${(s.locName === 'ALL' || s.locName === 'PEAKS') ? 'Consolidado BTO+CNT' : s.locName} (${(METRIC_META[mKey] || METRIC_META.in).title}): Mostrando ${shown.length} de ${rows.length} muestras.`;
+        const viewLabel = (s.locName === 'ALL' || s.locName === 'PEAKS') ? 'Consolidado BTO+CNT' : esc(s.locName);
+        const metricTitle = esc((METRIC_META[mKey] || METRIC_META.in).title);
+        const moreBtns = rows.length > shown.length
+            ? ` <button type="button" class="btn" id="btnTableMore" style="margin-left:8px;padding:2px 8px;font-size:.68rem">Cargar +600</button><button type="button" class="btn" id="btnTableAll" style="margin-left:4px;padding:2px 8px;font-size:.68rem">Mostrar todas (${rows.length})</button>`
+            : '';
+        note.innerHTML = `Vista ${viewLabel} (${metricTitle}): Mostrando ${shown.length} de ${rows.length} muestras.${moreBtns}`;
+        const btnMore = $('#btnTableMore');
+        if (btnMore) btnMore.onclick = () => { s.tableLimit = MAX_ROWS + 600; renderTable(); };
+        const btnAll = $('#btnTableAll');
+        if (btnAll) btnAll.onclick = () => { s.tableLimit = rows.length; renderTable(); };
     }
 
     function renderQuality(renderMs) {
@@ -7862,7 +8126,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         const thSum = $('#accThresholdsSummary');
         if (thSum) {
             const th = s.thresholds || {};
-            thSum.textContent = `-${th.pct ?? 10}% / +${th.overPct ?? 12}%`;
+            thSum.textContent = `-${th.pct ?? 10}% / ${th.gbps ?? 0.5}G · +${th.overPct ?? 12}%`;
             thSum.title = `Pérdida ≥ ${th.pct ?? 10}% y ${th.gbps ?? 0.5}G | Desborde ≥ ${th.overPct ?? 12}% y ${th.overGbps ?? 0.2}G`;
         }
         const tmSum = $('#accTimeSummary');
@@ -9143,8 +9407,12 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 if (e.target.value === '') return;
                 const val = parseFloat(e.target.value);
                 if (!isNaN(val) && val >= 0) {
-                    st().thresholds[prop] = val;
-                    saveLocToDB(st());
+                    Object.values(appState.locs).forEach(locSt => {
+                        if (locSt && locSt.thresholds) locSt.thresholds[prop] = val;
+                    });
+                    saveLocToDB(appState.locs.BTO);
+                    saveLocToDB(appState.locs.CNT);
+                    saveConsolidatedPrefs();
                     scheduleRender();
                 }
             });
@@ -9314,12 +9582,8 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             scheduleRender();
         }));
 
-        $('#exportCsv').addEventListener('click', exportCsv);
-        $('#exportJson').addEventListener('click', exportJson);
         $('#copySummary').addEventListener('click', copySummary);
         $('#btnMaxDrop').addEventListener('click', jumpToMaxDrop);
-        $('#exportConsCsv').addEventListener('click', exportConsCsv);
-        $('#exportConsJson').addEventListener('click', exportConsJson);
 
         $$('[data-sys-dismiss]').forEach(b => b.addEventListener('click', () => {
             dismissSysNotice(b.dataset.sysDismiss);
@@ -9372,7 +9636,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         });
 
         $('#tableRefresh').addEventListener('click', renderTable);
-        $('#tableFilter').addEventListener('input', renderTable);
+        $('#tableFilter').addEventListener('input', () => { st().tableLimit = 600; renderTable(); });
         $('#tablePanel').addEventListener('toggle', () => { if ($('#tablePanel').open) renderTable(); });
 
         $('#themeBtn').addEventListener('click', () => {
@@ -9449,7 +9713,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         availableDates: [],
         dayHealthMap: {},
         selectedIncidentId: null,
-        incidentFilter: 'assumed',
+        incidentFilter: 'all',
         hoverIdx: null,
         lastPlotMeta: null,
         seriesMap: {},
@@ -9831,7 +10095,9 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
 
             const prev = lastValid;
             const hasPrev = prev && prev.actual !== null && prev.actual !== undefined && isFaultStepContinuous(prev, curr, 86400);
-            const isDirectCont = prev && prev.actual !== null && prev.actual !== undefined && isFaultStepContinuous(prev, curr, 1800);
+            const gapStartIdx = prev ? Math.max(prev.idx, lastCoveredIdx) + 1 : 0;
+            const gapCount = (hasPrev && curr.idx > gapStartIdx) ? (curr.idx - gapStartIdx) : 0;
+            const isDirectCont = hasPrev && gapCount === 0 && isFaultStepContinuous(prev, curr, 1800);
             const stepDelta = hasPrev ? Number((curr.actual - prev.actual).toFixed(2)) : 0;
             const stepPct = (hasPrev && prev.actual > 0) ? ((curr.actual - prev.actual) / prev.actual) * 100 : 0;
             const hasBase = curr.baseline !== null && curr.baseline !== undefined && curr.baseline > 0 && (!isLive || (curr.baselineCount ?? 0) >= 2);
@@ -9842,11 +10108,9 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 prev.actual > prev.baseline * 1.15 &&
                 curr.actual >= curr.baseline * 0.88;
 
-            const gapStartIdx = prev ? Math.max(prev.idx, lastCoveredIdx) + 1 : 0;
-            const gapCount = (hasPrev && curr.idx > gapStartIdx) ? (curr.idx - gapStartIdx) : 0;
             const gapPt = gapCount >= 1 ? s[gapStartIdx] : null;
             const gapCont = !!(gapPt && isFaultStepContinuous(prev, gapPt, 1800));
-            const hasGapOutage = !!(gapCont && prev.actual >= Math.max(0.30, minDropGbps * 0.8));
+            const hasGapOutage = !!(gapCont && gapCount >= 2 && prev.actual >= Math.max(0.30, minDropGbps * 0.8));
 
             const timeGapSecs = hasPrev ? (getFaultPointSec(curr) - getFaultPointSec(prev)) : 0;
             const hasTotalNodeGap = !!(hasPrev && gapCount === 0 && timeGapSecs > Math.max(1800, stepSecs * 3) && timeGapSecs <= 21600 && prev.actual >= 0.30);
@@ -10085,14 +10349,18 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         const kpiCardImpact = $('#kpiCardImpact');
         if (kpiImpact) {
             if (incidents.length) {
-                const worst = incidents.reduce((best, cur) => {
-                    const bVal = Math.abs(best.estimatedLossGbps ?? best.impactGbps ?? 0);
-                    const cVal = Math.abs(cur.estimatedLossGbps ?? cur.impactGbps ?? 0);
+                const observedIncidents = incidents.filter(x => x.impactRef || x.estimatedLossGbps === null || x.estimatedLossGbps === undefined);
+                const pool = observedIncidents.length ? observedIncidents : incidents;
+                const worst = pool.reduce((best, cur) => {
+                    const bVal = Math.abs((observedIncidents.length ? best.impactGbps : (best.estimatedLossGbps ?? best.impactGbps)) ?? 0);
+                    const cVal = Math.abs((observedIncidents.length ? cur.impactGbps : (cur.estimatedLossGbps ?? cur.impactGbps)) ?? 0);
                     return cVal > bVal ? cur : best;
-                }, incidents[0]);
-                const val = worst.estimatedLossGbps ?? worst.impactGbps ?? 0;
-                kpiImpact.textContent = `${val.toFixed(2)} G`;
-                kpiImpactSub.textContent = `${shortLinkName(worst.ifaceName)} (${worst.impactPct.toFixed(1)}%${worst.durationLabel ? ` · ${worst.durationLabel}` : ''})`;
+                }, pool[0]);
+                const isEstOnly = !observedIncidents.length && worst.estimatedLossGbps !== null && worst.estimatedLossGbps !== undefined;
+                const val = isEstOnly ? worst.estimatedLossGbps : (worst.impactGbps ?? 0);
+                kpiImpact.textContent = `${isEstOnly ? '~' : ''}${val.toFixed(2)} G`;
+                const pctPart = `${worst.impactPct.toFixed(1)}%${isEstOnly ? ' est. hueco' : ''}`;
+                kpiImpactSub.textContent = `${shortLinkName(worst.ifaceName)} (${pctPart}${worst.durationLabel ? ` · ${worst.durationLabel}` : ''})`;
                 if (kpiCardImpact) {
                     kpiCardImpact.classList.remove('is-crit', 'is-warn', 'is-ok');
                     kpiCardImpact.classList.add(Math.abs(val) >= 4 ? 'is-crit' : 'is-warn');
@@ -10129,7 +10397,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
                 ? `⚠ ${faultState.coverageNote}`
                 : (faultState.baselineNotice
                     ? `ℹ ${faultState.baselineNotice}`
-                    : `${monitoredCount} interfaz(es) · filtro nocturno activo`);
+                    : `${monitoredCount} interfaz(es) · filtro nocturno gradual`);
         }
     }
 
@@ -10174,7 +10442,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
             <span class="meta-chip">Fuente: <strong>${sourceLabel}</strong></span>
             <span class="meta-chip">Activos: <strong>${activeAny.length}</strong></span>
             <span class="meta-chip">Recuperados: <strong>${recoveredCount}</strong></span>
-            <span class="meta-chip">Filtro nocturno: <strong>Activo</strong></span>
+            <span class="meta-chip" title="Suprime descensos graduales (00:00–05:30); caídas abruptas activas">Filtro nocturno: <strong>Gradual</strong></span>
             ${faultState.coverageNote ? `<span class="meta-chip" style="border-color:var(--noc-amber);color:var(--noc-amber-text)">⚠ <strong>${faultEscapeHtml(faultState.coverageNote)}</strong></span>` : ''}
             ${faultState.baselineNotice ? `<span class="meta-chip" style="border-color:var(--accent-blue);color:var(--accent-blue)" title="Las caídas abruptas y microcortes siguen activos; la desviación histórica se activa al acumular ≥ 2 días hábiles o fines de semana equivalentes.">ℹ <strong>${faultEscapeHtml(faultState.baselineNotice)}</strong></span>` : ''}
         `;
@@ -10187,7 +10455,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
     }
 
     function getFilteredFaultIncidents(incidents) {
-        const f = faultState.incidentFilter || 'assumed';
+        const f = faultState.incidentFilter || 'all';
         if (f === 'assumed') return incidents.filter(x => !!(x.assumedBy && x.assumedBy.primary));
         if (f === 'active') return incidents.filter(x => x.estado === 'Activo');
         if (f === 'abrupt') return incidents.filter(x => x.tipo === 'Caída abrupta');
@@ -10321,7 +10589,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
         if (!tbody) return;
 
         $$('.incident-filter-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.incFilter === (faultState.incidentFilter || 'assumed'));
+            btn.classList.toggle('active', btn.dataset.incFilter === (faultState.incidentFilter || 'all'));
         });
 
         const filtered = getFilteredFaultIncidents(incidents);
@@ -11349,7 +11617,7 @@ body[data-view="ALL"] .noc-acc-body > .threshold-box {
     };
 
     window.setFaultIncidentFilter = function (filter) {
-        faultState.incidentFilter = filter || 'assumed';
+        faultState.incidentFilter = filter || 'all';
         renderFaultIncidentTable(faultState.incidents);
     };
 
