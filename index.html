@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="NOC Traffic Analyzer &amp; Telemetry v6.0 — BTO, CNT y Consolidado Ejecutivo 100% local">
+<title>NOC Traffic Analyzer &amp; Telemetry v6.0 | BTO · CNT · Consolidado</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script type="module" crossorigin src="./assets/index-Bs9m_73E.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-9WaHKEqn.css">
+<link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
+<body>
+<div class="container">
+    <header>
+        <h1>
+            <span class="logo" aria-hidden="true">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            </span>
+            <span>
+                NOC Traffic Analyzer &amp; Telemetry <span style="font-size:.75rem;color:var(--accent-cyan);font-weight:600">v6.0</span>
+                <span class="title-sub">BTO · CNT · Consolidado Ejecutivo &amp; Diagnóstico de Pérdidas</span>
+            </span>
+        </h1>
+
+        <nav class="loc-tabs" role="tablist" aria-label="Localidades NOC">
+            <button type="button" class="loc-tab active" role="tab" id="tab-BTO" data-loc="BTO" aria-selected="true">
+                <span class="tab-dot"></span>
+                Localidad BTO
+            </button>
+            <button type="button" class="loc-tab" role="tab" id="tab-CNT" data-loc="CNT" aria-selected="false">
+                <span class="tab-dot"></span>
+                Localidad CNT
+            </button>
+            <button type="button" class="loc-tab" role="tab" id="tab-ALL" data-loc="ALL" aria-selected="false">
+                <span class="tab-dot"></span>
+                Consolidado BTO + CNT
+            </button>
+            <button type="button" class="loc-tab" role="tab" id="tab-PEAKS" data-loc="PEAKS" aria-selected="false">
+                <span class="tab-dot"></span>
+                Análisis de Máximo Total
+            </button>
+            <button type="button" class="loc-tab" role="tab" id="tab-FAULTS" data-loc="FAULTS" aria-selected="false">
+                <span class="tab-dot"></span>
+                Detección Inteligente de Fallas
+            </button>
+        </nav>
+
+        <div class="head-tools">
+            <span id="cloudRoBadge" class="cloud-ro-pill" title="Vista de consulta sincronizada desde la nube">☁ Solo Consulta</span>
+            <span id="fileStatus" class="badge" role="status" aria-live="polite">BTO: Esperando archivo TXT...</span>
+            <button type="button" class="btn btn-backup" id="btnBackupExport" title="Exportar respaldo completo del histórico (BTO + CNT) en JSON">💾 Backup DB</button>
+            <button type="button" class="btn btn-backup" id="btnBackupImport" title="Restaurar o fusionar histórico desde un archivo de respaldo JSON">📥 Restaurar DB</button>
+            <input type="file" id="backupInput" accept=".json,application/json">
+            <button type="button" class="btn" id="btnDesktopAlerts" aria-pressed="false" title="Activar notificaciones nativas de escritorio ante caídas críticas">🔔 Alertas NOC</button>
+            <button type="button" class="btn" id="themeBtn" aria-pressed="false" title="Cambiar tema claro/oscuro">◐ Tema</button>
+        </div>
+    </header>
+
+    <div class="alert" id="alertBox" role="alert"></div>
+
+    <!-- Avisos de sistema (IndexedDB, Backup, modo offline) -->
+    <div class="sys-notice ok" id="sysNoticeOk" role="status" aria-live="polite">
+        <span id="sysNoticeOkText"></span>
+        <button type="button" class="sn-close" aria-label="Cerrar aviso" data-sys-dismiss="ok">×</button>
+    </div>
+    <div class="sys-notice warn" id="sysNoticeWarn" role="status" aria-live="polite">
+        <span id="sysNoticeWarnText"></span>
+        <button type="button" class="sn-close" aria-label="Cerrar aviso" data-sys-dismiss="warn">×</button>
+    </div>
+    <div class="sys-notice bad" id="sysNoticeBad" role="alert" aria-live="assertive">
+        <span id="sysNoticeBadText"></span>
+        <button type="button" class="sn-close" aria-label="Cerrar aviso" data-sys-dismiss="bad">×</button>
+    </div>
+
+    <div class="grid-layout" id="mainGridLayout">
+        <!-- ============ Panel de control ============ -->
+        <div class="card" id="leftControlCard">
+            <div class="section-label">
+                <span id="sourceSectionTitle">Origen de datos (Multi-TXT)</span>
+                <span class="loc-pill" id="activeLocBadge">LOCALIDAD: BTO</span>
+            </div>
+
+            <!-- Carga individual para BTO o CNT -->
+            <div id="cloudReadOnlyInfo" class="cloud-info-box">
+                <strong>☁ Histórico Sincronizado en la Nube</strong>
+                Datos publicados en modo consulta (<code style="font-family:var(--mono);font-size:.71rem">historico-noc.json</code>). Puedes explorar fechas, aplicar zoom y exportar reportes sin alterar el repositorio.
+            </div>
+            <div id="uploadSection">
+                <details class="noc-acc" id="accUpload" data-acc-key="upload" style="margin-top:0">
+                    <summary class="noc-acc-head">
+                        <span class="noc-acc-title">📂 Origen de datos</span>
+                        <span class="noc-acc-right">
+                            <span class="noc-acc-badge" id="accUploadSummary">Sin TXT</span>
+                            <span class="noc-acc-chev" aria-hidden="true">▾</span>
+                        </span>
+                    </summary>
+                    <div class="noc-acc-body">
+                        <button type="button" class="upload-box" id="uploadBox" aria-describedby="uploadHint" title="Seleccionar uno o varios archivos TXT">
+                            <span class="upload-icon" aria-hidden="true">📂</span>
+                            <p id="uploadTitle">Cargar o fusionar TXT para BTO</p>
+                            <small id="uploadHint">Soporta múltiples archivos Huawei PM (.txt) · Deduplicación automática</small>
+                        </button>
+                        <input type="file" id="fileInput" accept=".txt,text/plain" multiple>
+                        <div class="file-chips" id="loadedFilesList"></div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Panel informativo cuando se está en Consolidado -->
+            <div id="consolidatedInfoSection" style="display:none">
+                <div class="cons-info-box">
+                    <strong>⚡ Motor Agregado en Tiempo Real (BTO + CNT)</strong>
+                    Cruza automáticamente las series temporales cargadas en las pestañas <b>BTO</b> y <b>CNT</b> con emparejamiento de intervalo (±5 min) y protección contra falsa caída cuando falta un nodo.
+                </div>
+            </div>
+
+            <!-- Umbrales configurables de alerta -->
+            <details class="noc-acc" id="accThresholds" data-acc-key="thresholds">
+                <summary class="noc-acc-head">
+                    <span class="noc-acc-title">⚙ Umbrales de alerta</span>
+                    <span class="noc-acc-right">
+                        <span class="noc-acc-badge" id="accThresholdsSummary">-10% / +12%</span>
+                        <span class="noc-acc-chev" aria-hidden="true">▾</span>
+                    </span>
+                </summary>
+                <div class="noc-acc-body">
+                    <div class="threshold-box">
+                        <div class="threshold-head">
+                            <span>Umbral de Alerta de Pérdida</span>
+                            <span style="color:var(--accent-cyan);font-family:var(--mono)">AND</span>
+                        </div>
+                        <div class="threshold-grid">
+                            <label class="th-field">
+                                <span>Caída mínima (%)</span>
+                                <div class="th-input-wrap">
+                                    <input type="number" id="thPct" min="0" max="100" step="0.5" value="10.0">
+                                    <small>%</small>
+                                </div>
+                            </label>
+                            <label class="th-field">
+                                <span>Caída mínima (Gbit/s)</span>
+                                <div class="th-input-wrap">
+                                    <input type="number" id="thGbps" min="0" max="1000" step="0.05" value="0.50">
+                                    <small>G</small>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="threshold-head" style="margin-top:12px">
+                            <span>Umbral de Incremento / Desborde</span>
+                            <span style="color:var(--accent-blue);font-family:var(--mono)">AND</span>
+                        </div>
+                        <div class="threshold-grid">
+                            <label class="th-field">
+                                <span>Subida mínima (%)</span>
+                                <div class="th-input-wrap">
+                                    <input type="number" id="thOverPct" min="0" max="500" step="0.5" value="12.0">
+                                    <small>%</small>
+                                </div>
+                            </label>
+                            <label class="th-field">
+                                <span>Subida mínima (Gbit/s)</span>
+                                <div class="th-input-wrap">
+                                    <input type="number" id="thOverGbps" min="0" max="1000" step="0.05" value="0.20">
+                                    <small>G</small>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Indicador de Pérdida de Tráfico -->
+            <div class="loss-banner flat" id="lossBanner" style="display:none">
+                <canvas id="lossBannerCanvas" class="loss-fx-canvas" aria-hidden="true"></canvas>
+                <div>
+                    <div class="loss-title" id="lossTitle">Evaluación de Pérdida de Tráfico</div>
+                    <div class="loss-status" id="lossStatus">—</div>
+                </div>
+                <div class="loss-numbers">
+                    <strong id="lossDelta">—</strong>
+                    <span id="lossPct">—</span>
+                </div>
+            </div>
+
+            <details class="noc-acc" id="accTime" data-acc-key="time">
+                <summary class="noc-acc-head">
+                    <span class="noc-acc-title">🕒 Ventana de comparación</span>
+                    <span class="noc-acc-right">
+                        <span class="noc-acc-badge" id="accTimeSummary">Sin rango</span>
+                        <span class="noc-acc-chev" aria-hidden="true">▾</span>
+                    </span>
+                </summary>
+                <div class="noc-acc-body">
+                    <div class="time-grid">
+                        <div class="form-group">
+                            <label for="timeRef">
+                                <span class="lbl-left"><span class="dot" style="background:var(--accent-amber)"></span>Tráfico Pasado (Referencia)</span>
+                            </label>
+                            <div class="field-row">
+                                <div class="date-picker-wrap" id="dpWrapRef">
+                                    <input type="hidden" id="dateRef">
+                                    <button type="button" id="dateRefBtn" class="date-picker-btn" title="Abrir calendario con días cargados en el histórico" disabled>
+                                        <span id="dateRefText">dd/mm/aaaa</span>
+                                        <span class="dp-icon" aria-hidden="true">📅</span>
+                                    </button>
+                                    <div class="noc-cal-popover" id="calPopoverRef" role="dialog" aria-label="Calendario fecha pasada"></div>
+                                </div>
+                                <input type="time" id="timeRef" class="form-control" step="1" value="10:00:00" title="HH:MM:SS">
+                            </div>
+                            <div class="hint none" id="hintRef" aria-live="polite"></div>
+                            <div class="steppers" data-which="ref">
+                                <button type="button" data-step="first" title="Primer registro">⏮</button>
+                                <button type="button" data-step="prev" title="Registro anterior">◀</button>
+                                <button type="button" data-step="next" title="Registro siguiente">▶</button>
+                                <button type="button" data-step="last" title="Último registro">⏭</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="timeCurr">
+                                <span class="lbl-left"><span class="dot" style="background:var(--accent-blue)"></span>Tráfico Actual (Evaluación)</span>
+                            </label>
+                            <div class="field-row">
+                                <div class="date-picker-wrap" id="dpWrapCurr">
+                                    <input type="hidden" id="dateCurr">
+                                    <button type="button" id="dateCurrBtn" class="date-picker-btn" title="Abrir calendario con días cargados en el histórico" disabled>
+                                        <span id="dateCurrText">dd/mm/aaaa</span>
+                                        <span class="dp-icon" aria-hidden="true">📅</span>
+                                    </button>
+                                    <div class="noc-cal-popover" id="calPopoverCurr" role="dialog" aria-label="Calendario fecha actual"></div>
+                                </div>
+                                <input type="time" id="timeCurr" class="form-control" step="1" value="10:00:00" title="HH:MM:SS">
+                            </div>
+                            <div class="hint none" id="hintCurr" aria-live="polite"></div>
+                            <div class="steppers" data-which="curr">
+                                <button type="button" data-step="first" title="Primer registro">⏮</button>
+                                <button type="button" data-step="prev" title="Registro anterior">◀</button>
+                                <button type="button" data-step="next" title="Registro siguiente">▶</button>
+                                <button type="button" data-step="last" title="Último registro">⏭</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="avail-days-bar" id="availDaysBar" style="display:none">
+                        <div class="avail-days-head">
+                            <span>📅 Días cargados en histórico (<span id="availDaysLoc">BTO</span>)</span>
+                            <span id="availDaysCount">0 días</span>
+                        </div>
+                        <div class="avail-days-chips" id="availDaysChips"></div>
+                    </div>
+
+                    <div class="sync-row">
+                        <label for="syncTimeChk" title="Mantiene la misma hora HH:MM:SS al comparar días distintos">
+                            <input type="checkbox" id="syncTimeChk" checked>
+                            Sincronizar hora
+                        </label>
+                        <div class="quick-jumps">
+                            <button type="button" class="btn" id="btnPrevDay" title="Comparar contra el día anterior a la misma hora">-24h Ref</button>
+                            <button type="button" class="btn" id="btnPrevMonth" title="Comparar contra hace 30 días a la misma hora">-30d Ref</button>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Contenedor dinámico de tarjetas por interfaz/nodo -->
+            <div class="metrics-container" id="dynamicMetrics">
+                <div class="metric-card">
+                    <div class="metric-header"><span>Interfaces / Recursos</span><span class="tag">—</span></div>
+                    <span class="empty">Cargue uno o más archivos TXT de la localidad para analizar...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ Gráficos y datos ============ -->
+        <div class="right-col">
+            <div class="stats-bar" id="statsBar"></div>
+
+            <!-- Gráfico Principal -->
+            <div class="card" id="mainChartCard">
+                <div class="chart-header">
+                    <span id="mainChartTitle">Comportamiento Histórico Inbound (Gbit/s) — BTO</span>
+                    <div class="marker-legend">
+                        <span><i style="border-color:#fbbf24"></i>Pasado (Ref)</span>
+                        <span><i style="border-color:#60a5fa"></i>Actual</span>
+                    </div>
+                </div>
+                <div class="chart-sub">Clic en la leyenda para ocultar/mostrar series · líneas verticales = muestra pasada y actual · ▲▼ marcan máximo, mínimo y las mayores caídas/subidas de la vista</div>
+                <div class="toolbar" style="margin-bottom:12px">
+                    <span style="font-size:.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700">Métrica</span>
+                    <button type="button" class="btn" data-metric="in" aria-pressed="true">Inbound (G)</button>
+                    <button type="button" class="btn" data-metric="out" aria-pressed="false">Outbound (G)</button>
+                    <button type="button" class="btn" data-metric="inUtil" aria-pressed="false">Uso BW In (%)</button>
+                    <button type="button" class="btn" data-metric="outUtil" aria-pressed="false">Uso BW Out (%)</button>
+                    <span class="sep" aria-hidden="true"></span>
+                    <span style="font-size:.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700">Ventana</span>
+                    <button type="button" class="btn" data-window="all" aria-pressed="true">Todo</button>
+                    <button type="button" class="btn" data-window="3600" aria-pressed="false">1 h</button>
+                    <button type="button" class="btn" data-window="10800" aria-pressed="false">3 h</button>
+                    <button type="button" class="btn" data-window="43200" aria-pressed="false">12 h</button>
+                    <button type="button" class="btn" data-window="86400" aria-pressed="false">24 h</button>
+                    <button type="button" class="btn" data-window="2592000" aria-pressed="false">30 d</button>
+                    <span class="sep" aria-hidden="true"></span>
+                    <button type="button" class="btn" id="btnMaxDrop" title="Posicionar cursores en la mayor caída brusca detectada">🔍 Mayor caída</button>
+                    <button type="button" class="btn" id="copySummary">⧉ Resumen</button>
+                    <button type="button" class="btn btn-danger" id="clearData" title="Eliminar datos almacenados de esta vista">✕ Limpiar</button>
+                </div>
+                <div class="zoom-bar" id="zoomBar">
+                    <span class="zb-label">🔍 Zoom</span>
+                    <button type="button" class="btn" id="zoomIn" title="Acercar (rueda del ratón hacia arriba · tecla +)">＋ Acercar</button>
+                    <button type="button" class="btn" id="zoomOut" title="Alejar (rueda hacia abajo · tecla −)">－ Alejar</button>
+                    <button type="button" class="btn" id="zoomReset" title="Volver a la vista completa (doble clic · tecla 0)" disabled>⟲ Restablecer</button>
+                    <span class="sep" aria-hidden="true"></span>
+                    <button type="button" class="btn" id="zoomModeBtn" aria-pressed="false" title="Alterna entre arrastrar para seleccionar zona o arrastrar para desplazar">✋ Modo mover</button>
+                    <button type="button" class="btn" id="zoomAutoY" aria-pressed="true" title="Ajusta el eje Y al rango visible para ver mejor caídas y subidas">↕ Auto-escala Y</button>
+                    <button type="button" class="btn" id="toggleInsights" aria-pressed="true" title="Mostrar marcadores de máximo, mínimo, mayor caída y mayor subida">◎ Marcadores</button>
+                    <button type="button" class="btn" id="toggleMadBands" aria-pressed="true" title="Mostrar corredor dinámico de confianza MAD (Median Absolute Deviation) en el gráfico principal">📊 Bandas MAD</button>
+                    <span class="zb-hint">Arrastra para seleccionar zona · rueda = zoom · <kbd>Shift</kbd>+arrastrar = mover · doble clic = restablecer</span>
+                </div>
+                <div class="chart-wrap main" id="mainChartContainer">
+                    <canvas id="trafficChart" role="img" aria-label="Serie temporal del tráfico"></canvas>
+                </div>
+                <div class="overview-wrap" id="overviewWrap">
+                    <span class="overview-label">Navegador · arrastra la ventana o sus bordes</span>
+                    <canvas id="overviewCanvas" aria-label="Minimapa de navegación de la serie"></canvas>
+                </div>
+                <div class="zoom-insights" id="zoomInsights" aria-live="polite"></div>
+                <div class="quality" id="quality" style="margin-top:12px"></div>
+            </div>
+
+            <!-- Vista Exclusiva: Análisis de Máximo Total (Suma de Picos BTO + CNT) -->
+            <div id="peaksAnalyticsView" style="display:none;flex-direction:column;gap:18px">
+                <div class="card" style="padding:12px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+                    <span style="font-size:.78rem;font-weight:700;color:var(--text-soft)">Ventana de evaluación de picos:</span>
+                    <div class="toolbar">
+                        <button type="button" class="btn" data-window="all" aria-pressed="true">Todo</button>
+                        <button type="button" class="btn" data-window="3600" aria-pressed="false">1 h</button>
+                        <button type="button" class="btn" data-window="10800" aria-pressed="false">3 h</button>
+                        <button type="button" class="btn" data-window="43200" aria-pressed="false">12 h</button>
+                        <button type="button" class="btn" data-window="86400" aria-pressed="false">24 h</button>
+                        <button type="button" class="btn" data-window="2592000" aria-pressed="false">30 d</button>
+                        <span class="sep" aria-hidden="true"></span>
+                        <button type="button" class="btn" id="btnComparePrev" aria-pressed="false" title="Muestra en ghost los picos del período anterior (misma duración, inmediatamente anterior)">⏱ Comparar período anterior</button>
+                    </div>
+                </div>
+
+                <!-- Info de comparación (solo visible cuando está activa) -->
+                <div class="compare-note" id="compareNote" style="display:none">
+                    <span id="compareNoteText">—</span>
+                </div>
+
+                <!-- KPIs de Picos -->
+                <div class="peak-kpi-row" id="peakKpiRow">
+                    <div class="peak-kpi accent-cyan">
+                        <span class="kpi-label">Pico Máximo Inbound</span>
+                        <span class="kpi-value" id="kpiPeakIn">—</span>
+                        <span class="kpi-sub" id="kpiPeakInSub">—</span>
+                    </div>
+                    <div class="peak-kpi accent-purple">
+                        <span class="kpi-label">Pico Máximo Outbound</span>
+                        <span class="kpi-value" id="kpiPeakOut">—</span>
+                        <span class="kpi-sub" id="kpiPeakOutSub">—</span>
+                    </div>
+                    <div class="peak-kpi accent-amber">
+                        <span class="kpi-label">Ratio Pico / Promedio</span>
+                        <span class="kpi-value" id="kpiRatio">—</span>
+                        <span class="kpi-sub">Burstiness del tráfico</span>
+                    </div>
+                    <div class="peak-kpi accent-green">
+                        <span class="kpi-label">Duración Pico ≥90%</span>
+                        <span class="kpi-value" id="kpiDuration">—</span>
+                        <span class="kpi-sub" id="kpiDurationSub">—</span>
+                    </div>
+                    <div class="peak-kpi accent-blue">
+                        <span class="kpi-label">Factor Diversidad</span>
+                        <span class="kpi-value" id="kpiDiversity">—</span>
+                        <span class="kpi-sub" id="kpiDiversitySub">Suma vs Coincidente</span>
+                    </div>
+                </div>
+
+                <!-- Dual charts: Waterfall + Contribuidores -->
+                <div class="dual-charts">
+                    <div class="card">
+                        <div class="chart-header">
+                            <span>Comparación de Máximos Independientes: BTO vs CNT (Gbit/s)</span>
+                        </div>
+                        <div class="chart-sub">Máximo individual de cada localidad (pueden ocurrir en instantes distintos) frente al pico coincidente simultáneo</div>
+                        <div class="chart-wrap rank">
+                            <canvas id="peakWaterfallChart" role="img" aria-label="Desglose de contribución al pico BTO y CNT"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="chart-header">
+                            <span id="peakContribTitle">Top Contribuidores al Pico (Inbound)</span>
+                        </div>
+                        <div class="chart-sub">Interfaces con mayor aporte de tráfico en el momento del pico máximo coincidente</div>
+                        <div id="peakContributorsList" class="contributor-list" style="margin-top:4px">
+                            <span class="empty">Sin datos de picos disponibles...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dual charts: Top 5 Picos + Timeline -->
+                <div class="dual-charts">
+                    <div class="card">
+                        <div class="chart-header">
+                            <span id="peakTop5Title">Top 5 Picos Detectados (Inbound)</span>
+                        </div>
+                        <div class="chart-sub">Los 5 momentos de mayor tráfico total en la ventana activa con sus fechas y horas</div>
+                        <div class="chart-wrap rank">
+                            <canvas id="peakTopChart" role="img" aria-label="Top 5 picos detectados"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="chart-header">
+                            <span>Timeline de Picos</span>
+                        </div>
+                        <div class="chart-sub">Distribución temporal de todos los picos (≥90% del máximo) en la ventana activa</div>
+                        <div class="chart-wrap rank">
+                            <canvas id="peakTimelineChart" role="img" aria-label="Timeline de picos detectados"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <!-- Heatmap 2026: Matriz Día de la Semana x Hora del Día -->
+                <div class="card">
+                    <div class="chart-header">
+                        <span id="peakHeatmapTitle">Mapa de Calor Horario de Tráfico y Picos (Día × Hora)</span>
+                        <span class="chart-sub" style="margin:0;font-size:.68rem">Intensidad promedio por cubeta horaria · detecta horas pico estructurales</span>
+                    </div>
+                    <div class="chart-sub">Escala perceptualmente uniforme (Viridis/Inferno NOC) · pasa el cursor sobre una celda para ver promedio y pico</div>
+                    <div class="heatmap-wrap" style="position:relative;width:100%;height:240px;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-input);overflow:hidden">
+                        <canvas id="peakHeatmapCanvas" style="width:100%;height:100%;display:block" role="img" aria-label="Mapa de calor día por hora"></canvas>
+                        <div class="fault-chart-tooltip" id="peakHeatmapTooltip" role="tooltip"></div>
+                    </div>
+                </div>
+
+                <!-- Cuadro Estadístico Detallado de Picos -->
+                <div class="matrix-card">
+                    <div class="matrix-header">
+                        <div>
+                            <div class="chart-header" style="margin:0">Cuadro Estadístico Detallado de Picos (BTO &amp; CNT)</div>
+                            <div class="chart-sub" style="margin:2px 0 0">Top picos detectados con contribuidores, ratio de burstiness y estado de capacidad</div>
+                        </div>
+                        <div class="matrix-filters">
+                            <button type="button" class="btn" data-peakdir="in" aria-pressed="true">Inbound</button>
+                            <button type="button" class="btn" data-peakdir="out" aria-pressed="false">Outbound</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll" style="max-height:none">
+                        <table id="peakSummaryTable">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left">#</th>
+                                    <th style="text-align:left">Localidad</th>
+                                    <th>Pico (G)</th>
+                                    <th style="text-align:left">Fecha / Hora</th>
+                                    <th style="text-align:left">Top Contribuidor</th>
+                                    <th style="text-align:center">Ratio P/A</th>
+                                    <th style="text-align:center">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="peakSummaryBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="table-note" id="peakSummaryNote" style="margin-top:10px"></div>
+                </div>
+            </div>
+
+            <!-- Pestaña: Detección Inteligente de Fallas (v4 Redesign) -->
+            <div id="faultDetectionView" class="fault-detection-panel" style="display:none;flex-direction:column;gap:14px">
+                <!-- 1. Command Toolbar & Timeline Strip -->
+                <div class="fault-toolbar">
+                    <div class="fault-header">
+                        <div class="fault-title-group">
+                            <div class="fault-icon-wrap" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="fault-title-row">
+                                    <h2 class="fault-title">Detección Inteligente de Fallas</h2>
+                                    <span class="fault-mode-badge" id="faultModeBadge">● TELEMETRÍA LIVE</span>
+                                </div>
+                                <p class="fault-subtitle">Motor de tasa de cambio (ΔGbit/s) vs. línea base histórica por cubeta horaria · filtra caídas nocturnas graduales</p>
+                            </div>
+                        </div>
+                        <div class="fault-controls">
+                            <div class="fault-ctrl-group">
+                                <label class="fault-scenario-label" for="faultScenarioSelect">Fuente</label>
+                                <select id="faultScenarioSelect" class="fault-scenario-select" onchange="onFaultScenarioChange()">
+                                    <option value="auto" selected>Automático (Datos Reales BTO/CNT o Demo)</option>
+                                    <option value="critical">Simulación · Falla Activa CNT (-7.09 Gbit/s)</option>
+                                    <option value="warning">Simulación · Advertencia (Microcortes &amp; Desviación)</option>
+                                    <option value="normal">Simulación · Operación Normal (Descenso nocturno)</option>
+                                </select>
+                            </div>
+                            <div class="fault-segmented" role="group" aria-label="Dirección de flujo">
+                                <button type="button" class="fault-seg-btn active" id="faultDirBtnIn" data-fault-dir="in" onclick="setFaultDir('in')">Inbound</button>
+                                <button type="button" class="fault-seg-btn" id="faultDirBtnOut" data-fault-dir="out" onclick="setFaultDir('out')">Outbound</button>
+                            </div>
+                            <select id="faultDirSelect" style="display:none" aria-hidden="true" onchange="onFaultDirChange()">
+                                <option value="in" selected>Inbound</option>
+                                <option value="out">Outbound</option>
+                            </select>
+                            <div class="fault-ctrl-group">
+                                <label class="fault-scenario-label" for="faultIfaceSelect">Interfaz</label>
+                                <select id="faultIfaceSelect" class="fault-scenario-select" onchange="onFaultIfaceChange()" style="max-width:230px">
+                                    <option value="auto" selected>Auto (Incidente / Principal)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="fault-date-bar" id="faultDateBar">
+                        <div class="fault-date-controls">
+                            <div class="fault-presets" role="group" aria-label="Rango rápido de fechas">
+                                <button type="button" class="fault-preset-btn" data-fault-preset="last1" onclick="setFaultDatePreset('last1')">1D</button>
+                                <button type="button" class="fault-preset-btn" data-fault-preset="last3" onclick="setFaultDatePreset('last3')">3D</button>
+                                <button type="button" class="fault-preset-btn active" data-fault-preset="last7" onclick="setFaultDatePreset('last7')">7D</button>
+                                <button type="button" class="fault-preset-btn" data-fault-preset="all" onclick="setFaultDatePreset('all')">Todo</button>
+                            </div>
+                            <div class="fault-date-range">
+                                <label for="faultDateFrom">Desde</label>
+                                <select id="faultDateFrom" class="fault-date-input" onchange="onFaultDateInputChange()"></select>
+                                <span>→</span>
+                                <label for="faultDateTo">Hasta</label>
+                                <select id="faultDateTo" class="fault-date-input" onchange="onFaultDateInputChange()"></select>
+                            </div>
+                        </div>
+                        <div class="fault-days-strip" id="faultDaysStrip" aria-label="Días disponibles con estado de salud"></div>
+                    </div>
+                </div>
+
+                <!-- 2. Banner de Estado Global -->
+                <div class="status-banner is-critical" id="faultGlobalBanner" role="status" aria-live="polite">
+                    <div class="status-banner-main">
+                        <span class="status-indicator-pill" id="faultBannerPill">
+                            <span class="status-pulse"></span>
+                            <span id="faultBannerStateText">Falla Detectada</span>
+                        </span>
+                        <div class="status-summary-text" id="faultBannerSummary">
+                            Analizando telemetría de interfaces...
+                        </div>
+                    </div>
+                    <div class="status-meta-chips" id="faultBannerChips"></div>
+                </div>
+
+                <!-- 3. KPI Telemetry Strip -->
+                <div class="fault-kpi-grid" aria-label="Indicadores clave de detección de fallas">
+                    <div class="fault-kpi-card is-crit" id="kpiCardActive">
+                        <canvas class="stat-fx-canvas" aria-hidden="true"></canvas>
+                        <div class="fault-kpi-label"><span>Incidentes Activos</span><span>LIVE</span></div>
+                        <div class="fault-kpi-value" id="kpiFaultActive">0</div>
+                        <div class="fault-kpi-sub" id="kpiFaultActiveSub">Sin fallas en curso</div>
+                    </div>
+                    <div class="fault-kpi-card is-warn" id="kpiCardImpact">
+                        <canvas class="stat-fx-canvas" aria-hidden="true"></canvas>
+                        <div class="fault-kpi-label"><span>Impacto Máximo</span><span>Δ Gbit/s</span></div>
+                        <div class="fault-kpi-value" id="kpiFaultImpact">0.00 G</div>
+                        <div class="fault-kpi-sub" id="kpiFaultImpactSub">Sin caídas registradas</div>
+                    </div>
+                    <div class="fault-kpi-card is-ok" id="kpiCardRecovered">
+                        <canvas class="stat-fx-canvas" aria-hidden="true"></canvas>
+                        <div class="fault-kpi-label"><span>Recuperados</span><span>TRANSITORIOS</span></div>
+                        <div class="fault-kpi-value" id="kpiFaultRecovered">0</div>
+                        <div class="fault-kpi-sub" id="kpiFaultRecoveredSub">0 microcortes · 0 desviaciones</div>
+                    </div>
+                    <div class="fault-kpi-card is-info" id="kpiCardCoverage">
+                        <canvas class="stat-fx-canvas" aria-hidden="true"></canvas>
+                        <div class="fault-kpi-label"><span>Cobertura &amp; Baseline</span><span>7D / CUBETA</span></div>
+                        <div class="fault-kpi-value" id="kpiFaultCoverage">—</div>
+                        <div class="fault-kpi-sub" id="kpiFaultCoverageSub">Filtro nocturno 00:00–05:30 activo</div>
+                    </div>
+                </div>
+
+                <!-- 4. Workspace Split: Telemetría Interactiva + Registro de Incidentes -->
+                <div class="fault-body-grid">
+                    <div class="fault-telemetry-card">
+                        <div class="telemetry-head">
+                            <div>
+                                <div class="telemetry-title">Perfil Temporal vs. Línea Base Diurna</div>
+                                <div class="telemetry-iface" id="faultChartIface">Consolidado CNT</div>
+                            </div>
+                            <div class="telemetry-legend">
+                                <span><i class="t-dot" style="background:var(--noc-cyan);"></i>Tráfico real</span>
+                                <span><i class="t-dot" style="background:var(--noc-purple);"></i>Baseline</span>
+                                <span><i class="t-dot" style="background:var(--noc-coral);"></i>Caída</span>
+                                <span><i class="t-dot" style="background:var(--noc-emerald);"></i>Recuperación / Nocturno</span>
+                            </div>
+                        </div>
+                        <div class="fault-canvas-wrap" id="faultCanvasWrap">
+                            <canvas id="faultTelemetryCanvas" class="fault-canvas"></canvas>
+                            <div class="fault-chart-tooltip" id="faultChartTooltip" role="tooltip"></div>
+                        </div>
+                        <div class="telemetry-note">
+                            <span id="faultChartExplain">Pasa el cursor sobre la curva o haz clic en un incidente para inspeccionar.</span>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                                <button type="button" class="fault-jump-btn" id="faultJumpLocBtn" style="display:none" onclick="jumpToFaultLocality()">↗ Abrir en localidad</button>
+                                <span class="telemetry-rule-badge" id="faultRuleBadge" title="Suprime descensos graduales nocturnos; las caídas abruptas sí se reportan">Filtro nocturno gradual (00:00–05:30)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="incident-table-card">
+                        <div class="incident-table-head">
+                            <div class="incident-head-left">
+                                <span class="incident-table-title">Registro de Incidentes</span>
+                                <span class="incident-count-pill" id="faultIncidentCount">0 eventos</span>
+                            </div>
+                            <div class="incident-filter-bar" role="group" aria-label="Filtrar incidentes">
+                                <button type="button" class="incident-filter-btn active" data-inc-filter="all" onclick="setFaultIncidentFilter('all')">Todos</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="assumed" onclick="setFaultIncidentFilter('assumed')">Con receptor</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="active" onclick="setFaultIncidentFilter('active')">Activos</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="abrupt" onclick="setFaultIncidentFilter('abrupt')">Caídas</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="microcut" onclick="setFaultIncidentFilter('microcut')">Microcortes</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="historical" onclick="setFaultIncidentFilter('historical')">Desviación</button>
+                                <button type="button" class="btn" id="btnExportIncidentsCsv" style="padding:3px 8px;font-size:.66rem;margin-left:4px" title="Exportar incidentes filtrados a CSV">⬇ CSV</button>
+                            </div>
+                        </div>
+                        <div class="incident-table-scroll">
+                            <table class="incident-table">
+                                <thead>
+                                    <tr>
+                                        <th>Detección</th>
+                                        <th>Tiempo caído</th>
+                                        <th>Interfaz afectada</th>
+                                        <th>Anomalía</th>
+                                        <th>Impacto</th>
+                                        <th>Asumió tráfico</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="faultIncidentBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloques Estadísticos Exclusivos de Consolidado (Ranking de Pérdida + Dispersión + Cuadro Estadístico) -->
+            <div id="consolidatedAnalytics" style="display:none;flex-direction:column;gap:18px">
+                <!-- Banner de Salud Consolidado (conteos por estado) -->
+                <div class="card" style="padding:16px 20px">
+                    <div class="chart-header" style="margin:0 0 10px">
+                        <span>Salud del Consolidado (BTO + CNT)</span>
+                        <span class="chart-sub" style="margin:0;font-size:.66rem">Resumen por estado de enlace entre referencia y actual</span>
+                    </div>
+                    <div class="health-banner" id="healthBanner" aria-label="Resumen de salud del consolidado">
+                        <div class="health-tile neutral"><span class="ht-label">Enlaces evaluados</span><span class="ht-value" id="htTotal">—</span><span class="ht-sub">ref vs actual</span></div>
+                        <div class="health-tile crit"><span class="ht-label">🔴 Pérdida crítica</span><span class="ht-value" id="htCrit">—</span><span class="ht-sub">ambos umbrales</span></div>
+                        <div class="health-tile warn"><span class="ht-label">🟡 Pérdida leve</span><span class="ht-value" id="htWarn">—</span><span class="ht-sub">un umbral</span></div>
+                        <div class="health-tile over"><span class="ht-label">🔵 Desborde</span><span class="ht-value" id="htOver">—</span><span class="ht-sub">incremento notable</span></div>
+                        <div class="health-tile norm"><span class="ht-label">🟢 Normal</span><span class="ht-value" id="htNorm">—</span><span class="ht-sub">sin pérdida</span></div>
+                        <div class="health-tile down"><span class="ht-label">⛔ Sin tráfico</span><span class="ht-value" id="htDown">—</span><span class="ht-sub">posible caída</span></div>
+                        <div class="health-tile neutral"><span class="ht-label">⚪ Dato incompleto</span><span class="ht-value" id="htNa">—</span><span class="ht-sub">sin comparación</span></div>
+                    </div>
+                    <div class="health-dist" id="healthDist" aria-hidden="true"></div>
+                    <div class="quality-notice" id="qualityNotice"></div>
+                    <div class="quality-notice" id="syncNotice"></div>
+                </div>
+                
+                <div class="dual-charts">
+                    <!-- Gráfico 1: Ranking Horizontal de Pérdida/Ganancia por Enlace -->
+                    <div class="card">
+                        <div class="chart-header">
+                            <span id="rankChartTitle">Ranking de Variación por Enlace (Gbit/s) — BTO &amp; CNT</span>
+                        </div>
+                        <div class="chart-sub">Ordenado de mayor pérdida neta (arriba) a mayor incremento (abajo) · el color indica el diagnóstico del enlace</div>
+                        <div class="cl-legend" aria-hidden="true"><span><i style="background:#fb7185"></i>Pérdida crítica</span><span><i style="background:#fbbf24"></i>Pérdida leve</span><span><i style="background:#60a5fa"></i>Desborde</span><span><i style="background:#34d399"></i>Normal</span><span class="cl-dash"><i></i>Umbral de alerta</span></div>
+                        <div class="chart-wrap rank">
+                            <canvas id="linkRankingChart" role="img" aria-label="Ranking de pérdida por enlace"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico 2: Impacto Relativo (%) vs Volumen Perdido/Ganado -->
+                    <div class="card">
+                        <div class="chart-header">
+                            <span>Impacto Porcentual por Enlace (%)</span>
+                        </div>
+                        <div class="chart-sub">Detecta enlaces con alta caída relativa frente al tráfico de referencia</div>
+                        <div class="cl-legend" aria-hidden="true"><span><i style="background:#fb7185"></i>Pérdida crítica</span><span><i style="background:#fbbf24"></i>Pérdida leve</span><span><i style="background:#60a5fa"></i>Desborde</span><span><i style="background:#34d399"></i>Normal</span><span class="cl-dash"><i></i>Umbral de alerta</span></div>
+                        <div class="chart-wrap rank">
+                            <canvas id="linkPctChart" role="img" aria-label="Variación porcentual por enlace"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cuadro Estadístico de Diagnóstico de Enlaces -->
+                <div class="matrix-card">
+                    <div class="matrix-header">
+                        <div>
+                            <div class="chart-header" style="margin:0">Cuadro Estadístico de Diagnóstico de Enlaces (BTO + CNT)</div>
+                            <div class="chart-sub" style="margin:2px 0 0">Evaluación individual de pérdida, estabilidad y absorción de tráfico entre referencia y hora actual</div>
+                        </div>
+                        <div class="matrix-filters" id="matrixFilterBtns">
+                            <button type="button" class="btn" data-mfilter="all" aria-pressed="true">Todos</button>
+                            <button type="button" class="btn" data-mfilter="loss" aria-pressed="false">🔴 Solo con Pérdida</button>
+                            <button type="button" class="btn" data-mfilter="down" aria-pressed="false">⛔ Sin Tráfico</button>
+                            <button type="button" class="btn" data-mfilter="ok" aria-pressed="false">🟢 Sin Pérdida</button>
+                            <span class="sep" aria-hidden="true"></span>
+                            <button type="button" class="btn" id="btnClearCrossFilter" style="display:none;border-color:var(--accent-cyan);color:var(--accent-cyan)">✕ Quitar filtro enlace</button>
+                            <button type="button" class="btn" id="btnExportMatrixCsv" title="Exportar diagnóstico filtrado a CSV">⬇ CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll" style="max-height:none">
+                        <table id="linkMatrixTable" aria-describedby="matrixNote">
+                            <caption>Diagnóstico individual de cada enlace BTO y CNT entre la muestra de referencia y la actual. Haz clic en una cabecera para ordenar por esa columna.</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="sortable" data-sort="loc" style="text-align:left">Nodo</th>
+                                    <th scope="col" class="sortable" data-sort="name" style="text-align:left">Interfaz / Enlace</th>
+                                    <th scope="col" class="sortable" data-sort="ref" data-numeric="1">Pasado (Ref)</th>
+                                    <th scope="col" class="sortable" data-sort="curr" data-numeric="1">Actual</th>
+                                    <th scope="col" class="sortable" data-sort="delta" data-numeric="1">Delta (G)</th>
+                                    <th scope="col" class="sortable" data-sort="pct" data-numeric="1">Variación (%)</th>
+                                    <th scope="col" style="text-align:center;cursor:default">Tendencia 24h</th>
+                                    <th scope="col" class="sortable" data-sort="util" data-numeric="1">Uso BW Actual</th>
+                                    <th scope="col" class="sortable" data-sort="state" style="text-align:center">Diagnóstico</th>
+                                </tr>
+                            </thead>
+                            <tbody id="linkMatrixBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="table-note" id="matrixNote"></div>
+                </div>
+            </div>
+
+            <!-- Gráfico de Balance Delta -->
+            <div class="card" id="deltaChartCard">
+                <div class="chart-header">
+                    <span id="deltaChartTitle">Balance de Tráfico vs. Referencia Pasada (Gbit/s) — BTO</span>
+                </div>
+                <div class="chart-sub">Verde: incremento respecto al pasado · Rosa: caída respecto al pasado</div>
+                <div class="chart-wrap delta" id="deltaChartContainer">
+                    <canvas id="deltaChart" role="img" aria-label="Variación respecto a la referencia pasada"></canvas>
+                </div>
+            </div>
+
+            <!-- Tabla de Muestras Históricas -->
+            <details class="table-panel" id="tablePanel">
+                <summary>Detalle de muestras y cálculo de pérdida (<span id="tableLocLabel">BTO</span>)</summary>
+                <div class="table-tools">
+                    <input type="search" id="tableFilter" placeholder="Filtrar por fecha u hora..." aria-label="Filtrar muestras">
+                    <button type="button" class="btn" id="tableRefresh">↻ Actualizar</button>
+                </div>
+                <div class="table-scroll">
+                    <table id="sampleTable">
+                        <thead><tr id="tableHead"></tr></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+                <div class="table-note" id="tableNote"></div>
+            </details>
+        </div>
+    </div>
+
+    <footer>NOC Traffic Analyzer v6.0 · BTO, CNT &amp; Consolidado Ejecutivo · Procesamiento &amp; Persistencia 100% local</footer>
+</div>
+
+</body>
+</html>
