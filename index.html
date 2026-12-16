@@ -6,8 +6,8 @@
 <meta name="description" content="NOC Traffic Analyzer &amp; Telemetry v6.0 — BTO, CNT y Consolidado Ejecutivo 100% local">
 <title>NOC Traffic Analyzer &amp; Telemetry v6.0 | BTO · CNT · Consolidado</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <script type="module" crossorigin src="./assets/index-TefVAeXA.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-9WaHKEqn.css">
+  <script type="module" crossorigin src="./assets/index-Bm2-FJfl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C3puESHr.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
 <body>
 <div class="container">
@@ -51,6 +51,7 @@
             <button type="button" class="btn btn-backup" id="btnBackupExport" title="Exportar respaldo completo del histórico (BTO + CNT) en JSON">💾 Backup DB</button>
             <button type="button" class="btn btn-backup" id="btnBackupImport" title="Restaurar o fusionar histórico desde un archivo de respaldo JSON">📥 Restaurar DB</button>
             <input type="file" id="backupInput" accept=".json,application/json">
+            <button type="button" class="btn" id="btnWallboard" aria-pressed="false" title="Modo Wallboard (Shift+W): ocultar panel lateral y expandir gráficas al 100%">⛶ Wallboard</button>
             <button type="button" class="btn" id="btnDesktopAlerts" aria-pressed="false" title="Activar notificaciones nativas de escritorio ante caídas críticas">🔔 Alertas NOC</button>
             <button type="button" class="btn" id="themeBtn" aria-pressed="false" title="Cambiar tema claro/oscuro">◐ Tema</button>
         </div>
@@ -287,10 +288,10 @@
                 <div class="chart-sub">Clic en la leyenda para ocultar/mostrar series · líneas verticales = muestra pasada y actual · ▲▼ marcan máximo, mínimo y las mayores caídas/subidas de la vista</div>
                 <div class="toolbar" style="margin-bottom:12px">
                     <span style="font-size:.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700">Métrica</span>
-                    <button type="button" class="btn" data-metric="in" aria-pressed="true">Inbound (G)</button>
-                    <button type="button" class="btn" data-metric="out" aria-pressed="false">Outbound (G)</button>
-                    <button type="button" class="btn" data-metric="inUtil" aria-pressed="false">Uso BW In (%)</button>
-                    <button type="button" class="btn" data-metric="outUtil" aria-pressed="false">Uso BW Out (%)</button>
+                    <button type="button" class="btn" data-metric="in" aria-pressed="true" title="Tráfico principal ISP: consumo de Internet hacia clientes">Inbound (G)</button>
+                    <button type="button" class="btn" data-metric="out" aria-pressed="false" title="Tráfico de subida / solicitudes de clientes hacia Internet">Outbound (G)</button>
+                    <button type="button" class="btn" data-metric="inUtil" aria-pressed="false" title="Porcentaje de uso de ancho de banda Inbound (Consumo ISP)">Uso BW In (%)</button>
+                    <button type="button" class="btn" data-metric="outUtil" aria-pressed="false" title="Porcentaje de uso de ancho de banda Outbound (Solicitud cliente)">Uso BW Out (%)</button>
                     <span class="sep" aria-hidden="true"></span>
                     <span style="font-size:.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700">Ventana</span>
                     <button type="button" class="btn" data-window="all" aria-pressed="true">Todo</button>
@@ -499,8 +500,8 @@
                                 </select>
                             </div>
                             <div class="fault-segmented" role="group" aria-label="Dirección de flujo">
-                                <button type="button" class="fault-seg-btn active" id="faultDirBtnIn" data-fault-dir="in" onclick="setFaultDir('in')">Inbound</button>
-                                <button type="button" class="fault-seg-btn" id="faultDirBtnOut" data-fault-dir="out" onclick="setFaultDir('out')">Outbound</button>
+                                <button type="button" class="fault-seg-btn active" id="faultDirBtnIn" data-fault-dir="in" onclick="setFaultDir('in')" title="Tráfico principal ISP: consumo de Internet">Inbound</button>
+                                <button type="button" class="fault-seg-btn" id="faultDirBtnOut" data-fault-dir="out" onclick="setFaultDir('out')" title="Tráfico de subida / solicitudes de clientes">Outbound</button>
                             </div>
                             <select id="faultDirSelect" style="display:none" aria-hidden="true" onchange="onFaultDirChange()">
                                 <option value="in" selected>Inbound</option>
@@ -600,7 +601,7 @@
                             <span id="faultChartExplain">Pasa el cursor sobre la curva o haz clic en un incidente para inspeccionar.</span>
                             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                                 <button type="button" class="fault-jump-btn" id="faultJumpLocBtn" style="display:none" onclick="jumpToFaultLocality()">↗ Abrir en localidad</button>
-                                <span class="telemetry-rule-badge" id="faultRuleBadge" title="Suprime descensos graduales nocturnos; las caídas abruptas sí se reportan">Filtro nocturno gradual (00:00–05:30)</span>
+                                <span class="telemetry-rule-badge" id="faultRuleBadge" title="Suprime descensos orgánicos de madrugada; las caídas abruptas y cortes sí se reportan">Filtro nocturno gradual (00:00–06:30)</span>
                             </div>
                         </div>
                     </div>
@@ -610,15 +611,18 @@
                             <div class="incident-head-left">
                                 <span class="incident-table-title">Registro de Incidentes</span>
                                 <span class="incident-count-pill" id="faultIncidentCount">0 eventos</span>
+                                <span class="incident-count-pill" id="faultLearningStats" title="Patrones aprendidos por feedback del operador" style="background:rgba(167,139,250,.12);color:#c4b5fd;border-color:rgba(167,139,250,.28)">🧠 0 aprendidos</span>
                             </div>
                             <div class="incident-filter-bar" role="group" aria-label="Filtrar incidentes">
                                 <button type="button" class="incident-filter-btn active" data-inc-filter="all" onclick="setFaultIncidentFilter('all')">Todos</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="outage" onclick="setFaultIncidentFilter('outage')">🔴 Caída Total</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="degradation" onclick="setFaultIncidentFilter('degradation')">🟠 Degradación</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="failover" onclick="setFaultIncidentFilter('failover')">⚖ Failover</button>
                                 <button type="button" class="incident-filter-btn" data-inc-filter="assumed" onclick="setFaultIncidentFilter('assumed')">Con receptor</button>
                                 <button type="button" class="incident-filter-btn" data-inc-filter="active" onclick="setFaultIncidentFilter('active')">Activos</button>
-                                <button type="button" class="incident-filter-btn" data-inc-filter="abrupt" onclick="setFaultIncidentFilter('abrupt')">Caídas</button>
-                                <button type="button" class="incident-filter-btn" data-inc-filter="microcut" onclick="setFaultIncidentFilter('microcut')">Microcortes</button>
-                                <button type="button" class="incident-filter-btn" data-inc-filter="historical" onclick="setFaultIncidentFilter('historical')">Desviación</button>
-                                <button type="button" class="btn" id="btnExportIncidentsCsv" style="padding:3px 8px;font-size:.66rem;margin-left:4px" title="Exportar incidentes filtrados a CSV">⬇ CSV</button>
+                                <button type="button" class="incident-filter-btn" data-inc-filter="suppressed" onclick="setFaultIncidentFilter('suppressed')" title="Incidentes suprimidos o clasificados por aprendizaje">🧠 Suprimidos</button>
+                                <button type="button" class="btn" id="btnResetLearning" onclick="resetFaultLearningMemory()" style="padding:3px 8px;font-size:.66rem;margin-left:2px" title="Reiniciar memoria de aprendizaje NOC">↺ Reset IA</button>
+                                <button type="button" class="btn" id="btnExportIncidentsCsv" style="padding:3px 8px;font-size:.66rem;margin-left:2px" title="Exportar incidentes filtrados a CSV">⬇ CSV</button>
                             </div>
                         </div>
                         <div class="incident-table-scroll">
