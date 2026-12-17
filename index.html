@@ -6,8 +6,8 @@
 <meta name="description" content="NOC Traffic Analyzer &amp; Telemetry v6.0 — BTO, CNT y Consolidado Ejecutivo 100% local">
 <title>NOC Traffic Analyzer &amp; Telemetry v6.0 | BTO · CNT · Consolidado</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <script type="module" crossorigin src="./assets/index-Bm2-FJfl.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C3puESHr.css">
+  <script type="module" crossorigin src="./assets/index-CDmSORpr.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CaJQI8xM.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
 <body>
 <div class="container">
@@ -101,7 +101,7 @@
                             <p id="uploadTitle">Cargar o fusionar TXT para BTO</p>
                             <small id="uploadHint">Soporta múltiples archivos Huawei PM (.txt) · Deduplicación automática</small>
                         </button>
-                        <input type="file" id="fileInput" accept=".txt,text/plain" multiple>
+                        <input type="file" id="fileInput" accept=".txt,.log,text/plain" multiple>
                         <div class="file-chips" id="loadedFilesList"></div>
                     </div>
                 </details>
@@ -339,6 +339,9 @@
                         <button type="button" class="btn" data-window="43200" aria-pressed="false">12 h</button>
                         <button type="button" class="btn" data-window="86400" aria-pressed="false">24 h</button>
                         <button type="button" class="btn" data-window="2592000" aria-pressed="false">30 d</button>
+                        <select id="peakWindowMonthSelect" class="fault-scenario-select" aria-label="Evaluar picos por mes" title="Filtrar toda la pestaña de picos por un mes específico" style="min-width:140px">
+                            <option value="">Por mes…</option>
+                        </select>
                         <span class="sep" aria-hidden="true"></span>
                         <button type="button" class="btn" id="btnComparePrev" aria-pressed="false" title="Muestra en ghost los picos del período anterior (misma duración, inmediatamente anterior)">⏱ Comparar período anterior</button>
                     </div>
@@ -425,6 +428,21 @@
                 </div>
 
                 
+                <!-- Gráfica Mensual: Todos los picos diarios del mes -->
+                <div class="card">
+                    <div class="chart-header" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                        <span id="peakMonthlyTitle">Picos Diarios del Mes (Inbound)</span>
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:.72rem;color:var(--text-muted);font-weight:600">
+                            <span>Mes:</span>
+                            <select id="peakMonthSelect" class="fault-scenario-select" aria-label="Seleccionar mes para picos diarios" style="min-width:145px"></select>
+                        </label>
+                    </div>
+                    <div class="chart-sub" id="peakMonthlySub">Pico máximo registrado cada día del mes activo · la barra coral indica el récord mensual</div>
+                    <div class="chart-wrap rank">
+                        <canvas id="peakMonthlyChart" role="img" aria-label="Picos diarios del mes"></canvas>
+                    </div>
+                </div>
+
                 <!-- Heatmap 2026: Matriz Día de la Semana x Hora del Día -->
                 <div class="card">
                     <div class="chart-header">
